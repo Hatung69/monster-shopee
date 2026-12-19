@@ -1,6 +1,7 @@
 import { seeded, withRandom } from '../core/math.ts';
-import { clearInput } from '../input/buffer.js';
+import { clearInput, moveDir } from '../input/buffer.js';
 import { press, release, chooseWheelSlot } from '../input/commands.js';
+import { act } from '../hunter/actions.js';
 import { headTransform } from '../wyvern/skeleton.js';
 import { resetHunt } from './hunt.js';
 import { MATCH_STEP } from './match.js';
@@ -34,6 +35,15 @@ function createPartyMatch(roster, seed, saved = null) {
     frame = saved.frame;
   } else run(() => resetHunt(roster));
 
+  function cancelInput() {
+    clearInput();
+    const p = session.player;
+    if (p.action === 'charge' || p.action === 'draw') {
+      p.level = p.charge = 0;
+      act('rest', 1);
+    }
+  }
+
   function input(id, event) {
     const member = session.party.find(({ hunter }) => hunter.id === id);
     if (!member || session.mode !== 'play') return;
@@ -43,6 +53,20 @@ function createPartyMatch(roster, seed, saved = null) {
         else if (event.kind === 'wheel') chooseWheelSlot(event.key, event.slot);
         else if (event.kind === 'up') release(event.key);
         else if (event.kind === 'down') press(event.key);
+        else if (event.kind === 'cancel') cancelInput();
+        else if (event.kind === 'held') {
+          if (event.clear) cancelInput();
+          const { move, ...held } = event.held;
+          const { keys } = member.controls;
+          if (move && move !== moveDir()) press(move < 0 ? 'a' : 'd');
+          keys.a = move < 0;
+          keys.d = move > 0;
+          for (const action of event.actions.values()) {
+            if (action.kind === 'wheel') chooseWheelSlot(action.key, action.slot);
+            else press(action.key);
+          }
+          Object.assign(keys, held);
+        }
       }),
     );
   }

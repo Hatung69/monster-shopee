@@ -18,8 +18,8 @@ async function until(get, timeout = 8000) {
   throw new Error('Timed out waiting for co-op state');
 }
 
-async function gateway(store) {
-  const service = createWsServer(store);
+async function gateway(store, options) {
+  const service = createWsServer(store, options);
   service.server.listen(0, '127.0.0.1');
   await once(service.server, 'listening');
   let stopping;
@@ -135,6 +135,74 @@ async function exerciseCoop(createStores) {
 test('WebSocket rooms enforce four seats, sync across instances and recover on reconnect and owner loss', async () => {
   const store = memoryStore({ leaseMs: 350 });
   await exerciseCoop(() => [store, store]);
+});
+
+test('Dedicated rooms drop expired input bursts, accept current controls and stop stale movement', async () => {
+  const store = memoryStore();
+  const worker = await gateway(store, { fresh: true });
+  const clients = [];
+  async function connect(payload) {
+    const c = await client(worker.url, payload);
+    clients.push(c);
+    return c;
+  }
+  try {
+    const host = await connect({ type: 'create', weapon: 0 });
+    const joined = await host.wait((p) => p.type === 'joined');
+    assert.equal(joined.fresh, true);
+    const allies = await Promise.all(
+      [1, 2, 3].map((weapon) => connect({ type: 'join', weapon, room: joined.room })),
+    );
+    await Promise.all(allies.map((c) => c.wait((p) => p.type === 'joined')));
+    host.send({ type: 'begin' });
+    const initial = await host.wait((p) => p.type === 'snapshot' && p.view.mode === 'play');
+    const current = await host.wait(
+      (p) => p.type === 'snapshot' && p.view.frame >= initial.view.frame + 35,
+    );
+    const send = (seq, frame, move, action) =>
+      host.send({
+        type: 'controls',
+        seq,
+        frame,
+        held: { move, w: false, s: false, shift: false, primary: false, secondary: false },
+        action,
+      });
+    const snapshot = (seq) => host.wait((p) => p.type === 'snapshot' && p.inputAcks[0]?.seq === seq);
+    send(1, initial.view.frame, 1);
+    send(2, initial.view.frame, 0, { kind: 'down', key: ' ' });
+    send(3, initial.view.frame, 0, { kind: 'down', key: 'g' });
+    send(4, current.view.frame, 0);
+    const recovered = await snapshot(4);
+    const hunter = recovered.view.hunters[0];
+    assert.equal(hunter.x, initial.view.hunters[0].x);
+    assert.notEqual(hunter.action, 'set');
+    assert.notEqual(hunter.action, 'roll');
+    assert.equal(recovered.view.snare, null);
+
+    send(5, recovered.view.frame, 1);
+    const moving = await host.wait(
+      (p) => p.type === 'snapshot' && p.inputAcks[0]?.seq === 5 && p.view.hunters[0].x > hunter.x + 5,
+    );
+    assert.equal(moving.view.hunters[0].input.keys.d, true);
+    const sameFrame = await allies[0].wait(
+      (p) => p.type === 'snapshot' && p.view.frame === moving.view.frame,
+    );
+    assert.deepEqual(sameFrame.view, moving.view);
+    const stopped = await host.wait(
+      (p) =>
+        p.type === 'snapshot' &&
+        p.view.frame > moving.view.frame &&
+        p.view.hunters[0].input.keys.d === undefined,
+    );
+    assert.equal(stopped.inputAcks[0].seq, 5);
+
+    send(6, stopped.view.frame, 0, { kind: 'down', key: 'g' });
+    const trap = await snapshot(6);
+    assert.equal(trap.view.hunters[0].action, 'set');
+  } finally {
+    for (const c of clients) c.socket.terminate();
+    await worker.stop();
+  }
 });
 
 test(

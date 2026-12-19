@@ -33,7 +33,7 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [game/hunt.js](../src/game/hunt.js) | `resetHunt` | `effects/feedback.js`, `game/actors.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `wyvern/skeleton.js` |
 | [game/loop.js](../src/game/loop.js) | `frame` | `core/canvas.js`, `core/math.ts`, `core/viewport.js`, `game/browser-step.js`, `game/state.js`, `online/client.js`, `scenes/battle.js`, `scenes/title.js` |
 | [game/match.js](../src/game/match.js) | `createMatch`, `MATCH_STEP` | `core/math.ts`, `game/hunt.js`, `game/simulation.js`, `game/state.js`, `input/buffer.js`, `input/commands.js` |
-| [game/party-match.js](../src/game/party-match.js) | `createPartyMatch`, `PARTY_LIMIT` | `core/math.ts`, `game/hunt.js`, `game/match.js`, `game/simulation.js`, `game/state.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
+| [game/party-match.js](../src/game/party-match.js) | `createPartyMatch`, `PARTY_LIMIT` | `core/math.ts`, `game/hunt.js`, `game/match.js`, `game/simulation.js`, `game/state.js`, `hunter/actions.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
 | [game/simulation.js](../src/game/simulation.js) | `tick` | `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/controller.js`, `hunter/motion.js`, `input/buffer.js`, `wyvern/controller.js`, `wyvern/skeleton.js` |
 | [game/state.js](../src/game/state.js) | `session`, `viewport`, `controls`, `feedback`, `createControls`, `createMatchState`, `withMatchState`, `withHunter`, `hunterMember` | — |
 | [hunter/actions.js](../src/hunter/actions.js) | `equip`, `spend`, `act`, `roll` | `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js` |
@@ -80,10 +80,12 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | Tệp | Tên export | Import nội bộ |
 | --- | --- | --- |
 | [api/ws.js](../api/ws.js) | `default` | `server/memory-store.js`, `server/redis-store.js`, `server/ws-server.js` |
+| [server/fresh-controls.js](../server/fresh-controls.js) | `collectControls`, `heldTimeoutMs` | — |
 | [server/memory-store.js](../server/memory-store.js) | `memoryStore` | — |
 | [server/protocol.js](../server/protocol.js) | `message` | `src/content/weapons.ts` |
 | [server/redis-store.js](../server/redis-store.js) | `redisStore` | — |
-| [server/room-runner.js](../server/room-runner.js) | `runRoom` | `src/game/party-match.js` |
+| [server/room-runner.js](../server/room-runner.js) | `runRoom` | `server/fresh-controls.js`, `src/game/party-match.js` |
+| [server/service.js](../server/service.js) | — | `server/memory-store.js`, `server/ws-server.js` |
 | [server/ws-server.js](../server/ws-server.js) | `createWsServer` | `server/protocol.js`, `server/room-runner.js` |
 
 ## Kiểm thử
@@ -92,6 +94,7 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
   - `Input, steering, wheels, HUD, menus and results`
 - [tests/coop-ws.test.mjs](../tests/coop-ws.test.mjs)
   - `WebSocket rooms enforce four seats, sync across instances and recover on reconnect and owner loss`
+  - `Dedicated rooms drop expired input bursts, accept current controls and stop stale movement`
   - `Redis shares room authority and recovers a running match across gateways`
 - [tests/exercise.test.mjs](../tests/exercise.test.mjs)
   - `Every weapon, art, wall slam and trap works in either direction`
@@ -108,6 +111,7 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
   - `Four Hunters share hit zones, independent equipment and a server clock`
   - `An area hit affects every Hunter in range and a single knockout leaves the hunt active`
   - `A JSON checkpoint restores room state, input and random progress`
+  - `Cancelling stale controls stops a charged attack without releasing it`
 - [tests/playback.test.mjs](../tests/playback.test.mjs)
   - `Snapshot playback holds at the latest frame and eases forward after a packet gap`
   - `Snapshot playback stays within buffered frames and resyncs after the tab sleeps`
@@ -158,7 +162,7 @@ ID trong [index.html](../index.html) theo thứ tự xuất hiện
 Mỗi dòng dùng 12 ký tự đầu của SHA-256 để dò thay đổi, có chuẩn hóa xuống dòng cho tệp văn bản. Chỉ quét định dạng đã khai báo ở `src/`, `server/`, `api/`, `tests/`, `tools/` và tệp cấu hình gốc đã chọn. Bỏ qua `docs/`, `node_modules/`, `dist/` và `dist-offline/`. Không đặt dữ liệu riêng tư trong các tệp nguồn được quét.
 
 <details>
-<summary>121 tệp được theo dõi</summary>
+<summary>123 tệp được theo dõi</summary>
 
 ```text
 bbd746e5b5c2  .gitignore
@@ -167,12 +171,14 @@ d2e1eb67d57d  .prettierrc.json
 6699fb772eff  api/ws.js
 b43d43c9a801  index.html
 dc62c99dff33  package-lock.json
-5abbb6b12852  package.json
+51ea6c0383b1  package.json
+444941064b33  server/fresh-controls.js
 cfa58aa859c3  server/memory-store.js
-a2738f688ecb  server/protocol.js
+43e0705c10b5  server/protocol.js
 ca28df390160  server/redis-store.js
-b5b9a84c2076  server/room-runner.js
-1310c8f8953a  server/ws-server.js
+8a23ed26d5d8  server/room-runner.js
+10ef93bc4528  server/service.js
+bd96f89be09e  server/ws-server.js
 65ca17f235e1  src/assets/fonts/OFL-Google-Sans.txt
 192bfdaf7a30  src/assets/fonts/OFL.txt
 8669030c3921  src/assets/fonts/cherry-bomb-one.woff
@@ -205,7 +211,7 @@ f0d83a3e5157  src/game/encounter.js
 c73100466329  src/game/hunt.js
 3360aa2f8e91  src/game/loop.js
 903b7eb839e4  src/game/match.js
-0c85473cb820  src/game/party-match.js
+5bb8dc206240  src/game/party-match.js
 5d51c089cf72  src/game/simulation.js
 d5f6c6561cd0  src/game/state.js
 583a3d42e598  src/hunter/actions.js
@@ -215,11 +221,11 @@ ee2bd1d95396  src/hunter/draw.js
 780a3b033c1c  src/hunter/equipment.js
 d2fbc1bf0ad4  src/hunter/motion.js
 7f31e2e3d5f4  src/hunter/sprint.js
-fe86d8d1ee91  src/input/bindings.js
+e2d10598c2bc  src/input/bindings.js
 aa1874c93287  src/input/buffer.js
 87d1271e5d77  src/input/commands.js
 3f6aab12f84b  src/main.ts
-13b4f7b77fd0  src/online/client.js
+cfb8478921d3  src/online/client.js
 75335ebacb0e  src/online/playback.js
 77a410555659  src/online/prediction.js
 411477c51f28  src/scenes/battle.js
@@ -259,13 +265,13 @@ bef227a7c925  src/wyvern/draw.js
 e3d9f41662cd  src/wyvern/patterns.ts
 db3d5bf23066  src/wyvern/skeleton.js
 86197dbbf115  tests/controls.test.mjs
-c2a8c45d43f3  tests/coop-ws.test.mjs
+3ee84a5fbf78  tests/coop-ws.test.mjs
 f5e4d71feea1  tests/exercise.test.mjs
 a623b66563b8  tests/fuzz.test.mjs
 3dd4d43c17b3  tests/gait.test.mjs
 bc15fce397f2  tests/headless-match.test.mjs
 1f100ae6b001  tests/modules.test.mjs
-0627b548474e  tests/party.test.mjs
+94aabb38f0a2  tests/party.test.mjs
 928be7674ff6  tests/playback.test.mjs
 363d465e962d  tests/prediction.test.mjs
 62c9942bf682  tests/rig-check.test.mjs
@@ -275,7 +281,7 @@ bd59e2b71258  tests/support/setup.mjs
 8fe82b185264  tests/support/surface.mjs
 f7d8d33de890  tests/trial.test.mjs
 22cf91a0d90c  tools/code-map.mjs
-5cf20635dbb5  tools/dev-coop.mjs
+bf43dc044ca5  tools/dev-coop.mjs
 efb062f3ff83  tools/import-sprite.mjs
 79da4071159a  tools/offline.mjs
 a95e70b0809b  tsconfig.browser.json

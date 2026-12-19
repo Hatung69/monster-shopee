@@ -1,8 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { createPartyMatch } from '../src/game/party-match.js';
+import { collectControls, heldTimeoutMs } from './fresh-controls.js';
 
 // A worker advances only rooms that have at least one socket on this gateway.
-function runRoom(code, store, onError, { clock = performance, now = Date.now, build = 'local' } = {}) {
+function runRoom(
+  code,
+  store,
+  onError,
+  { clock = performance, now = Date.now, build = 'local', fresh = false } = {},
+) {
   const owner = randomUUID();
   let active = true;
   let owned = false;
@@ -38,6 +44,7 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
       const stamped = now();
       const events = await store.read(code, cursor);
       cursor += events.length;
+      const controls = new Map();
       for (const event of events) {
         const { id, connection, time, kind } = event;
         if (kind === 'begin' && !match) {
@@ -46,26 +53,39 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
             event.seed,
           );
         } else if (kind === 'attach') {
+          controls.delete(id);
           clients[id] = { connection, time, seq: 0 };
-          match?.input(id, { kind: 'clear' });
+          match?.input(id, { kind: fresh ? 'cancel' : 'clear' });
         } else if (clients[id]?.connection === connection) {
           if (kind === 'detach') {
+            controls.delete(id);
             clients[id] = { connection: null, time: 0 };
-            match?.input(id, { kind: 'clear' });
+            match?.input(id, { kind: fresh ? 'cancel' : 'clear' });
           } else if (time >= clients[id].time) {
-            clients[id].time = time;
-            if (kind === 'input' && (event.seq === undefined || event.seq > (clients[id].seq ?? 0))) {
-              if (event.seq !== undefined) clients[id].seq = event.seq;
-              if (stamped - time < 4000) match?.input(id, event.command);
+            const client = clients[id];
+            client.time = time;
+            if (
+              kind === (fresh ? 'controls' : 'input') &&
+              (event.seq === undefined || event.seq > (client.seq ?? 0))
+            ) {
+              if (event.seq !== undefined) client.seq = event.seq;
+              if (fresh) {
+                if (stamped - time <= heldTimeoutMs && collectControls(controls, id, event, frame))
+                  client.controlsAt = time;
+              } else if (stamped - time < 4000) match?.input(id, event.command);
             }
           }
         }
       }
       for (const [id, client] of Object.entries(clients)) {
-        if (client.connection && stamped - client.time > 4000) {
+        if (fresh && client.controlsAt !== undefined && stamped - client.controlsAt > heldTimeoutMs) {
+          delete client.controlsAt;
+          match?.input(Number(id), { kind: 'cancel' });
+        } else if (!fresh && client.connection && stamped - client.time > 4000) {
           match?.input(Number(id), { kind: 'clear' });
         }
       }
+      for (const [id, batch] of controls) match?.input(id, { ...batch, kind: 'held' });
       const tickMs = 1000 / 60;
       const current = clock.now();
       elapsed += Math.min(125, current - last);

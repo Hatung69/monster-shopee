@@ -7,9 +7,17 @@ import { runRoom } from './room-runner.js';
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const createCode = () => Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('');
 
-function createWsServer(store, { build = 'local', report = console.error } = {}) {
+function createWsServer(
+  store,
+  { build = 'local', report = console.error, fresh = false, origins = [] } = {},
+) {
   const workers = new Map();
   const server = createServer((req, res) => {
+    if (fresh && (req.method === 'GET' || req.method === 'HEAD') && req.url === '/healthz') {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('ok');
+      return;
+    }
     res.writeHead(426, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('WebSocket upgrade required');
   });
@@ -20,7 +28,7 @@ function createWsServer(store, { build = 'local', report = console.error } = {})
     verifyClient({ origin, req }) {
       if (!origin) return true;
       try {
-        return new URL(origin).host === req.headers.host;
+        return origins.includes(origin) || new URL(origin).host === req.headers.host;
       } catch {
         return false;
       }
@@ -37,7 +45,7 @@ function createWsServer(store, { build = 'local', report = console.error } = {})
       const sockets = new Set();
       const fanout = (data) => sockets.forEach((client) => send(client, data));
       const ready = store.watch(code, fanout);
-      const runner = runRoom(code, store, warn, { build });
+      const runner = runRoom(code, store, warn, { build, fresh });
       worker = { sockets, ready, runner };
       workers.set(code, worker);
     }
@@ -101,6 +109,7 @@ function createWsServer(store, { build = 'local', report = console.error } = {})
           roster: joined.roster,
           started: joined.started,
           connection,
+          ...(fresh ? { fresh: true } : {}),
         });
         await store.append(code, submitted('attach'));
         await store.notify(code, { type: 'roster', members: joined.roster });
@@ -119,10 +128,16 @@ function createWsServer(store, { build = 'local', report = console.error } = {})
         )
           fail('Only the host can start the hunt once');
       } else if (data.type === 'input') {
+        if (fresh) return fail('Reload the game to use this co-op server');
         if (!(await store.append(code, submitted('input', { command: data.command, seq: data.seq })))) {
           fail('Room input queue unavailable');
           ws.close(1013);
         }
+      } else if (data.type === 'controls') {
+        if (!fresh) return fail('This co-op server uses the previous protocol');
+        const { seq, frame, held, action } = data;
+        if (!(await store.append(code, submitted('controls', { seq, frame, held, action }))))
+          ws.close(1013, 'Room input queue unavailable');
       } else if (data.type === 'heartbeat') await store.append(code, submitted('heartbeat'));
       else fail('You already joined a room');
     }

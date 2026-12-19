@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "dev:coop": "node tools/dev-coop.mjs",
+    "start": "node server/service.js",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.browser.json",
     "test": "node --test",
     "build": "npm run typecheck && vite build && node tools/offline.mjs",

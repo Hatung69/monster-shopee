@@ -4,7 +4,19 @@
 
 Dùng Node.js 24 và cài bằng `npm ci`. `npm run dev:coop` khởi động Vite và một Node WebSocket gateway trên loopback. Vite chuyển tiếp `/api/ws` để client dùng cùng origin. Mở các tab ở địa chỉ Vite in ra, chọn vũ khí, tạo phòng, nhập mã và bắt đầu trận từ tab chủ phòng. Biến `COOP_WEB_PORT` đặt cổng Vite khi cần.
 
-Local dùng kho trong bộ nhớ theo mặc định. Đặt `REDIS_URL=redis://127.0.0.1:6379` khi muốn thử Redis ở máy. Đặt `TEST_REDIS_URL` cho Redis thử nghiệm để `npm test` chạy cả kịch bản hai gateway độc lập. Các khóa kiểm thử được cô lập theo namespace và tự hết hạn.
+Local dùng giao thức input mới với kho trong bộ nhớ theo mặc định. Đặt `REDIS_URL=redis://127.0.0.1:6379` khi cần thử đường kết nối Vercel Function và Redis hiện tại. Đặt `TEST_REDIS_URL` cho Redis thử nghiệm để `npm test` chạy cả kịch bản hai gateway độc lập. Các khóa kiểm thử được cô lập theo namespace và tự hết hạn.
+
+## Preview với game server riêng
+
+`npm start` chạy một Node WebSocket server, dùng `PORT` mặc định 8080. Web ở origin khác kết nối trực tiếp qua `VITE_COOP_WS_URL`. Server chấp nhận các origin web khai báo trong `COOP_ALLOWED_ORIGINS`, danh sách phân tách bằng dấu phẩy. Giá trị origin chứa giao thức và tên miền, không có dấu `/` ở cuối. `GET /healthz` xác nhận tiến trình đang nhận request.
+
+1. Tạo một Railway service từ nhánh thử nghiệm GitHub. Đặt vùng **Singapore**, một replica, và tắt **Serverless**. Thêm `RAILWAY_DOCKERFILE_PATH=Dockerfile.coop` và đặt healthcheck tại `/healthz`. Tạo public domain cho service.
+2. Đặt `COOP_ALLOWED_ORIGINS` trên Railway thành HTTPS origin của nhánh Vercel Preview. Thêm `VITE_COOP_WS_URL=wss://<railway-domain>/api/ws` vào môi trường **Preview của nhánh đó** trên Vercel rồi redeploy Preview. Mã phòng và trạng thái trận sống trong bộ nhớ của replica và mất khi tiến trình khởi động lại.
+3. Mở Preview từ bốn máy. Kiểm tra tạo phòng, vào trận, HP Wyvern, và vào lại đúng ghế sau khi tải lại tab. So sánh độ trễ xác nhận trên mạng người chơi với bản Production. Khi mô phỏng uplink bị giữ khoảng 600 ms rồi thả, kiểm tra các lệnh cũ không làm Hunter chạy, né hoặc đặt bẫy sau khi đường truyền hồi phục.
+
+Giao thức của server riêng gửi trạng thái phím giữ mới nhất mỗi 50 ms và gửi ngay khi có thao tác. Snapshot gần nhất cung cấp tick tham chiếu. Server gộp trạng thái phím giữ trước bước mô phỏng, chỉ nhận thao tác rời rạc trong cửa sổ 18 tick và bỏ trạng thái giữ quá 24 tick. Khi không có trạng thái hợp lệ trong 300 ms, server xóa phím giữ và hủy tích lực đang treo. Gói hết hạn vẫn được xác nhận đã xử lý để client ngừng phát lại lệnh dự đoán. Redis không tham gia vào đường truyền của server riêng.
+
+Để thử hai origin trên máy, chạy `npm start` với `COOP_ALLOWED_ORIGINS=http://127.0.0.1:5173` và chạy `npm run dev` với `VITE_COOP_WS_URL=ws://127.0.0.1:8080/api/ws` trong terminal khác.
 
 ## Trạng thái và điều khiển
 

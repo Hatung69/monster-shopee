@@ -87,3 +87,22 @@ test('A JSON checkpoint restores room state, input and random progress', () => {
     JSON.parse(JSON.stringify(match.snapshot())),
   );
 });
+
+test('Cancelling stale controls stops a charged attack without releasing it', () => {
+  for (const [weapon, charging] of [
+    [0, 'charge'],
+    [4, 'draw'],
+  ]) {
+    const match = createPartyMatch([{ id: 0, weapon }], 42);
+    match.input(0, { kind: 'down', key: 'primary' });
+    for (let i = 0; i < 28; i++) match.step();
+    assert.equal(match.snapshot().hunters[0].action, charging);
+    match.input(0, { kind: 'cancel' });
+    match.step();
+    const view = match.snapshot();
+    assert.equal(view.hunters[0].action, 'rest');
+    assert.equal(view.hunters[0].level, 0);
+    assert.equal(view.bolts.length, 0);
+    assert.equal(view.boss.hp, view.boss.max);
+  }
+});
