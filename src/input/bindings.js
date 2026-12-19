@@ -24,7 +24,6 @@ function down(k) {
     closeWheel();
   }
   controls.keys[k] = true;
-  if (k === 'a' || k === 'd') controls.keys.lastDir = k === 'a' ? -1 : 1;
   sendInput({ kind: 'down', key: k });
 }
 function up(k) {

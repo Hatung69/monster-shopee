@@ -1,36 +1,27 @@
 import { $ } from '../core/canvas.js';
 import { mix } from '../core/math.ts';
-import { controls, feedback, session, viewport, withHunter } from '../game/state.js';
-import { clearInput, moveDir } from '../input/buffer.js';
+import { feedback, session, viewport, withHunter } from '../game/state.js';
+import { clearInput } from '../input/buffer.js';
 import { motionState, animateHunter } from '../hunter/motion.js';
 import { skeleton } from '../wyvern/skeleton.js';
 import { panels } from '../ui/panels.js';
 import { result } from '../ui/results.js';
-import { createHunterPrediction } from './prediction.js';
-import { createSnapshotPlayback } from './playback.js';
 
 let socket;
 let selection;
 let room;
 let memberId;
-let connection;
 let roster = [];
 let authority;
 let retry;
 let heartbeat;
-let controlTimer;
-let fresh = false;
 let attempts = 0;
 let joinedSocket = false;
 let frames = [];
 let started = false;
 let playing = false;
-let prediction = createHunterPrediction();
-let inputSeq = 0;
-let playback = createSnapshotPlayback();
 const motion = new Map();
-const remote = import.meta.env?.VITE_COOP_WS_URL;
-const resumeKey = remote ? 'monster-shopee-coop:' + remote : 'monster-shopee-coop';
+const resumeKey = 'monster-shopee-coop';
 
 function onlineHunt() {
   return playing;
@@ -45,44 +36,7 @@ function send(data) {
 }
 
 function sendInput(command) {
-  if (!playing || !joinedSocket || socket?.readyState !== WebSocket.OPEN) return;
-  if (fresh) sendControls(command);
-  else {
-    const seq = ++inputSeq;
-    prediction.enqueue(command, seq, performance.now());
-    send({ type: 'input', command, seq });
-  }
-}
-
-function sendControls(command = undefined) {
-  if (!playing || !joinedSocket || socket?.readyState !== WebSocket.OPEN || socket.bufferedAmount)
-    return;
-  const newest = frames.at(-1);
-  const now = performance.now();
-  if (newest?.view.mode !== 'play' || now - newest.received > 300) return;
-  const keys = command?.kind === 'clear' ? {} : controls.keys;
-  const seq = ++inputSeq;
-  const action =
-    command?.kind === 'clear' ||
-    command?.kind === 'wheel' ||
-    (command?.kind === 'down' && !['a', 'd', 's'].includes(command.key))
-      ? command
-      : undefined;
-  if (command) prediction.enqueue(command, seq, now);
-  send({
-    type: 'controls',
-    seq,
-    frame: newest.view.frame,
-    held: {
-      move: command?.kind === 'clear' ? 0 : moveDir(),
-      w: !!keys.w,
-      s: !!keys.s,
-      shift: !!keys.shift,
-      primary: !!keys.primary,
-      secondary: !!keys.secondary,
-    },
-    action,
-  });
+  if (playing) send({ type: 'input', command });
 }
 
 function clearOnlineInput() {
@@ -125,8 +79,6 @@ function leaveOnline() {
   const previous = socket;
   selection = socket = room = authority = undefined;
   frames = [];
-  prediction = createHunterPrediction();
-  playback = createSnapshotPlayback();
   motion.clear();
   roster = [];
   attempts = 0;
@@ -136,7 +88,6 @@ function leaveOnline() {
   clearInput();
   clearTimeout(retry);
   clearInterval(heartbeat);
-  clearInterval(controlTimer);
   if (previous) previous.close();
   remember(null);
   $('coopLive').hidden = true;
@@ -147,7 +98,7 @@ function leaveOnline() {
 
 function connect() {
   const ws = new WebSocket(
-    remote || (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/ws',
+    (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/ws',
   );
   socket = ws;
   joinedSocket = false;
@@ -161,8 +112,6 @@ function connect() {
     const packet = JSON.parse(data);
     if (packet.type === 'joined') {
       joinedSocket = true;
-      fresh = packet.fresh === true;
-      connection = packet.connection;
       room = packet.room;
       memberId = packet.member.id;
       started = packet.started;
@@ -173,8 +122,6 @@ function connect() {
       /** @type {HTMLInputElement} */ ($('coopCode')).value = room;
       clearInterval(heartbeat);
       heartbeat = setInterval(() => send({ type: 'heartbeat' }), 1000);
-      clearInterval(controlTimer);
-      if (fresh) controlTimer = setInterval(sendControls, 50);
       updateLobby();
     } else if (packet.type === 'roster') {
       roster = packet.members;
@@ -184,20 +131,12 @@ function connect() {
       leaveOnline();
       if (wasClosed) label('The host closed the room');
     } else if (packet.type === 'snapshot') {
-      const own = packet.view.hunters.find(({ id }) => id === memberId);
-      if (!own) return;
       if (packet.authority !== authority) {
-        if (authority) prediction = createHunterPrediction();
         authority = packet.authority;
         frames = [];
-        playback = createSnapshotPlayback();
       }
-      if (packet.view.frame > (frames.at(-1)?.view.frame ?? -1)) {
-        const received = performance.now();
-        frames.push({ view: packet.view, received });
-        const ack = packet.inputAcks?.[memberId];
-        if (connection && ack?.connection === connection)
-          prediction.receive(packet.view, own, received, ack.seq);
+      if (frames.at(-1)?.view.frame !== packet.view.frame) {
+        frames.push({ view: packet.view, received: performance.now() });
         if (frames.length > 8) frames.shift();
       }
       if (!playing) {
@@ -206,6 +145,7 @@ function connect() {
         $('coopLive').hidden = false;
         $('again').hidden = true;
       }
+      const own = packet.view.hunters.find(({ id }) => id === memberId);
       $('coopLive').textContent =
         own.hp > 0
           ? 'Room ' + room + ' · ' + packet.online.length + '/' + packet.view.hunters.length + ' online'
@@ -220,10 +160,7 @@ function connect() {
     clearTimeout(connecting);
     if (ws !== socket) return;
     clearInterval(heartbeat);
-    clearInterval(controlTimer);
     heartbeat = undefined;
-    joinedSocket = false;
-    prediction = createHunterPrediction();
     clearInput();
     if (selection?.token && attempts < 8) {
       label('Reconnecting to room ' + selection.room);
@@ -240,8 +177,7 @@ function connect() {
 function applyOnlineView(dt) {
   if (!playing || !frames.length) return;
   const newest = frames.at(-1);
-  const now = performance.now();
-  const target = playback.sample(frames[0].view.frame, newest.view.frame, newest.received, now);
+  const target = newest.view.frame - 3 + Math.min(3, (performance.now() - newest.received) * 0.06);
   const after = frames.findIndex(({ view }) => view.frame >= target);
   const a = frames[Math.max(0, after - 1)].view;
   const b = frames[Math.max(0, after)].view;
@@ -262,22 +198,13 @@ function applyOnlineView(dt) {
   Object.assign(feedback, view.effects);
   // The local motion pass may emit footstep particles on top of the received effects.
   feedback.fx = view.effects.fx.slice();
-  const own = newest.view.hunters.find(({ id }) => id === memberId);
-  const predicted = joinedSocket && !session.paused ? prediction.sample(now) : null;
   session.party = view.hunters.map((hunter, i) => {
-    const h =
-      hunter.id === memberId
-        ? {
-            ...own,
-            ...predicted,
-            trace: predicted?.trace ?? [],
-          }
-        : {
-            ...hunter,
-            x: mix(a.hunters[i].x, b.hunters[i].x, blend),
-            y: mix(a.hunters[i].y, b.hunters[i].y, blend),
-            trace: [],
-          };
+    const h = {
+      ...hunter,
+      x: mix(a.hunters[i].x, b.hunters[i].x, blend),
+      y: mix(a.hunters[i].y, b.hunters[i].y, blend),
+      trace: [],
+    };
     h.motion = motion.get(h.id) ?? motionState(h);
     motion.set(h.id, h.motion);
     return { hunter: h, controls: { keys: { w: h.aimUp, s: h.aimDown } } };

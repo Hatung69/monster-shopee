@@ -4,7 +4,7 @@ import { redisStore } from '../server/redis-store.js';
 import { memoryStore } from '../server/memory-store.js';
 
 const store = process.env.REDIS_URL ? redisStore(process.env.REDIS_URL, 'local') : memoryStore();
-const gateway = createWsServer(store, { fresh: !process.env.REDIS_URL });
+const gateway = createWsServer(store);
 await new Promise((resolve) => gateway.server.listen(0, '127.0.0.1', resolve));
 const wsPort = gateway.server.address().port;
 let vite;
