@@ -12,7 +12,7 @@ const root = new URL('../', import.meta.url);
 const path = (file) => new URL(file.split('/').map(encodeURIComponent).join('/'), root);
 const clean = (text) => text.replace(/\r\n?/g, '\n');
 const js = /\.[cm]?[jt]sx?$/i;
-const allowed = /\.(?:[cm]?[jt]sx?|css|html|json|svg|woff2?|ttf|png|webp|txt|md|glsl|wgsl)$/i;
+const allowed = /\.(?:[cm]?[jt]sx?|css|html|jsonc?|svg|woff2?|ttf|png|webp|txt|md|glsl|wgsl)$/i;
 const points = [
   'index.html',
   'package.json',
@@ -35,7 +35,7 @@ function scan(folder) {
     else if (f.isFile() && allowed.test(f.name)) points.push(child);
   }
 }
-for (const folder of ['src', 'server', 'api', 'tests', 'tools']) scan(folder);
+for (const folder of ['src', 'server', 'api', 'relay', 'tests', 'tools']) scan(folder);
 
 function analyze(file, code) {
   const tree = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
@@ -101,7 +101,7 @@ const cell = (items) =>
 const modules = [...rows].filter(([, row]) => row.deps);
 const tests = modules.filter(([file]) => file.startsWith('tests/'));
 const game = modules.filter(([file]) => file.startsWith('src/'));
-const backend = modules.filter(([file]) => /^(api|server)\//.test(file));
+const backend = modules.filter(([file]) => /^(api|server|relay)\//.test(file));
 const out = [
   '# Chỉ mục mã nguồn Monster Shopee',
   '',
@@ -135,7 +135,7 @@ out.push(
   '',
   '## Tệp đầu vào',
   '',
-  'Mỗi dòng dùng 12 ký tự đầu của SHA-256 để dò thay đổi, có chuẩn hóa xuống dòng cho tệp văn bản. Chỉ quét định dạng đã khai báo ở `src/`, `server/`, `api/`, `tests/`, `tools/` và tệp cấu hình gốc đã chọn. Bỏ qua `docs/`, `node_modules/`, `dist/` và `dist-offline/`. Không đặt dữ liệu riêng tư trong các tệp nguồn được quét.',
+  'Mỗi dòng dùng 12 ký tự đầu của SHA-256 để dò thay đổi, có chuẩn hóa xuống dòng cho tệp văn bản. Chỉ quét định dạng đã khai báo ở `src/`, `server/`, `api/`, `relay/`, `tests/`, `tools/` và tệp cấu hình gốc đã chọn. Bỏ qua `docs/`, `node_modules/`, `dist/` và `dist-offline/`. Không đặt dữ liệu riêng tư trong các tệp nguồn được quét.',
   '',
   '<details>',
   '<summary>' + rows.size + ' tệp được theo dõi</summary>',

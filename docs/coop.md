@@ -1,5 +1,28 @@
 # Co-op Monster Shopee
 
+## Bản thử Host chạy trận trong trình duyệt
+
+Web vẫn build bằng Vite. Biến `VITE_COOP_RELAY_URL` bật chế độ Host chạy trận trong trình duyệt ở môi trường đã cấu hình. Host chạy `createPartyMatch` ở 60 Hz, gửi input của mình vào mô phỏng tại chỗ và vẽ từ trạng thái trận. Khách gửi hướng, phím đang giữ và thao tác mới tới Host. Host phát snapshot cho khách khoảng 20 lần/giây. Relay chỉ cấp ghế và chuyển gói WebSocket trong phòng, không cần Redis.
+
+Chạy hai terminal PowerShell ở thư mục dự án.
+
+```powershell
+npm exec --yes --package wrangler@4.176.0 -- wrangler dev --config relay/wrangler.jsonc --port 8791 --ip 127.0.0.1 --var COOP_ORIGINS:http://127.0.0.1:5173
+```
+
+```powershell
+$env:VITE_COOP_RELAY_URL = 'ws://127.0.0.1:8791/rooms'
+npm run dev -- --port 5173 --strictPort
+```
+
+Mở `http://127.0.0.1:5173`, bấm **Host Co-op** và dùng **Copy Invite**. Khách mở link rồi bấm **Join** trước khi Host bấm **Start Hunt**. Host có thể bắt đầu một mình. Nếu mất relay, Host chơi tiếp và các Hunter khách rời trận. Đóng tab Host hoặc bấm rời trận sẽ đóng phòng. Giữ tab Host đang hoạt động trong lúc chơi; khi chuyển tab, trình duyệt có thể giảm nhịp khung hình.
+
+Host chỉ nhận trạng thái phím mới nhất và bỏ thao tác rời rạc khi snapshot mà nó tham chiếu đã quá 300 ms. Thời gian lấy từ đồng hồ của Host, kể cả khi vòng mô phỏng bị khựng. Mất trạng thái điều khiển hợp lệ sẽ nhả phím và hủy tích lực đang giữ. Khách nội suy vị trí theo snapshot; kết quả trận do Host xác định.
+
+Để đưa lên Preview, triển khai [Worker và Durable Object](https://developers.cloudflare.com/durable-objects/examples/websocket-hibernation-server/) bằng `wrangler deploy --config relay/wrangler.jsonc`. Đặt `COOP_ORIGINS` thành HTTPS origin của Preview trên Worker. Sau đó thêm `VITE_COOP_RELAY_URL=wss://<worker-host>/rooms` riêng cho nhánh Preview trên Vercel và build lại. Worker dùng một Durable Object cho mỗi mã phòng. Các phiên hiện tại kết thúc cùng kết nối Host.
+
+Các mục còn lại mô tả đường co-op Vercel Function đang chạy khi `VITE_COOP_RELAY_URL` chưa được đặt.
+
 ## Chạy ở máy phát triển
 
 Dùng Node.js 24 và cài bằng `npm ci`. `npm run dev:coop` khởi động Vite và một Node WebSocket gateway trên loopback. Vite chuyển tiếp `/api/ws` để client dùng cùng origin. Mở các tab ở địa chỉ Vite in ra, chọn vũ khí, tạo phòng, nhập mã và bắt đầu trận từ tab chủ phòng. Biến `COOP_WEB_PORT` đặt cổng Vite khi cần.
