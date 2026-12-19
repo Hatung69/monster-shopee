@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "fire-rain-fireball",
+  "frameWidth": 96,
+  "frameHeight": 64,
+  "columns": 4,
+  "durationsMs": [54, 54, 54, 54],
+  "pivot": [62, 32],
+  "scale": 1
+}

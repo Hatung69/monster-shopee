@@ -1,0 +1,161 @@
+#shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #01120d38, #00130db3);
+  backdrop-filter: blur(2px);
+}
+
+#wheel {
+  --d: min(405px, 80vw, 74vh);
+  position: relative;
+  width: var(--d);
+  height: var(--d);
+  font-size: calc(var(--d) / 32);
+  border-radius: 50%;
+  background: radial-gradient(circle, #04231efc 0 25%, #0c2c26df 26%, #061c1af5 68%, #31503cfa 71%);
+  border: 1px solid #e7c676;
+  box-shadow:
+    0 0 0 0.22em #10271d,
+    0 0 0 0.29em #bb945e,
+    0 0.7em 3em #000b,
+    inset 0 0 0 0.38em #091c19,
+    inset 0 0 0 0.46em #c9aa6299;
+}
+#dial {
+  position: absolute;
+  inset: 2.25%;
+  background: repeating-conic-gradient(#f8d792ab 0 0.48deg, transparent 0.48deg 5deg);
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 67.8%, black 68%);
+}
+#itemSlots,
+#weaponSlots {
+  position: absolute;
+  inset: 0;
+}
+#wheel .slot {
+  position: absolute;
+  width: 31%;
+  height: 28.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.14em;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 600;
+  line-height: 1.16;
+  text-shadow: 0 2px 2px #031610;
+}
+#wheel .slot.active {
+  color: #fff1a8;
+  background: radial-gradient(ellipse, #c48b33ad 0%, #c08c3238 46%, transparent 72%);
+}
+#wheel .slot.active:after,
+#wheel .slot.current:before {
+  content: '';
+  position: absolute;
+  top: 0.08em;
+  left: calc(50% - 0.28em);
+  width: 0.56em;
+  height: 0.56em;
+  background: #ffda64;
+  box-shadow: 0 0 8px #ffdb73;
+  transform: rotate(45deg);
+}
+#wheel .slot.current:before {
+  background: #92ffc7;
+  box-shadow: 0 0 8px #47ffc1;
+}
+#wheel .slot.current span {
+  color: #a2ffcf;
+}
+#wheel .slot span {
+  z-index: 1;
+}
+#wheel .slot svg,
+#wheel .slot canvas {
+  width: 5.4em;
+  height: 5.4em;
+  filter: drop-shadow(0 2px 2px #0008);
+  transition: transform 0.14s;
+}
+#wheel .slot svg,
+#itemSlots .slot canvas {
+  width: 4.45em;
+  height: 4.45em;
+}
+#wheel .slot.active svg,
+#wheel .slot.active canvas {
+  transform: scale(1.08) rotate(-4deg);
+}
+#wheel .slot:first-child {
+  left: 50%;
+  top: 16%;
+}
+#itemSlots .slot:nth-child(2) {
+  left: 83%;
+  top: 50%;
+}
+#itemSlots .slot:nth-child(3),
+#weaponSlots .slot:nth-child(4) {
+  left: 50%;
+  top: 84%;
+}
+#itemSlots .slot:nth-child(4) {
+  left: 17%;
+  top: 50%;
+}
+#weaponSlots .slot:nth-child(2) {
+  left: 80%;
+  top: 33%;
+}
+#weaponSlots .slot:nth-child(3) {
+  left: 80%;
+  top: 67%;
+}
+#weaponSlots .slot:nth-child(5) {
+  left: 20%;
+  top: 67%;
+}
+#weaponSlots .slot:nth-child(6) {
+  left: 20%;
+  top: 33%;
+}
+#wheelCenter {
+  position: absolute;
+  inset: 32.6%;
+  border: 1px solid #efd889aa;
+  box-shadow:
+    0 0 0 0.28em #0c221f,
+    0 0 0 0.36em #c9ab6780,
+    inset 0 0 24px #0007;
+  background: radial-gradient(#244436, #0d241e);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.43em;
+  padding: 0.38em;
+  border-radius: 50%;
+  color: #fff4ce;
+}
+#wheelCenter b {
+  font: 400 1.28em/1.05 var(--pop);
+  text-shadow: 0 2px #0a1918;
+}
+#wheelCenter small {
+  color: #ffe0a0;
+  letter-spacing: 0.13em;
+  font-weight: bold;
+  font-size: 0.71em;
+}
+#wheelInfo {
+  color: #a8e8ce;
+  font-size: 0.83em;
+}

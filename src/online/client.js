@@ -1,0 +1,276 @@
+import { $ } from '../core/canvas.js';
+import { mix } from '../core/math.ts';
+import { feedback, session, viewport, withHunter } from '../game/state.js';
+import { clearInput } from '../input/buffer.js';
+import { motionState, animateHunter } from '../hunter/motion.js';
+import { skeleton } from '../wyvern/skeleton.js';
+import { panels } from '../ui/panels.js';
+import { result } from '../ui/results.js';
+
+let socket;
+let selection;
+let room;
+let memberId;
+let roster = [];
+let authority;
+let retry;
+let heartbeat;
+let attempts = 0;
+let joinedSocket = false;
+let frames = [];
+let started = false;
+let playing = false;
+const motion = new Map();
+const resumeKey = 'monster-shopee-coop';
+
+function onlineHunt() {
+  return playing;
+}
+
+function onlineRoom() {
+  return !!selection;
+}
+
+function send(data) {
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
+}
+
+function sendInput(command) {
+  if (playing) send({ type: 'input', command });
+}
+
+function clearOnlineInput() {
+  if (playing) sendInput({ kind: 'clear' });
+  clearInput();
+}
+
+function remember(value) {
+  try {
+    if (value) sessionStorage.setItem(resumeKey, JSON.stringify(value));
+    else sessionStorage.removeItem(resumeKey);
+  } catch {}
+}
+
+function label(text) {
+  $('coopStatus').textContent = text;
+  if (playing) $('coopLive').textContent = text;
+}
+
+function updateLobby() {
+  $('coopStart').hidden = !room || memberId !== 0 || started;
+  $('coopCancel').hidden = !selection;
+  for (const id of ['coopCreate', 'coopJoin', 'start']) {
+    const button = /** @type {HTMLButtonElement} */ ($(id));
+    button.disabled = !!selection;
+  }
+  if (room)
+    label(
+      'Room ' +
+        room +
+        ' · ' +
+        roster.length +
+        '/4 hunters' +
+        (started && !playing ? ' · Loading hunt' : ''),
+    );
+}
+
+function leaveOnline() {
+  if (!selection) return;
+  const previous = socket;
+  selection = socket = room = authority = undefined;
+  frames = [];
+  motion.clear();
+  roster = [];
+  attempts = 0;
+  playing = started = false;
+  session.party = null;
+  session.paused = false;
+  clearInput();
+  clearTimeout(retry);
+  clearInterval(heartbeat);
+  if (previous) previous.close();
+  remember(null);
+  $('coopLive').hidden = true;
+  $('again').hidden = false;
+  label('');
+  updateLobby();
+}
+
+function connect() {
+  const ws = new WebSocket(
+    (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/ws',
+  );
+  socket = ws;
+  joinedSocket = false;
+  const connecting = setTimeout(() => ws.close(), 7000);
+  ws.addEventListener('open', () => {
+    clearTimeout(connecting);
+    if (socket === ws) send(selection);
+  });
+  ws.addEventListener('message', ({ data }) => {
+    if (socket !== ws) return;
+    const packet = JSON.parse(data);
+    if (packet.type === 'joined') {
+      joinedSocket = true;
+      room = packet.room;
+      memberId = packet.member.id;
+      started = packet.started;
+      attempts = 0;
+      roster = packet.roster;
+      selection = { type: 'join', room, weapon: packet.member.weapon, token: packet.token };
+      remember(selection);
+      /** @type {HTMLInputElement} */ ($('coopCode')).value = room;
+      clearInterval(heartbeat);
+      heartbeat = setInterval(() => send({ type: 'heartbeat' }), 1000);
+      updateLobby();
+    } else if (packet.type === 'roster') {
+      roster = packet.members;
+      updateLobby();
+    } else if (packet.type === 'left' || packet.type === 'roomClosed') {
+      const wasClosed = packet.type === 'roomClosed' && memberId !== 0;
+      leaveOnline();
+      if (wasClosed) label('The host closed the room');
+    } else if (packet.type === 'snapshot') {
+      if (packet.authority !== authority) {
+        authority = packet.authority;
+        frames = [];
+      }
+      if (frames.at(-1)?.view.frame !== packet.view.frame) {
+        frames.push({ view: packet.view, received: performance.now() });
+        if (frames.length > 8) frames.shift();
+      }
+      if (!playing) {
+        playing = started = true;
+        viewport.cam = { x: 927, z: 1, base: 1, gy: 0 };
+        $('coopLive').hidden = false;
+        $('again').hidden = true;
+      }
+      const own = packet.view.hunters.find(({ id }) => id === memberId);
+      $('coopLive').textContent =
+        own.hp > 0
+          ? 'Room ' + room + ' · ' + packet.online.length + '/' + packet.view.hunters.length + ' online'
+          : 'Hunter down · waiting for your party';
+      viewport.dirty = true;
+    } else if (packet.type === 'error') {
+      if (!joinedSocket && !playing) leaveOnline();
+      label(packet.message);
+    }
+  });
+  ws.addEventListener('close', () => {
+    clearTimeout(connecting);
+    if (ws !== socket) return;
+    clearInterval(heartbeat);
+    heartbeat = undefined;
+    clearInput();
+    if (selection?.token && attempts < 8) {
+      label('Reconnecting to room ' + selection.room);
+      retry = setTimeout(connect, Math.min(4000, 250 * 2 ** attempts++));
+    } else if (playing) {
+      label('Connection lost · Esc to leave the hunt');
+    } else {
+      leaveOnline();
+      label('Co-op unavailable on this server');
+    }
+  });
+}
+
+function applyOnlineView(dt) {
+  if (!playing || !frames.length) return;
+  const newest = frames.at(-1);
+  const target = newest.view.frame - 3 + Math.min(3, (performance.now() - newest.received) * 0.06);
+  const after = frames.findIndex(({ view }) => view.frame >= target);
+  const a = frames[Math.max(0, after - 1)].view;
+  const b = frames[Math.max(0, after)].view;
+  const blend = a === b ? 0 : (target - a.frame) / (b.frame - a.frame);
+  const view = newest.view.mode === 'result' ? newest.view : blend >= 1 ? b : a;
+  const previous = session.mode;
+  session.mode = view.mode;
+  session.time = mix(a.time, b.time, blend);
+  session.elapsed = view.elapsed;
+  session.finishTime = view.finishTime;
+  session.stats = view.stats;
+  session.bolts = view.bolts;
+  session.partDebris = view.partDebris;
+  session.snare = view.snare;
+  session.boss = { ...view.boss, x: mix(a.boss.x, b.boss.x, blend), y: mix(a.boss.y, b.boss.y, blend) };
+  if (a.boss.move === b.boss.move) session.boss.t = mix(a.boss.t, b.boss.t, blend);
+  session.rig = skeleton(session.boss, session.time, false, view.aimY);
+  Object.assign(feedback, view.effects);
+  // The local motion pass may emit footstep particles on top of the received effects.
+  feedback.fx = view.effects.fx.slice();
+  session.party = view.hunters.map((hunter, i) => {
+    const h = {
+      ...hunter,
+      x: mix(a.hunters[i].x, b.hunters[i].x, blend),
+      y: mix(a.hunters[i].y, b.hunters[i].y, blend),
+      trace: [],
+    };
+    h.motion = motion.get(h.id) ?? motionState(h);
+    motion.set(h.id, h.motion);
+    return { hunter: h, controls: { keys: { w: h.aimUp, s: h.aimDown } } };
+  });
+  session.player = session.party.find(({ hunter }) => hunter.id === memberId).hunter;
+  for (const member of session.party) withHunter(member, () => animateHunter(member.hunter, dt));
+  if (previous !== session.mode && previous !== 'result') {
+    if (session.mode === 'result') {
+      session.paused = false;
+      clearInput();
+      result();
+    } else panels();
+  }
+}
+
+function bindOnline() {
+  if (!['http:', 'https:'].includes(location.protocol)) return;
+  $('coopPanel').hidden = false;
+  const code = /** @type {HTMLInputElement} */ ($('coopCode'));
+  code.value = new URLSearchParams(location.search).get('room')?.slice(0, 6).toUpperCase() ?? '';
+  function join(type) {
+    if (selection) return;
+    const roomCode = code.value.trim().toUpperCase();
+    if (type === 'join' && !/^[A-Z2-9]{6}$/.test(roomCode)) {
+      label('Enter a six-character room code');
+      return;
+    }
+    selection =
+      type === 'join'
+        ? { type, room: roomCode, weapon: session.weapon }
+        : { type, weapon: session.weapon };
+    label('Connecting');
+    updateLobby();
+    connect();
+  }
+  $('coopCreate').addEventListener('click', () => join('create'));
+  $('coopJoin').addEventListener('click', () => join('join'));
+  $('coopStart').addEventListener('click', () => send({ type: 'begin' }));
+  $('coopCancel').addEventListener('click', () => {
+    if (!joinedSocket || socket?.readyState !== WebSocket.OPEN) {
+      leaveOnline();
+      return;
+    }
+    const current = socket;
+    send({ type: 'leave' });
+    setTimeout(() => {
+      if (current === socket) leaveOnline();
+    }, 1500);
+  });
+  code.addEventListener('keydown', (event) => {
+    event.stopPropagation();
+    if (event.key === 'Enter') join('join');
+  });
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(resumeKey) ?? 'null');
+    if (
+      saved?.type === 'join' &&
+      typeof saved.token === 'string' &&
+      (!code.value || code.value === saved.room)
+    ) {
+      selection = saved;
+      updateLobby();
+      label('Rejoining room ' + saved.room);
+      connect();
+    }
+  } catch {}
+}
+
+export { applyOnlineView, bindOnline, clearOnlineInput, leaveOnline, onlineHunt, onlineRoom, sendInput };

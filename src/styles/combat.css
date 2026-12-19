@@ -1,0 +1,236 @@
+/* Passive desktop HUD. Keycaps line up on the outer edge. */
+#actions {
+  position: absolute;
+  right: 2.1vw;
+  top: 2.5vh;
+  width: 18.6em;
+  font: 600 var(--actions-unit) / 1.12 var(--ui-font);
+  filter: drop-shadow(0 3px 5px #021a1a9c);
+  color: #fff9e8;
+  white-space: nowrap;
+  text-shadow: 0 2px 2px #061510;
+}
+#actions::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, #06171147, #081d1ce0 14%, #061711e8 84%, #061711b3);
+  clip-path: polygon(
+    4% 0,
+    97% 0,
+    100% 5%,
+    100% 95%,
+    97% 100%,
+    4% 100%,
+    0 94%,
+    3% 66%,
+    0 48%,
+    3% 30%,
+    1% 12%
+  );
+  z-index: -1;
+}
+.attacks,
+.tools {
+  margin: 0 0.74em 0 0.87em;
+}
+.attacks {
+  padding: 0.16em 0;
+}
+.attacks > div,
+.tools > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2.08em 1fr 2.74em;
+  gap: 0.4em;
+  min-height: 2.18em;
+}
+.attacks > div + div,
+.tools {
+  border-top: 1px solid #d6e7be2b;
+}
+#actions svg {
+  grid-area: 1/1;
+  justify-self: center;
+  width: 1.88em;
+  height: 1.88em;
+  filter: drop-shadow(0 1px 1px #000b);
+}
+#actions span {
+  grid-area: 1/2;
+}
+#actions kbd,
+.slot kbd {
+  grid-area: 1/3;
+  text-align: center;
+  font: bold 0.82em/1.23 var(--ui-font);
+  min-width: 1.58em;
+  border: 1px solid #e3c58bac;
+  box-shadow:
+    inset 0 -2px #424231,
+    0 1px 2px #021308;
+  border-radius: 0.28em;
+  padding: 0.13em 0.23em 0.2em;
+  color: #ffefb6;
+  background: linear-gradient(#364431, #13251e);
+}
+#actions kbd {
+  border-color: #cadcce59;
+  box-shadow: inset 0 -1px #51605770;
+  color: #fff5df;
+  background: #142522;
+}
+#actions .lit kbd {
+  color: #092219;
+  background: #ffe489;
+}
+#actions .charging svg {
+  opacity: 0.7;
+}
+#actions .charging span {
+  color: #a6e4df;
+  font-size: 0.9em;
+}
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.12em;
+  position: relative;
+  padding: 0.13em 0 0.24em;
+}
+.tools::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  bottom: 8%;
+  width: 1px;
+  background: linear-gradient(transparent, #d6e7be40, transparent);
+}
+.tools > div {
+  font-size: 0.93em;
+  grid-template-columns: 2em 1fr 1.65em;
+  gap: 0.28em;
+  min-height: 2.34em;
+}
+#actions .tools svg {
+  width: 2.15em;
+  height: 2.15em;
+}
+#actions .tools > div:nth-child(n + 3) {
+  border-top: 1px solid #d6e7be2b;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.32em;
+  padding: 0 0.03em;
+}
+#actions .tools > div:nth-child(n + 3) span {
+  grid-area: 1/1;
+}
+#actions small {
+  grid-area: 1/2;
+  font-size: 0.7em;
+  letter-spacing: 0.02em;
+  color: #b4d8bc;
+}
+#actions #hook.charging span {
+  font-size: 0.8em;
+}
+/* Only the guide is passive. The glow always stays on the weapon, even at zero stamina. */
+#actions #art {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: 2.08em minmax(0, 1fr) auto 2.74em;
+  column-gap: 0.29em;
+  --spark: #ffb329;
+  --halo: #ffc33a80;
+  --blade: #ffa328;
+  --edge: #fff5b2;
+  --flare: #ffdf6b;
+}
+#actions #art svg {
+  display: block;
+  opacity: 1;
+  width: 1.94em;
+  height: 1.94em;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.1em var(--spark)) drop-shadow(0 0 0.31em var(--halo));
+}
+#actions #art span {
+  font-size: 1em;
+  color: #ffde83;
+  text-shadow:
+    0 1px 2px #130c02,
+    0 0 0.6em #ffc1394d;
+}
+#actions #art kbd {
+  grid-area: 1/4;
+}
+#art::before {
+  content: '';
+  position: absolute;
+  inset: 0 -0.4em;
+  z-index: -1;
+  background: radial-gradient(circle at 1.46em 50%, var(--halo), transparent 1.62em);
+  animation: emberGlow 1.7s ease-in-out infinite alternate;
+}
+#artTime {
+  grid-area: 1/3;
+  display: none;
+}
+#artLine {
+  position: absolute;
+  bottom: 0;
+  left: 2.4em;
+  right: 0.05em;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #f33420, #ff6e53 86%, #ffe4b8);
+  box-shadow: 0 0 5px #ff291a;
+  display: none;
+}
+#actions #art.charging {
+  --spark: #ff3a21;
+  --halo: #ff2418be;
+  --blade: #ff3824;
+  --edge: #ffe0bc;
+  --flare: #ff9471;
+  background: linear-gradient(90deg, #8f131300, #7e131374 17%, #55151caa 85%, #6e141426);
+}
+#actions #art.charging span {
+  color: #ff9283;
+  text-shadow:
+    0 1px 2px #3a0404,
+    0 0 0.53em #ff321c;
+}
+#actions #art.charging kbd {
+  color: #ffc7a7;
+  background: linear-gradient(#62281f, #321819);
+  border-color: #fe795e;
+  box-shadow:
+    inset 0 -2px #76271b,
+    0 0 0.55em #ff291c66;
+}
+#art.charging #artTime {
+  display: block;
+  min-width: 2.6em;
+  color: #ff6e61;
+  font: 900 1.2em/1 var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  text-align: center;
+  text-shadow:
+    0 1px 1px #2a0303,
+    0 0 0.24em #ff160d,
+    0 0 0.65em #ff1a0e;
+}
+#art.charging #artLine {
+  display: block;
+}
+@keyframes emberGlow {
+  from {
+    opacity: 0.56;
+  }
+  to {
+    opacity: 1;
+  }
+}

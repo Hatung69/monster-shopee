@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#12302b" />
+    <title>Monster Shopee · V2.1</title>
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Monster Shopee · Verdant Hollow"></canvas>
+    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <defs>
+        <symbol id="pic-hook" viewBox="0 0 48 48">
+          <g stroke="#0d2229" stroke-width="2.3">
+            <path d="M9 42 16 31 21 36 11 45Z" fill="#bb7640" />
+            <path d="M11 33 32 11 37 16 16 38Z" fill="#65ded1" />
+            <path d="M25 15 43 4 37 23 34 16Z" fill="#fff4bd" />
+            <path
+              d="M23 34 36 27 30 25Q47 19 45 10 47 36 23 34M14 26 20 15 23 20Q30 5 38 2 11 3 14 26"
+              fill="#9ef7ed"
+            />
+            <path d="m11 29 9 9-5 3-9-8zm6-6 9 9-4 3-9-9z" fill="#ffc45b" />
+          </g>
+          <path d="m24 22 8-8M18 15q3-8 13-10" stroke="white" stroke-width="2" />
+        </symbol>
+        <symbol id="pic-trap" viewBox="0 0 48 48">
+          <g stroke="#122a21" stroke-width="2.2">
+            <path d="m3 14 21 8 21-8-6 23-15 7-15-7Z" fill="#256453" />
+            <path d="M6 25v-8l18-9 18 9v8L24 34Z" fill="#eed27b" />
+            <path d="M9 23 24 15 39 23 24 30Z" fill="#162926" />
+            <path
+              d="M3 8 11 12 12 29 7 30ZM45 8 37 12 36 29 41 30ZM20 25 28 25 26 44 22 44Z"
+              fill="#dd9752"
+            />
+            <path d="M17 13Q10 8 23 2 29 11 17 13M26 15Q26 5 38 5 36 16 26 15" fill="#b1f665" />
+          </g>
+          <path
+            d="m14 29 8 11 12-12m-19 7 10-4 9 4M6 19l6 2m24 0 6-2M21 34l6-1"
+            stroke="#efff9d"
+            stroke-width="2.6"
+          />
+        </symbol>
+        <symbol id="pic-art" viewBox="0 0 48 48">
+          <g stroke="#172320" stroke-width="2.8" stroke-linejoin="round">
+            <path fill="#ef9734" d="M6 39 16 26 22 32 10 44Z" />
+            <path fill="var(--edge,#fff3ba)" d="M14 25 33 6 44 3 41 15 23 33Z" />
+            <path fill="#ffc556" d="M7 19 17 22 28 33 30 42 20 36 12 28Z" />
+          </g>
+          <path d="M19 26 40 7 38 14 22 30Z" fill="var(--blade,#ffa328)" stroke="none" />
+          <path
+            d="m10 6 2.7 6.3L19 15l-6.3 2.3L10 24l-2.2-6.7L1 15l6.8-2.7Z"
+            fill="var(--flare,#fff7a5)"
+            stroke="none"
+          />
+        </symbol>
+        <symbol id="pic-potion" viewBox="0 0 48 48">
+          <path
+            d="M16 8h16v9l9 9v13l-8 6H15l-8-6V26l9-9Z"
+            fill="#79efad"
+            stroke="#061d16"
+            stroke-width="3"
+          />
+          <path d="M11 27q8-4 14 0t12-1v11l-7 5H17l-6-5Z" fill="#199354" stroke="none" />
+          <path d="M14 4h20v9H14Z" fill="#ecb567" stroke="#573d21" />
+          <path d="M24 22v15m-7.5-7.5h15" stroke="white" stroke-width="5" />
+        </symbol>
+        <symbol id="pic-left" viewBox="0 0 48 48">
+          <rect
+            x="7"
+            y="4"
+            width="34"
+            height="40"
+            rx="15"
+            fill="#102720"
+            stroke="#ffedc1"
+            stroke-width="2.6"
+          />
+          <path d="M21 7Q10 8 10 21h11Z" fill="#ffdc73" stroke="#ffdc73" />
+          <path d="M7 24h34M24 4v19" stroke="#ffedc1" stroke-width="2" />
+          <rect x="22" y="11" width="4" height="10" rx="2" fill="white" stroke="#092320" />
+        </symbol>
+        <symbol id="pic-right" viewBox="0 0 48 48">
+          <rect
+            x="7"
+            y="4"
+            width="34"
+            height="40"
+            rx="15"
+            fill="#102720"
+            stroke="#ffedc1"
+            stroke-width="2.6"
+          />
+          <path d="M27 7Q38 8 38 21H27Z" fill="#ffdc73" stroke="#ffdc73" />
+          <path d="M7 24h34M24 4v19" stroke="#ffedc1" stroke-width="2" />
+          <rect x="22" y="11" width="4" height="10" rx="2" fill="white" stroke="#092320" />
+        </symbol>
+      </defs>
+    </svg>
+    <main id="title">
+      <div class="brand">
+        <canvas id="crest" width="960" height="322" aria-hidden="true"></canvas>
+        <h1 aria-label="Monster Shopee">
+          <span data-text="MONSTER">MONSTER</span><span data-text="SHOPEE">SHOPEE</span>
+        </h1>
+      </div>
+      <div class="loadout">
+        <div class="choices" role="group" aria-label="Weapon">
+          <button type="button" class="pick" id="great" aria-label="Great Sword">
+            <canvas width="204" height="204"></canvas></button
+          ><button type="button" class="pick" id="long" aria-label="Long Sword">
+            <canvas width="204" height="204"></canvas></button
+          ><button type="button" class="pick" id="dual" aria-label="Dual Blades">
+            <canvas width="204" height="204"></canvas></button
+          ><button type="button" class="pick" id="hammer" aria-label="Hammer">
+            <canvas width="204" height="204"></canvas></button
+          ><button type="button" class="pick" id="bow" aria-label="Bow">
+            <canvas width="204" height="204"></canvas></button
+          ><button type="button" class="pick" id="shield" aria-label="Sword & Shield">
+            <canvas width="204" height="204"></canvas>
+          </button>
+        </div>
+        <div id="chosen">
+          <button type="button" id="prev" aria-label="Previous weapon"><kbd>A</kbd></button
+          ><b id="weaponName">Great Sword</b
+          ><button type="button" id="next" aria-label="Next weapon"><kbd>D</kbd></button>
+        </div>
+        <div class="hunt-rank" id="arch">
+          <canvas width="90" height="90" aria-hidden="true"></canvas><span>Arch-Tempered</span>
+        </div>
+        <div class="glow">
+          <button type="button" id="start" class="start">
+            <i></i><b>HUNT START</b><kbd>Enter</kbd><i></i>
+          </button>
+        </div>
+        <div id="coopPanel" class="coop-panel" hidden>
+          <button type="button" id="coopCreate">Host Co-op</button>
+          <input id="coopCode" aria-label="Room code" placeholder="Room code" maxlength="6" autocomplete="off" spellcheck="false" />
+          <button type="button" id="coopJoin">Join</button>
+          <button type="button" id="coopStart" hidden>Start Hunt</button>
+          <button type="button" id="coopCancel" hidden>Leave Room</button>
+          <output id="coopStatus" aria-live="polite"></output>
+        </div>
+      </div>
+    </main>
+    <output id="coopLive" class="coop-live" aria-live="polite" hidden></output>
+    <div id="hud" class="hud" hidden>
+      <div id="gear" aria-label="Weapon wheel (X)"><canvas width="920" height="324"></canvas></div>
+      <div id="clock" role="timer" aria-label="Hunt time">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="clock-crown" d="M10 2h4v3h-4zM17.5 6.5 19 5" />
+          <circle class="clock-rim" cx="12" cy="13" r="8.7" />
+          <circle class="clock-face" cx="12" cy="13" r="6.6" />
+          <path class="clock-hands" d="M12 8v1m5 4h-1m-4 5v-1m-5-4h1m4-2.4V13l2 1.5" />
+          <circle cx="12" cy="13" r="0.85" fill="#ecffe1" stroke="none" />
+        </svg>
+        <span>00:00</span>
+      </div>
+      <div id="sensor" aria-label="Wyvern health and parts">
+        <canvas width="1144" height="352"></canvas>
+      </div>
+      <div id="items" aria-label="Use Mega Potion (Q) or Flash Pod (E)">
+        <canvas width="512" height="264"></canvas>
+      </div>
+      <div id="actions" aria-label="Hunting controls">
+        <div class="attacks">
+          <div id="mainHit" data-key="primary">
+            <svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pic-left" /></svg><kbd>LMB</kbd
+            ><span>Charge Slash</span>
+          </div>
+          <div id="altHit" data-key="secondary">
+            <svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pic-right" /></svg><kbd>RMB</kbd
+            ><span>Shoulder Tackle</span>
+          </div>
+          <div id="art" data-key="r">
+            <svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pic-art" /></svg><kbd>R</kbd
+            ><span id="artName">True Charge</span><b id="artTime"></b
+            ><i aria-hidden="true" id="artLine"></i>
+          </div>
+        </div>
+        <div class="tools">
+          <div id="hook" data-key="f">
+            <svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pic-hook" /></svg><kbd>F</kbd
+            ><span>Hook</span>
+          </div>
+          <div id="trap" data-key="g">
+            <svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pic-trap" /></svg><kbd>G</kbd
+            ><span>Trap ×2</span>
+          </div>
+          <div id="itemKey" data-key="tab" aria-label="Item wheel (Tab)">
+            <kbd>Tab</kbd><span>Items</span><small>HOLD</small>
+          </div>
+          <div id="weaponKey" data-key="x" aria-label="Weapon wheel (X)">
+            <kbd>X</kbd><span>Weapons</span><small>HOLD</small>
+          </div>
+        </div>
+      </div>
+      <div id="tip"></div>
+      <div id="shade" hidden>
+        <div id="wheel" role="group" aria-label="Item wheel">
+          <div id="dial"></div>
+          <div id="itemSlots">
+            <div class="slot" data-cmd="q">
+              <svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pic-potion" /></svg
+              ><span>Mega Potion</span><kbd>Q</kbd>
+            </div>
+            <div class="slot" data-cmd="e">
+              <canvas aria-hidden="true" id="flashGlyph" width="200" height="200"></canvas
+              ><span>Flash Pod</span><kbd>E</kbd>
+            </div>
+            <div class="slot" data-cmd="g">
+              <svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pic-trap" /></svg
+              ><span>Vine trap</span><kbd>G</kbd>
+            </div>
+            <div class="slot" data-cmd="t">
+              <canvas aria-hidden="true" id="stoneGlyph" width="200" height="200"></canvas
+              ><span>Sharpen</span><kbd>T</kbd>
+            </div>
+          </div>
+          <div id="weaponSlots" hidden>
+            <div class="slot" data-weapon="0">
+              <canvas width="204" height="204"></canvas><span>Great Sword</span>
+            </div>
+            <div class="slot" data-weapon="1">
+              <canvas width="204" height="204"></canvas><span>Long Sword</span>
+            </div>
+            <div class="slot" data-weapon="2">
+              <canvas width="204" height="204"></canvas><span>Dual Blades</span>
+            </div>
+            <div class="slot" data-weapon="3">
+              <canvas width="204" height="204"></canvas><span>Hammer</span>
+            </div>
+            <div class="slot" data-weapon="4">
+              <canvas width="204" height="204"></canvas><span>Bow</span>
+            </div>
+            <div class="slot" data-weapon="5">
+              <canvas width="204" height="204"></canvas><span>Sword &amp; Shield</span>
+            </div>
+          </div>
+          <div id="wheelCenter" aria-label="Current selection">
+            <small id="wheelMode"></small><b id="wheelName"></b><span id="wheelInfo"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="edges">
+      <div id="help">
+        <button id="controls" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1zM12 5v16M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"
+            /></svg
+          ><kbd>Esc</kbd>Controls
+        </button>
+      </div>
+
+      <div id="place"><canvas width="90" height="108"></canvas><span>Verdant Hollow</span></div>
+    </div>
+
+    <section class="overlay" id="manual" hidden>
+      <div class="panel">
+        <button id="closeGuide" aria-label="Close guide" type="button">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></svg>
+        </button>
+        <div class="smallcap" id="guideTop">Hunter's field guide</div>
+        <h2>Controls</h2>
+        <div id="guideTabs">
+          <button id="prevPage" type="button" aria-label="Previous page"><kbd>A</kbd></button>
+          <button type="button" data-page="basics" aria-current="true">Controls</button>
+          <button type="button" data-page="moves">Weapons</button>
+          <button type="button" data-page="tips">Hunting</button>
+          <button id="nextPage" type="button" aria-label="Next page"><kbd>D</kbd></button>
+        </div>
+        <div id="basics" class="page">
+          <div class="combatRow">
+            <div>
+              <svg viewBox="0 0 48 48"><use href="#pic-left" /></svg><kbd>Left click</kbd
+              ><b>Attack / Charge</b>
+            </div>
+            <div>
+              <svg viewBox="0 0 48 48"><use href="#pic-right" /></svg><kbd>Right click</kbd
+              ><b>Special / Counter</b>
+            </div>
+            <div>
+              <svg viewBox="0 0 48 48"><use href="#pic-art" /></svg><kbd>R</kbd><b>Weapon Art</b>
+            </div>
+          </div>
+          <div class="guideGrid">
+            <div class="guide">
+              <div><kbd>A</kbd> <kbd>D</kbd></div>
+              <div>Move or turn mid-attack</div>
+              <div><kbd>W</kbd></div>
+              <div>Jump, then attack to plunge</div>
+              <div><kbd>Space</kbd></div>
+              <div>Dodge roll</div>
+              <div><kbd>Shift</kbd></div>
+              <div>Sheathe and hold to sprint</div>
+              <div><kbd>F11</kbd></div>
+              <div>Browser fullscreen</div>
+            </div>
+            <div class="guide">
+              <div><kbd>F</kbd> <kbd>G</kbd></div>
+              <div>Hook / Vine trap</div>
+              <div><kbd>Q</kbd> <kbd>E</kbd></div>
+              <div>Mega Potion / Flash Pod</div>
+              <div><kbd>T</kbd></div>
+              <div>Sharpen or recoat arrows</div>
+              <div><kbd>Tab</kbd></div>
+              <div>Hold for item wheel</div>
+              <div><kbd>X</kbd></div>
+              <div>Hold for weapon wheel</div>
+            </div>
+          </div>
+          <p class="wheelHelp">
+            Hold Tab or X, aim with the mouse and release the key to select. Return to the center to
+            cancel.
+          </p>
+        </div>
+
+        <div id="moves" class="page" hidden></div>
+        <div id="tips" class="page" hidden>
+          <p>
+            <b>Ride the wyvern</b> · Press F within range. Jump close to its back for a quicker mount
+            with less stamina. Hold left click for three strikes or right-click for a wall slam. Steer
+            with A or D. Press Space to drop. Check the wall distance before committing.
+          </p>
+          <p>
+            <b>Make an opening</b> · Drop a trap in its path. Lure a charge toward the hanging boulder or
+            log at the edges of the glade. Flash a charging or flying wyvern. Break the horns to delay
+            its breath, break wings to stop dives, or sever its tail to remove the sweep. When it spits
+            fire skyward, clear the marked landing zones.
+          </p>
+          <p>
+            <b>Timing</b> · Roll just as an attack connects to slow time and briefly boost damage. Roll
+            twice to put out fire. A potion cleanses poison. Sharpen during a stagger. A dull weapon
+            deals less damage.
+          </p>
+          <p>
+            <b>Read its posture</b> · Target glowing scars for bonus damage. Watch for a low head and
+            drooping wings when it needs to rest. A red pulse signals rage. Be ready for its final rush.
+          </p>
+        </div>
+        <div class="manualFoot">
+          <button type="button" id="resumeHunt"><kbd>Esc</kbd><span id="resume">Return</span></button>
+          <button type="button" id="leave"><kbd>Backspace</kbd>End hunt</button>
+        </div>
+      </div>
+    </section>
+    <section
+      class="overlay"
+      id="result"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="verdict"
+      hidden
+    >
+      <div class="trophy">
+        <div class="relicFrame">
+          <div class="ledger">
+            <header class="trophyHead">
+              <h2 id="verdict"></h2>
+              <div class="targetLine"><b id="rank"></b><i></i>Cindercrest Wyvern</div>
+            </header>
+            <div class="record">
+              <div id="stats">
+                <div>
+                  <label
+                    ><svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 6v6l4 2" /></svg
+                    >Hunt time</label
+                  >
+                  <strong id="huntDuration"></strong>
+                </div>
+                <div>
+                  <label
+                    ><svg viewBox="0 0 24 24">
+                      <path
+                        d="M9 3 2 7l3 11 4 2 3-7-5-1zM14 3l8 4-3 11-7 3 4-10-5-1z"
+                        fill="currentColor"
+                        stroke="none"
+                      /></svg
+                    >Parts broken</label
+                  >
+                  <strong id="partCount"></strong>
+                </div>
+                <div>
+                  <label
+                    ><svg viewBox="0 0 24 24">
+                      <path
+                        d="M2 16Q13 18 14 8L10 6 22 2 20 15 17 12Q13 22 2 19Z"
+                        fill="currentColor"
+                        stroke="none"
+                      /></svg
+                    >Tail severed</label
+                  >
+                  <strong id="tailBadge"></strong>
+                </div>
+              </div>
+              <div class="damageTitle">
+                Damage by part<span><b id="damageTotal"></b> total</span>
+              </div>
+              <div id="breakdown"></div>
+              <div class="technique">
+                <span>Perfect dodges<b id="dodges"></b></span><i></i
+                ><span>Mounts<b id="mounts"></b></span>
+              </div>
+              <footer>
+                <button type="button" id="menu" aria-keyshortcuts="Escape">
+                  <kbd>Esc</kbd>Title screen
+                </button>
+                <button type="button" id="again" aria-keyshortcuts="r Enter">
+                  Hunt again<kbd>R</kbd>
+                </button>
+              </footer>
+            </div>
+          </div>
+        </div>
+        <svg class="guildSeal" viewBox="-180 -55 360 116" aria-hidden="true">
+          <defs>
+            <linearGradient id="metal" x2="0" y2="1">
+              <stop stop-color="#fff9cb" />
+              <stop offset=".38" stop-color="#ffd773" />
+              <stop offset=".68" stop-color="#d99332" />
+              <stop offset="1" stop-color="#fff19f" />
+            </linearGradient>
+            <g id="plume" stroke="#111e1c" stroke-width="3.3" fill="url(#metal)">
+              <path
+                d="M-32 -17 -74 -22 -149 -33 -125 -10 -87 0 -119 -4 -98 13 -68 16 -91 19 -69 32 -33 29 -17 9Z"
+              />
+              <path
+                d="M-126 -23 -68 -14 -51 -5 -91 -11Z M-100 2 -59 8 -51 13 -84 9Z M-72 21 -47 19 -54 25Z"
+                fill="var(--feather)"
+                stroke="none"
+              />
+              <path d="M-44 -13 -60 -20 -55 -5 -68 0 -49 15 -62 19 -40 30 -29 6Z" fill="var(--tone)" />
+              <path
+                d="M-160 -12 -149 -4 -159 3 -172 -6Z M-134 5 -126 12 -131 17 -143 10Z"
+                stroke-width="2"
+              />
+            </g>
+            <g id="horn">
+              <path d="M-5 -15 -28 -26 -46 -44 -42 -22 -29 -6 -21 4Z" fill="url(#metal)" />
+              <path d="M-41 -34 -31 -17 -17 -9 -25 -8 -38 -22Z" stroke="none" fill="#c47a27" />
+              <path d="M-4 -7 -25 -18 -42 -12 -33 -3 -38 8 -23 8 -28 21 -9 17Z" fill="var(--tone)" />
+              <path d="M-33 -10 -20 -10 -10 -3 -20 -5Z" stroke="none" fill="var(--glint)" />
+            </g>
+            <g id="wingPair">
+              <use href="#plume" />
+              <use href="#plume" transform="scale(-1 1)" />
+            </g>
+          </defs>
+          <use class="crowned" href="#wingPair" />
+          <use class="fallen" href="#wingPair" transform="scale(.95 -.86)" />
+          <g stroke="#131c1e" stroke-width="3.2" stroke-linejoin="miter" stroke-miterlimit="6">
+            <path
+              d="M0 -49 17 -32 36 -29 49 -2 39 25 0 56 -39 25 -49 -2 -36 -29 -17 -32Z"
+              fill="url(#metal)"
+            />
+            <path
+              d="M0 -39 11 -28 29 -24 41 -2 32 21 0 47 -32 21 -41 -2 -29 -24 -11 -28Z"
+              fill="#122724"
+            />
+            <path
+              d="M0 -29 30 0 0 41 -30 0Z"
+              fill="var(--feather)"
+              stroke="var(--tone)"
+              stroke-width="1.5"
+            />
+            <use href="#horn" />
+            <use href="#horn" transform="scale(-1 1)" />
+            <path
+              d="M0 -35 15 -18 29 -12 22 13 8 24 0 34 -8 24 -22 13 -29 -12 -15 -18Z"
+              fill="var(--tone)"
+            />
+            <path d="M-26 -11 -13 -16 0 -32 0 -4 -8 6 -17 1Z" fill="var(--glint)" stroke="none" />
+            <path d="M0 -32 14 -16 26 -11 19 5 5 22 0 31Z" fill="#62162855" stroke="none" />
+            <path d="M0 -23 6 -14 0 -6 -6 -14Z" fill="url(#metal)" stroke-width="2" />
+            <path d="M-23 -5 -7 1 -4 8 -16 5Z M23 -5 7 1 4 8 16 5Z" fill="#fff7be" />
+            <path d="M0 8 9 14 0 26 -9 14Z" fill="url(#metal)" stroke-width="2" />
+            <path
+              class="fracture"
+              d="M7 -27 -2 -9 4 -6 -6 13 0 -3 -7 -6 3 -30Z"
+              stroke="#231419"
+              stroke-width="1.5"
+              fill="#231419"
+            />
+          </g>
+        </svg>
+      </div>
+    </section>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

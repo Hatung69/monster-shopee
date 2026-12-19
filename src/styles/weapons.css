@@ -1,0 +1,37 @@
+/* The selected icon softly pulses in its weapon's element. */
+#great,
+#weaponSlots .slot:nth-child(1) {
+  --element: #49eafa;
+}
+#long,
+#weaponSlots .slot:nth-child(2) {
+  --element: #ff7b32;
+}
+#dual,
+#weaponSlots .slot:nth-child(3) {
+  --element: #ff43c9;
+}
+#hammer,
+#weaponSlots .slot:nth-child(4) {
+  --element: #d56bff;
+}
+#bow,
+#weaponSlots .slot:nth-child(5) {
+  --element: #42e4ff;
+}
+#shield,
+#weaponSlots .slot:nth-child(6) {
+  --element: #429fff;
+}
+#title .pick[aria-current='true'] canvas,
+#weaponSlots .slot.active canvas {
+  animation: armLight 2.1s ease-in-out infinite alternate;
+}
+@keyframes armLight {
+  from {
+    filter: drop-shadow(0 2px 1px #081817);
+  }
+  to {
+    filter: drop-shadow(0 0 4px var(--element)) brightness(1.09);
+  }
+}

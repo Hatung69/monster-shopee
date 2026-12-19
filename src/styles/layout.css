@@ -1,0 +1,170 @@
+:root {
+  --hud-unit: clamp(0.61px, 0.047vw, 0.8px);
+  --actions-unit: clamp(10.5px, min(0.74vw, 1.26vh), 12.6px);
+}
+
+/* The timer aligns with the Hunter health bar. */
+.hud {
+  --hunter-left: 1.9vw;
+  --hunter-top: 2.48vh;
+  --sensor-width: min(28vw, 54vh, 505px);
+  --hunter-width: max(460 * var(--hud-unit), var(--sensor-width));
+  --hunter-unit: calc(var(--hunter-width) / 460);
+  position: absolute;
+  inset: 0;
+  font-size: var(--hud-unit);
+}
+.hud canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#gear {
+  width: var(--hunter-width);
+  height: calc(162 * var(--hunter-unit));
+  top: var(--hunter-top);
+  left: var(--hunter-left);
+}
+#clock {
+  position: absolute;
+  top: calc(var(--hunter-top) + 42 * var(--hunter-unit));
+  left: calc(var(--hunter-left) + 448 * var(--hunter-unit) + 9px);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  padding: 0.12em 0.85em 0.12em 0.36em;
+  clip-path: polygon(7% 0, 93% 0, 100% 30%, 94% 100%, 0 100%, 0 28%);
+  background: linear-gradient(101deg, #081d1ceb, #061711d1 76%, #06171180);
+  color: #fff5df;
+  font: 700 clamp(14px, calc(21 * var(--hunter-unit)), 23px) / 1 var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #03100c;
+}
+#clock svg {
+  flex: none;
+  width: 1.65em;
+  height: 1.65em;
+  stroke-width: 1.25;
+  filter: drop-shadow(0 0 3px #96ef7380);
+}
+.clock-crown {
+  fill: #c6a672;
+  stroke: #553c29;
+}
+.clock-rim {
+  fill: #bfa46b;
+  stroke: #f5dba4;
+}
+.clock-face {
+  fill: #244937;
+  stroke: #0b1a17;
+}
+.clock-hands {
+  stroke: #b4ed99;
+}
+#sensor {
+  width: var(--sensor-width);
+  aspect-ratio: 572/176;
+  left: 1.55vw;
+  bottom: 2.05vh;
+}
+#items {
+  width: 256em;
+  height: 132em;
+  right: 1.94vw;
+  bottom: 2.05vh;
+}
+@media (max-width: 660px) {
+  :root {
+    --hud-unit: clamp(0.46px, 0.105vw, 0.61px);
+  }
+  #actions {
+    top: calc(var(--hunter-top) + 90 * var(--hunter-unit));
+  }
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, #0710158c, #030c12ec);
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(5px);
+  padding: 12px;
+}
+.panel {
+  max-height: 100%;
+  overflow: auto;
+  border: 1px solid #d19c59a1;
+  background: linear-gradient(145deg, #17282ef7, #09151cf7);
+  box-shadow:
+    0 18px 80px #0009,
+    inset 0 0 0 5px #09151c,
+    inset 0 0 0 6px #dfb87a35;
+  position: relative;
+  padding: clamp(24px, 4vh, 46px) clamp(22px, 4vw, 54px);
+  width: min(620px, 98vw);
+  text-align: center;
+}
+.close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  font-size: 26px;
+  width: 36px;
+  height: 36px;
+  color: #e4c391;
+}
+h2 {
+  font-weight: 400;
+  font-size: clamp(28px, 5vh, 46px);
+  margin: 0 0 0.5em;
+}
+.smallcap {
+  color: var(--gold);
+  font-size: 13px;
+  text-transform: uppercase;
+  font-weight: bold;
+  letter-spacing: 0.2em;
+  margin: 12px auto;
+}
+.guide {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 14px;
+  text-align: left;
+  align-items: center;
+  line-height: 1.45;
+  font-size: 15px;
+}
+.guide div:nth-child(odd) {
+  text-align: right;
+}
+kbd {
+  display: inline-block;
+  font: 600 13px var(--ui-font);
+  border: 1px solid #ebd7ae69;
+  min-width: 23px;
+  text-align: center;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: #020c134a;
+  color: #ffe5af;
+}
+.note {
+  color: #d7cbb5;
+  font-size: 15px;
+  line-height: 1.52;
+  text-align: left;
+  margin: 18px 0;
+}
+.note b {
+  color: #ffcc79;
+}
+
+.panel {
+  max-height: calc(100% - 2px);
+  max-height: calc(100dvh - 26px);
+  max-width: calc(100vw - 24px);
+  min-width: 0;
+}
