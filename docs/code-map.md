@@ -47,8 +47,9 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [input/buffer.js](../src/input/buffer.js) | `closeWheel`, `clearInput`, `holdWheel`, `updateWheel`, `moveDir`, `primaryMoves` | `game/state.js` |
 | [input/commands.js](../src/input/commands.js) | `press`, `release`, `itemCommands`, `selectWheelSlot`, `chooseWheelSlot` | `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `hunter/equipment.js`, `input/buffer.js` |
 | [main.ts](../src/main.ts) | — | `content/weapons.ts`, `core/canvas.js`, `core/viewport.js`, `game/loop.js`, `hunter/armor.js`, `input/bindings.js`, `online/client.js`, `scenes/sprite-preview.js`, `ui/menus.js`, `ui/panels.js`, `ui/supplies.js`, `world/forest.js` |
-| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `online/prediction.js`, `ui/panels.js`, `ui/results.js`, `wyvern/skeleton.js` |
-| [online/prediction.js](../src/online/prediction.js) | `createHunterPrediction` | `core/math.ts`, `game/match.js`, `game/state.js`, `hunter/controller.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
+| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `online/playback.js`, `online/prediction.js`, `ui/panels.js`, `ui/results.js`, `wyvern/skeleton.js` |
+| [online/playback.js](../src/online/playback.js) | `createSnapshotPlayback` | `core/math.ts`, `game/match.js` |
+| [online/prediction.js](../src/online/prediction.js) | `createHunterPrediction` | `content/balance.ts`, `core/math.ts`, `game/match.js`, `game/state.js`, `hunter/controller.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
 | [scenes/battle.js](../src/scenes/battle.js) | `battle` | `combat/zones.js`, `content/balance.ts`, `core/canvas.js`, `core/math.ts`, `effects/draw.js`, `effects/warnings.js`, `game/state.js`, `hunter/draw.js`, `ui/hud.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js` |
 | [scenes/sprite-preview.js](../src/scenes/sprite-preview.js) | `startSpritePreview` | `core/canvas.js`, `core/viewport.js`, `effects/sprite-art.js`, `game/state.js` |
 | [scenes/title.js](../src/scenes/title.js) | `titleScene` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/draw.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js`, `wyvern/skeleton.js` |
@@ -107,9 +108,13 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
   - `Four Hunters share hit zones, independent equipment and a server clock`
   - `An area hit affects every Hunter in range and a single knockout leaves the hunt active`
   - `A JSON checkpoint restores room state, input and random progress`
+- [tests/playback.test.mjs](../tests/playback.test.mjs)
+  - `Snapshot playback holds at the latest frame and eases forward after a packet gap`
+  - `Snapshot playback stays within buffered frames and resyncs after the tab sleeps`
 - [tests/prediction.test.mjs](../tests/prediction.test.mjs)
   - `Local movement and attacks animate before a delayed server acknowledgment`
   - `Acknowledgments retire replayed inputs and authoritative knockback wins immediately`
+  - `A delayed acknowledgment never pushes a grounded Hunter back against a held direction`
 - [tests/rig-check.test.mjs](../tests/rig-check.test.mjs)
   - `Joint transforms stay finite across poses`
 - [tests/rules.test.mjs](../tests/rules.test.mjs)
@@ -153,7 +158,7 @@ ID trong [index.html](../index.html) theo thứ tự xuất hiện
 Mỗi dòng dùng 12 ký tự đầu của SHA-256 để dò thay đổi, có chuẩn hóa xuống dòng cho tệp văn bản. Chỉ quét định dạng đã khai báo ở `src/`, `server/`, `api/`, `tests/`, `tools/` và tệp cấu hình gốc đã chọn. Bỏ qua `docs/`, `node_modules/`, `dist/` và `dist-offline/`. Không đặt dữ liệu riêng tư trong các tệp nguồn được quét.
 
 <details>
-<summary>119 tệp được theo dõi</summary>
+<summary>121 tệp được theo dõi</summary>
 
 ```text
 bbd746e5b5c2  .gitignore
@@ -214,8 +219,9 @@ fe86d8d1ee91  src/input/bindings.js
 aa1874c93287  src/input/buffer.js
 87d1271e5d77  src/input/commands.js
 3f6aab12f84b  src/main.ts
-76cbecff075e  src/online/client.js
-053745e27d4e  src/online/prediction.js
+13b4f7b77fd0  src/online/client.js
+75335ebacb0e  src/online/playback.js
+77a410555659  src/online/prediction.js
 411477c51f28  src/scenes/battle.js
 76b06096e6ab  src/scenes/sprite-preview.js
 eb0cb591ef85  src/scenes/title.js
@@ -260,7 +266,8 @@ a623b66563b8  tests/fuzz.test.mjs
 bc15fce397f2  tests/headless-match.test.mjs
 1f100ae6b001  tests/modules.test.mjs
 0627b548474e  tests/party.test.mjs
-1ac4f408c6b8  tests/prediction.test.mjs
+928be7674ff6  tests/playback.test.mjs
+363d465e962d  tests/prediction.test.mjs
 62c9942bf682  tests/rig-check.test.mjs
 03de03092ad6  tests/rules.test.mjs
 8b7a4573c293  tests/sprites.test.mjs

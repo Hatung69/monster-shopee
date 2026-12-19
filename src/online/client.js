@@ -7,6 +7,7 @@ import { skeleton } from '../wyvern/skeleton.js';
 import { panels } from '../ui/panels.js';
 import { result } from '../ui/results.js';
 import { createHunterPrediction } from './prediction.js';
+import { createSnapshotPlayback } from './playback.js';
 
 let socket;
 let selection;
@@ -24,7 +25,7 @@ let started = false;
 let playing = false;
 let prediction = createHunterPrediction();
 let inputSeq = 0;
-let renderFrame = 0;
+let playback = createSnapshotPlayback();
 const motion = new Map();
 const resumeKey = 'monster-shopee-coop';
 
@@ -88,7 +89,7 @@ function leaveOnline() {
   selection = socket = room = authority = undefined;
   frames = [];
   prediction = createHunterPrediction();
-  renderFrame = 0;
+  playback = createSnapshotPlayback();
   motion.clear();
   roster = [];
   attempts = 0;
@@ -148,9 +149,9 @@ function connect() {
         if (authority) prediction = createHunterPrediction();
         authority = packet.authority;
         frames = [];
-        renderFrame = 0;
+        playback = createSnapshotPlayback();
       }
-      if (frames.at(-1)?.view.frame !== packet.view.frame) {
+      if (packet.view.frame > (frames.at(-1)?.view.frame ?? -1)) {
         const received = performance.now();
         frames.push({ view: packet.view, received });
         const ack = packet.inputAcks?.[memberId];
@@ -198,11 +199,7 @@ function applyOnlineView(dt) {
   if (!playing || !frames.length) return;
   const newest = frames.at(-1);
   const now = performance.now();
-  const target = Math.max(
-    renderFrame,
-    newest.view.frame - 3 + Math.min(3, (now - newest.received) * 0.06),
-  );
-  renderFrame = target;
+  const target = playback.sample(frames[0].view.frame, newest.view.frame, newest.received, now);
   const after = frames.findIndex(({ view }) => view.frame >= target);
   const a = frames[Math.max(0, after - 1)].view;
   const b = frames[Math.max(0, after)].view;

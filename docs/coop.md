@@ -12,6 +12,7 @@ Local dùng kho trong bộ nhớ theo mặc định. Đặt `REDIS_URL=redis://1
 - `server/protocol.js` kiểm tra gói tin từ client. Lệnh đi theo thứ tự trên mỗi WebSocket. Máy chủ gắn lệnh vào vị trí Hunter đã cấp và xử lý HP, hitbox, đạn, bẫy và điều kiện kết thúc.
 - `server/room-runner.js` chạy một vòng mô phỏng có thẩm quyền cho mỗi phòng. Gateway chuyển input qua hàng đợi Redis và gửi số thứ tự lệnh đã xử lý cùng snapshot khoảng 20 lần/giây. Trình duyệt nội suy đồng đội và Wyvern. Hunter tại máy người chơi bắt đầu di chuyển, nhảy, né và ra đòn ngay trên một bản sao mô phỏng. Khi snapshot mới đến, client bỏ các lệnh đã được xác nhận và sửa dần sai lệch vị trí. HP, sức bền, sát thương, vật phẩm và kết quả dùng dữ liệu chính thức từ server.
 - Khi đang co-op, menu vòng và Esc chỉ ảnh hưởng giao diện của người mở. Cảm giác va chạm dùng rung, chớp và hiệu ứng ở client. Luật tạm dừng và hitstop toàn cảnh của solo chạy theo nhịp riêng của chế độ solo.
+- Khi Hunter di chuyển trên mặt đất, client phân bổ các hiệu chỉnh vị trí nhỏ qua nhiều khung hình để tránh kéo Hunter lùi trong lúc giữ nguyên hướng. Đồng đội và Wyvern dùng một bộ đệm snapshot ngắn. Sau khi gói tin đến muộn, tốc độ phát bù có giới hạn để giảm giật vị trí.
 - Mã phòng dành cho nhóm bạn. Client giữ vé reconnect trong `sessionStorage` của tab. Tải lại tab hoặc kết nối rớt ngắn có thể vào lại Hunter cũ. Một ghế bị mất kết nối vẫn được giữ cho lượt quay lại. Rời phòng chờ chủ động sẽ giải phóng ghế, và chủ phòng rời trước khi bắt đầu sẽ đóng phòng.
 
 ## Redis và khôi phục

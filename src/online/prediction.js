@@ -1,7 +1,8 @@
+import { LEFT, RIGHT } from '../content/balance.ts';
 import { clamp, withRandom } from '../core/math.ts';
 import { MATCH_STEP } from '../game/match.js';
 import { createMatchState, withMatchState } from '../game/state.js';
-import { clearInput } from '../input/buffer.js';
+import { clearInput, moveDir } from '../input/buffer.js';
 import { press, release } from '../input/commands.js';
 import { hunterStep } from '../hunter/controller.js';
 import { skeleton } from '../wyvern/skeleton.js';
@@ -21,6 +22,7 @@ function createHunterPrediction() {
   let commands = [];
   let lead = 32;
   let offset = { x: 0, y: 0, at: 0 };
+  let displayed;
 
   function enqueue(command, seq, at) {
     commands.push({ command, seq, at });
@@ -54,7 +56,7 @@ function createHunterPrediction() {
     Object.assign(state.controls.keys, input?.keys);
     Object.assign(state.controls.pending, input?.pending);
     let next = 0;
-    withMatchState(state, () =>
+    const inputDirection = withMatchState(state, () =>
       withRandom(
         () => 0.5,
         () => {
@@ -69,6 +71,7 @@ function createHunterPrediction() {
             state.session.time += MATCH_STEP;
             hunterStep(MATCH_STEP);
           }
+          return moveDir();
         },
       ),
     );
@@ -114,16 +117,33 @@ function createHunterPrediction() {
       vy,
       vx,
       trace,
+      inputDirection,
       aimUp: !!state.controls.keys.w,
       aimDown: !!state.controls.keys.s,
     };
   }
 
+  function display(pose, now) {
+    const gain = Math.exp(-(now - offset.at) / 72);
+    const direction = pose.y === 0 && pose.moving ? pose.inputDirection : 0;
+    let x = pose.x + offset.x * gain;
+    if (direction && displayed?.direction === direction && pose.run * direction >= 0) {
+      // Pay back small corrections while continuing in the held direction.
+      const dt = clamp((now - displayed.at) / 1000, 0, 0.05);
+      const forward = clamp((pose.x - displayed.rawX) * direction, 0, Math.abs(pose.run) * dt);
+      const boundary = displayed.x + forward * direction * 0.35;
+      x = direction > 0 ? Math.max(x, boundary) : Math.min(x, boundary);
+    }
+    return { ...pose, x: clamp(x, LEFT, RIGHT), y: Math.min(0, pose.y + offset.y * gain) };
+  }
+
   function sample(now) {
     if (!base) return null;
     const pose = project(now);
-    const gain = Math.exp(-(now - offset.at) / 72);
-    return { ...pose, x: pose.x + offset.x * gain, y: Math.min(0, pose.y + offset.y * gain) };
+    const shown = display(pose, now);
+    const direction = pose.y === 0 && pose.moving ? pose.inputDirection : 0;
+    displayed = { x: shown.x, rawX: pose.x, at: now, direction };
+    return shown;
   }
 
   function receive(view, hunter, at, ack) {
@@ -134,7 +154,7 @@ function createHunterPrediction() {
       canPredict(view, hunter) &&
       base.hunter.hp === hunter.hp &&
       at - base.at <= 400
-        ? sample(at)
+        ? display(project(at), at)
         : null;
     if (ack !== undefined) {
       let confirmed = 0;
@@ -149,12 +169,18 @@ function createHunterPrediction() {
     base = { view, hunter, rig: skeleton(view.boss, view.time, false, view.aimY), at };
     if (!previous) {
       offset = { x: 0, y: 0, at };
+      displayed = undefined;
       return;
     }
     const corrected = project(at);
     const dx = previous.x - corrected.x;
     const dy = previous.y - corrected.y;
-    offset = Math.hypot(dx, dy) < 130 ? { x: dx, y: dy, at } : { x: 0, y: 0, at };
+    if (Math.hypot(dx, dy) < 130) {
+      offset = { x: dx, y: dy, at };
+    } else {
+      offset = { x: 0, y: 0, at };
+      displayed = undefined;
+    }
   }
 
   return { enqueue, receive, sample };

@@ -53,3 +53,39 @@ test('Acknowledgments retire replayed inputs and authoritative knockback wins im
   assert.equal(hit.hp, 100);
   assert.equal(hit.st, damage.st);
 });
+
+test('A delayed acknowledgment never pushes a grounded Hunter back against a held direction', () => {
+  const frameMs = 1000 / 60;
+  for (const [key, dir] of [['d', 1], ['a', -1]]) {
+    const match = createPartyMatch([{ id: 0, weapon: 0 }], 42);
+    const prediction = createHunterPrediction();
+    const initial = match.snapshot();
+    prediction.receive(initial, initial.hunters[0], 0, 0);
+    prediction.enqueue({ kind: 'down', key }, 1, frameMs);
+    const packets = [];
+    let shown = initial.hunters[0].x;
+    for (let frame = 1; frame <= 45; frame++) {
+      const now = frame * frameMs;
+      if (frame === 10) match.input(0, { kind: 'down', key });
+      match.step();
+      if (frame % 3 === 0) {
+        const view = structuredClone(match.snapshot());
+        packets.push({ view, sendAt: frame + 9, ack: frame >= 10 ? 1 : 0 });
+      }
+      while (packets[0]?.sendAt <= frame) {
+        const { view, ack } = packets.shift();
+        prediction.receive(view, view.hunters[0], now, ack);
+      }
+      const position = prediction.sample(now).x;
+      assert((position - shown) * dir >= -1e-6, key + ' reversed at frame ' + frame);
+      shown = position;
+    }
+    assert((shown - initial.hunters[0].x) * dir > 120);
+
+    const turnAt = 46 * frameMs;
+    prediction.enqueue({ kind: 'up', key }, 2, turnAt);
+    prediction.enqueue({ kind: 'down', key: dir > 0 ? 'a' : 'd' }, 3, turnAt);
+    const afterTurn = prediction.sample(turnAt + 150);
+    assert((afterTurn.x - shown) * dir < 0, 'A deliberate reversal follows the new direction');
+  }
+});
