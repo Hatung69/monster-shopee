@@ -17,6 +17,7 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
 
   async function pump() {
     let delay = 50;
+    const started = clock.now();
     try {
       if (!owned) {
         owned = await store.claim(code, owner);
@@ -45,7 +46,7 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
             event.seed,
           );
         } else if (kind === 'attach') {
-          clients[id] = { connection, time };
+          clients[id] = { connection, time, seq: 0 };
           match?.input(id, { kind: 'clear' });
         } else if (clients[id]?.connection === connection) {
           if (kind === 'detach') {
@@ -53,7 +54,10 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
             match?.input(id, { kind: 'clear' });
           } else if (time >= clients[id].time) {
             clients[id].time = time;
-            if (kind === 'input' && stamped - time < 4000) match?.input(id, event.command);
+            if (kind === 'input' && (event.seq === undefined || event.seq > (clients[id].seq ?? 0))) {
+              if (event.seq !== undefined) clients[id].seq = event.seq;
+              if (stamped - time < 4000) match?.input(id, event.command);
+            }
           }
         }
       }
@@ -77,6 +81,15 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
             type: 'snapshot',
             authority: owner,
             view,
+            inputAcks: Object.fromEntries(
+              Object.entries(clients).map(([id, client]) => [
+                id,
+                {
+                  connection: client.connection,
+                  seq: client.seq ?? 0,
+                },
+              ]),
+            ),
             online: Object.entries(clients)
               .filter(([, client]) => client.connection && stamped - client.time <= 4000)
               .map(([id]) => Number(id)),
@@ -109,7 +122,7 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
       delay = 1000;
       onError(error);
     } finally {
-      if (active) timer = setTimeout(pump, delay);
+      if (active) timer = setTimeout(pump, Math.max(0, delay - (clock.now() - started)));
     }
   }
   timer = setTimeout(pump, 0);

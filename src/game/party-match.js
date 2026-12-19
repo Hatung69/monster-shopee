@@ -81,7 +81,12 @@ function createPartyMatch(roster, seed, saved = null) {
       bolts: bolts.map(({ x, y, dir, kind, lv }) => ({ x, y, dir, kind, lv })),
       hunters: session.party.map(({ hunter, controls: input }) => {
         const { motion, trace, ...pose } = hunter;
-        return { ...pose, aimUp: !!input.keys.w, aimDown: !!input.keys.s };
+        return {
+          ...pose,
+          aimUp: !!input.keys.w,
+          aimDown: !!input.keys.s,
+          input: { keys: { ...input.keys }, pending: { ...input.pending } },
+        };
       }),
       effects: {
         shake,

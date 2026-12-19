@@ -46,7 +46,11 @@ const message = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('begin') }),
   z.strictObject({ type: z.literal('leave') }),
   z.strictObject({ type: z.literal('heartbeat') }),
-  z.strictObject({ type: z.literal('input'), command }),
+  z.strictObject({
+    type: z.literal('input'),
+    command,
+    seq: z.number().int().min(1).max(0xffffffff).optional(),
+  }),
 ]);
 
 export { message };
