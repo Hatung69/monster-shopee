@@ -1,8 +1,8 @@
 import { supplies, weaponEdge } from '../content/balance.ts';
 import { localPoint, zones } from '../combat/zones.js';
-import { controls, feedback, session } from '../game/state.js';
+import { activeEncounter, controls, feedback, session } from '../game/state.js';
 import { PI, abs, clamp, floor, max, min, mix, sin, smooth } from '../core/math.ts';
-import { LEFT, MAX_HP, RIGHT } from '../content/balance.ts';
+import { MAX_HP } from '../content/balance.ts';
 import { act, equip, spend } from './actions.js';
 import { setMove, topple } from '../wyvern/brain.js';
 import { burst, crescent, focusShot, juice, notice, number, ring, tell } from '../effects/feedback.js';
@@ -16,10 +16,11 @@ function grip() {
   return localPoint(session.rig.cx - 66, session.rig.cy - 41);
 }
 function releaseGrip(p) {
+  const { left, right } = activeEncounter();
   p.vy = -362;
   p.inv = 0.72;
   p.y = min(p.y, -104);
-  p.x = clamp(p.x - p.f * 62, LEFT, RIGHT);
+  p.x = clamp(p.x - p.f * 62, left, right);
   act('rest', 1);
   controls.keys.primary = false;
 }
@@ -58,7 +59,8 @@ function rideStep(p, b, dir) {
     let aim = dir || (b.x < 1069 ? -1 : 1);
     b.f = -aim;
     b.aimDir = aim;
-    b.wall = aim === 1 ? RIGHT - 129 : LEFT + 129;
+    const { left, right } = activeEncounter();
+    b.wall = aim === 1 ? right - 129 : left + 129;
     b.impactWall = abs(b.wall - b.x) <= 985;
     b.dist = min(985, abs(b.wall - b.x));
     b.ramHunter = p.id;

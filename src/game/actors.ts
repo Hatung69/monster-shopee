@@ -1,13 +1,14 @@
 import { MAX_HP, encounter, supplies, weaponEdge } from '../content/balance.ts';
 import { ARMS } from '../content/weapons.ts';
+import { getEncounter } from '../content/encounters.ts';
 import type { Attack, Fireball, FireRainTarget } from '../wyvern/patterns.ts';
 
 // Return a new object graph for each hunt. No timer, broken part, or status
 // may be carried over from the previous encounter.
-export function createHunter(weapon: number) {
+export function createHunter(weapon: number, x: number = getEncounter().hunterSpawn) {
   if (!Number.isInteger(weapon) || !ARMS[weapon]) throw new RangeError('Unknown weapon slot');
   return {
-    x: 596,
+    x,
     y: 0,
     vy: 0,
     vx: 0,
@@ -66,10 +67,10 @@ export function createHunter(weapon: number) {
     intent: 0,
   };
 }
-export function createWyvern() {
+export function createWyvern(x: number = getEncounter().bossSpawn) {
   const life = encounter.hp;
   return {
-    x: 1190,
+    x,
     y: 0,
     f: 1,
     max: life,

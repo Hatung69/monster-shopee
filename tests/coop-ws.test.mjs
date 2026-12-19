@@ -79,7 +79,7 @@ async function exerciseCoop(createStores) {
     const vacant = (await departed.wait(joined)).member.id;
     departed.send({ type: 'leave' });
     await departed.wait(({ type }) => type === 'left');
-    const third = await join(first, { ...joinRoom, weapon: 3 });
+    const third = await join({ ...first, url: first.url + '?view=2' }, { ...joinRoom, weapon: 3 });
     assert.equal((await third.wait(joined)).member.id, vacant);
     const fourth = await join(second, { ...joinRoom, weapon: 5 });
     await fourth.wait(joined);
@@ -92,6 +92,18 @@ async function exerciseCoop(createStores) {
     host.send({ type: 'begin' });
     const initial = await host.wait(snapshot);
     assert.equal(initial.view.hunters.length, 4);
+    assert.equal(initial.view.encounterId, 'verdant-hollow');
+    const compact = await third.wait((p) => snapshot(p) && p.view.frame === initial.view.frame);
+    const own = compact.view.hunters.find(({ id }) => id === vacant);
+    assert.deepEqual(
+      own,
+      initial.view.hunters.find(({ id }) => id === vacant),
+    );
+    assert.equal(compact.view.hunters[0].input, undefined);
+    assert.equal(compact.view.hunters[0].weapon, initial.view.hunters[0].weapon);
+    assert(
+      Buffer.byteLength(JSON.stringify(compact)) < Buffer.byteLength(JSON.stringify(initial)) * 0.85,
+    );
     const initialX = initial.view.hunters[1].x;
     mate.send({ type: 'input', seq: 1, command: { kind: 'down', key: 'd' } });
     const moved = await host.wait((p) => snapshot(p) && p.view.hunters[1].x > initialX + 12);
@@ -148,13 +160,33 @@ test('A room keeps simulating while its snapshot exchange is waiting for Redis',
     host = await client(worker.url, { type: 'create', weapon: 0 });
     await host.wait((p) => p.type === 'joined');
     host.send({ type: 'begin' });
-    await host.wait((p) => p.type === 'snapshot' && p.view.frame === heldFrame);
+    const before = await host.wait((p) => p.type === 'snapshot' && p.view.frame === heldFrame);
     host.send({ type: 'input', seq: 1, command: { kind: 'down', key: 'g' } });
+    host.send({
+      type: 'input',
+      seq: 2,
+      command: { kind: 'down', key: 'd' },
+      steering: { seq: 2, a: false, d: true, shift: false, lastDir: 1 },
+    });
     const after = await host.wait((p) => p.type === 'snapshot' && p.view.frame > heldFrame);
     assert(after.view.frame - heldFrame >= 24);
-    const dropped = await host.wait((p) => p.type === 'snapshot' && p.inputAcks[0]?.seq === 1);
+    const dropped = await host.wait((p) => p.type === 'snapshot' && p.inputAcks[0]?.seq === 2);
     assert.notEqual(dropped.view.hunters[0].action, 'set');
     assert.equal(dropped.view.snare, null);
+    const moving = await host.wait(
+      (p) => p.type === 'snapshot' && p.view.hunters[0].x > before.view.hunters[0].x + 5,
+    );
+    assert.equal(moving.view.hunters[0].input.keys.d, true);
+    const steering = { seq: 3, a: false, d: false, shift: false, lastDir: 1 };
+    host.send({ type: 'heartbeat', steering });
+    host.send({ type: 'heartbeat', steering: { ...steering, seq: 2, d: true } });
+    const released = await host.wait(
+      (p) =>
+        p.type === 'snapshot' &&
+        p.view.frame > moving.view.frame &&
+        p.view.hunters[0].input.keys.d === false,
+    );
+    assert.equal(released.view.hunters[0].moving, false);
   } finally {
     host?.socket.terminate();
     await worker.stop();

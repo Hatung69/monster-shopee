@@ -21,9 +21,9 @@ import { PI, TAU, abs, clamp, floor, seconds } from '../core/math.ts';
 import { wear } from '../hunter/armor.js';
 import { gem, hudText, panelCanvas } from './primitives.js';
 import { ARMS, ART_RECOVERY, artSeconds } from '../content/weapons.ts';
-import { LEFT, MAX_HP, RIGHT } from '../content/balance.ts';
+import { MAX_HP } from '../content/balance.ts';
 import { edge, tiers } from '../combat/status.js';
-import { controls, feedback, session } from '../game/state.js';
+import { activeEncounter, controls, feedback, session } from '../game/state.js';
 import { moveDir } from '../input/buffer.js';
 import { sensorHud } from './radar.js';
 import { supplies } from './supplies.js';
@@ -211,8 +211,9 @@ function drawHUD() {
   slot('hook', 'Hook', p.hookCD);
   slot('trap', session.snare ? 'Set' : 'Trap ×' + p.traps);
   if (mounted) {
+    const { left, right } = activeEncounter();
     let dir = moveDir(),
-      ok = !dir || abs((dir > 0 ? RIGHT - 129 : LEFT + 129) - b.x) <= 985;
+      ok = !dir || abs((dir > 0 ? right - 129 : left + 129) - b.x) <= 985;
     if (!ok) slot('altHit', 'Launch');
     tip = 'A / D  Steer    ·    Space  Drop';
   }

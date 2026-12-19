@@ -2,10 +2,15 @@ import { feedback, session, createControls } from './state.js';
 import { focusShot } from '../effects/feedback.js';
 import { clearInput } from '../input/buffer.js';
 import { createHunter, createWyvern } from './actors.ts';
+import { getEncounter } from '../content/encounters.ts';
 import { motionState } from '../hunter/motion.js';
 import { skeleton } from '../wyvern/skeleton.js';
 
-function resetHunt(roster = null) {
+const createBoss = { 'cindercrest-wyvern': createWyvern };
+
+function resetHunt(roster = null, encounterId = session.encounterId) {
+  const encounter = getEncounter(encounterId);
+  session.encounterId = encounter.id;
   clearInput();
   focusShot(0, 1);
   session.paused = false;
@@ -35,12 +40,19 @@ function resetHunt(roster = null) {
     wave: null,
     impact: { x: 0, y: 0, power: 0, dir: 1 },
   });
-  session.party = roster?.map(({ id, weapon }, i) => {
-    const hunter = Object.assign(createHunter(weapon), { id, x: 596 - i * 72 });
-    return { hunter: Object.assign(hunter, { motion: motionState(hunter) }), controls: createControls() };
-  }) ?? null;
-  session.player = session.party?.[0].hunter ?? createHunter(session.weapon);
-  session.boss = createWyvern();
+  session.party =
+    roster?.map(({ id, weapon }, i) => {
+      const hunter = Object.assign(
+        createHunter(weapon, encounter.hunterSpawn - i * encounter.partySpacing),
+        { id },
+      );
+      return {
+        hunter: Object.assign(hunter, { motion: motionState(hunter) }),
+        controls: createControls(),
+      };
+    }) ?? null;
+  session.player = session.party?.[0].hunter ?? createHunter(session.weapon, encounter.hunterSpawn);
+  session.boss = createBoss[encounter.boss](encounter.bossSpawn);
   session.player.motion = motionState(session.player);
   session.rig = skeleton(session.boss, session.time);
 }

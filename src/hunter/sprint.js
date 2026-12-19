@@ -1,14 +1,13 @@
 import { abs, clamp, rnd } from '../core/math.ts';
-import { LEFT, RIGHT } from '../content/balance.ts';
 import { dust, flutterLeaves } from '../effects/feedback.js';
-import { feedback } from '../game/state.js';
+import { activeEncounter, feedback } from '../game/state.js';
 
 function updateSprint(p, dt) {
   for (let v of p.trace) v.age += dt;
   while (p.trace.length && p.trace[0].age > 0.22) p.trace.shift();
   if (!p.sprinting) return;
   let last = p.trace[p.trace.length - 1],
-    x = clamp(p.x, LEFT, RIGHT);
+    x = clamp(p.x, activeEncounter().left, activeEncounter().right);
   if (!last || last.dir !== p.f) {
     p.trace.length = 0;
     flutterLeaves(x, 6, 163);

@@ -1,6 +1,6 @@
 import { hitstop, toppleDuration } from '../content/balance.ts';
 import { selectTarget, actualDamage, hitContact, hitWeight, partWear, isHeavy } from './rules.ts';
-import { controls, feedback, session } from '../game/state.js';
+import { activeEncounter, controls, feedback, session } from '../game/state.js';
 import { afflict, avoid, modifyHit } from './status.js';
 import { ARMS } from '../content/weapons.ts';
 import { localPoint, zones } from './zones.js';
@@ -18,7 +18,6 @@ import {
   scar,
 } from '../effects/feedback.js';
 import { clamp, max, min, mix } from '../core/math.ts';
-import { LEFT, RIGHT } from '../content/balance.ts';
 import { finish } from '../game/finish.js';
 import { GOLD, WHITE } from '../core/colors.js';
 import { topple } from '../wyvern/brain.js';
@@ -90,7 +89,8 @@ function damage(hit, power, kind, source = { x: session.player.x, y: session.pla
   });
   if (heavy) {
     if (kind === 'true' || kind === 'judgment') {
-      let tip = clamp(p.x + 150 * p.f, LEFT, RIGHT);
+      const { left, right } = activeEncounter();
+      let tip = clamp(p.x + 150 * p.f, left, right);
       scar(tip, 145, false);
       burst(tip, -14, 25, '#ffe892', 496, 'shard');
       dust(tip, 19);

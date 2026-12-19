@@ -506,9 +506,12 @@ test('Input, steering, wheels, HUD, menus and results', () => {
   }
 });
 
-test('Co-op keeps playing on Escape and focus loss and allows leaving with Backspace', (t) => {
+test('Co-op keeps playing on focus loss, reconnects a silent socket and allows leaving', (t) => {
   prepareGame();
   menu();
+  let time = 0;
+  t.mock.method(performance, 'now', () => time);
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
   const original = { location: globalThis.location, WebSocket: globalThis.WebSocket };
   const packets = [];
   let socket;
@@ -540,6 +543,9 @@ test('Co-op keeps playing on Escape and focus loss and allows leaving with Backs
   $('coopCreate').handlers.click();
   socket.dispatchEvent(new Event('open'));
   incoming({ type: 'joined', room: 'ABC234', member: roster[0], roster, started: false, token: 'test' });
+  incoming({ type: 'roster', members: [...roster, { id: 1, weapon: 3 }], revision: 2 });
+  incoming({ type: 'roster', members: roster, revision: 1 });
+  assert.match($('coopStatus').textContent, /2\/4 hunters/);
   const match = createPartyMatch(roster, 42);
   incoming({ type: 'snapshot', authority: 'test', view: match.snapshot(), online: [0] });
   tick(1 / 60);
@@ -568,6 +574,20 @@ test('Co-op keeps playing on Escape and focus loss and allows leaving with Backs
   match.step();
   incoming({ type: 'snapshot', authority: 'test', view: match.snapshot(), online: [0] });
   assert(onlineHunt());
+  document.hidden = false;
+  const silentSocket = socket;
+  time = 5300;
+  t.mock.timers.tick(5250);
+  assert.match($('coopStatus').textContent, /Reconnecting/);
+  t.mock.timers.tick(300);
+  assert.notEqual(socket, silentSocket);
+  socket.dispatchEvent(new Event('open'));
+  assert.equal(packets.at(-1).type, 'join');
+  assert.equal(packets.at(-1).token, 'test');
+  incoming({ type: 'joined', room: 'ABC234', member: roster[0], roster, started: true, token: 'test' });
+  match.step();
+  incoming({ type: 'snapshot', authority: 'test', view: match.snapshot(), online: [0] });
+  assert.match($('coopLive').textContent, /1\/1 online/);
   key('Backspace');
   assert.equal(session.mode, 'title');
   assert(!onlineHunt());

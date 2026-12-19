@@ -1,18 +1,18 @@
 import { movement, charge } from '../content/balance.ts';
 import { levelOf } from '../combat/rules.ts';
-import { controls, feedback, session } from '../game/state.js';
+import { activeEncounter, controls, feedback, session } from '../game/state.js';
 import { moveDir, primaryMoves } from '../input/buffer.js';
 import { abs, clamp, max, min, mix, rnd } from '../core/math.ts';
 import { utilities } from './equipment.js';
 import { act, faint, roll, spend } from './actions.js';
 import { release, special, startSlash, weaponStep } from '../combat/weapons.js';
 import { burst, dust, flutterLeaves, ring, scar } from '../effects/feedback.js';
-import { LEFT, RIGHT } from '../content/balance.ts';
 import { updateSprint } from './sprint.js';
 import { GOLD } from '../core/colors.js';
 import { strike } from '../combat/damage.js';
 
 function hunterStep(dt) {
+  const { left, right } = activeEncounter();
   let p = session.player,
     b = session.boss,
     dir = moveDir();
@@ -89,7 +89,7 @@ function hunterStep(dt) {
       a === 'rest' &&
       controls.keys.shift &&
       dir !== 0 &&
-      p.x * dir < (dir === 1 ? RIGHT : -LEFT);
+      p.x * dir < (dir === 1 ? right : -left);
     let speed = !grounded
       ? movement.airborne
       : a === 'charge'
@@ -194,7 +194,7 @@ function hunterStep(dt) {
       p.level = 0;
     }
   }
-  p.x = clamp(p.x, LEFT, RIGHT);
+  p.x = clamp(p.x, left, right);
   for (let k in controls.pending) controls.pending[k] = max(0, controls.pending[k] - dt);
 }
 

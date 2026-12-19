@@ -24,6 +24,7 @@ function memoryStore({ leaseMs = 3000, now = Date.now } = {}) {
       const member = { id: 0, weapon };
       rooms.set(code, {
         members: new Map([[token, member]]),
+        revision: 1,
         started: false,
         events: [],
         saved: null,
@@ -31,7 +32,7 @@ function memoryStore({ leaseMs = 3000, now = Date.now } = {}) {
         owner: null,
         lease: 0,
       });
-      return { member, started: false, roster: [member] };
+      return { member, started: false, roster: [member], revision: 1 };
     },
     async join(code, token, weapon, allowNew = true) {
       const room = get(code);
@@ -42,8 +43,9 @@ function memoryStore({ leaseMs = 3000, now = Date.now } = {}) {
         const used = new Set(roster(room).map(({ id }) => id));
         member = { id: [1, 2, 3].find((id) => !used.has(id)), weapon };
         room.members.set(token, member);
+        room.revision++;
       }
-      return { member, started: room.started, roster: roster(room) };
+      return { member, started: room.started, roster: roster(room), revision: room.revision };
     },
     async leaveLobby(code, token) {
       const room = get(code);
@@ -54,7 +56,7 @@ function memoryStore({ leaseMs = 3000, now = Date.now } = {}) {
         return { closed: true };
       }
       room.members.delete(token);
-      return { roster: roster(room) };
+      return { roster: roster(room), revision: ++room.revision };
     },
     async start(code, token, event) {
       const room = get(code);

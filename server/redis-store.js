@@ -17,17 +17,20 @@ const join =
   'local used={} for _, p in ipairs(roster) do used[p.id]=true end ' +
   'local id=1 while used[id] do id=id+1 end ' +
   'member=cjson.encode({id=id,weapon=tonumber(ARGV[2])}) ' +
-  "redis.call('HSET',KEYS[1],ARGV[1],member) end " +
+  "redis.call('HSET',KEYS[1],ARGV[1],member) redis.call('INCR',KEYS[2]) " +
+  "redis.call('EXPIRE',KEYS[2],ARGV[4]) end " +
   roster +
-  'return cjson.encode({member=cjson.decode(member),started=started,roster=roster})';
+  "local revision=tonumber(redis.call('GET',KEYS[2]) or '0') " +
+  'return cjson.encode({member=cjson.decode(member),started=started,roster=roster,revision=revision})';
 const leaveLobby =
   "if redis.call('HEXISTS',KEYS[1],'_')==1 then return false end " +
   "local member=redis.call('HGET',KEYS[1],ARGV[1]) if not member then return false end " +
-  "if cjson.decode(member).id==0 then redis.call('DEL',KEYS[1],KEYS[2],KEYS[3],KEYS[4]) " +
+  "if cjson.decode(member).id==0 then redis.call('DEL',KEYS[1],KEYS[2],KEYS[3],KEYS[4],KEYS[5]) " +
   'return cjson.encode({closed=true}) end ' +
   "redis.call('HDEL',KEYS[1],ARGV[1]) " +
+  "local revision=redis.call('INCR',KEYS[5]) redis.call('EXPIRE',KEYS[5],ARGV[2]) " +
   roster +
-  'return cjson.encode({roster=roster})';
+  'return cjson.encode({roster=roster,revision=revision})';
 const start =
   "if redis.call('HEXISTS',KEYS[1],'_')==1 then return 0 end " +
   "local member=redis.call('HGET',KEYS[1],ARGV[1]) " +
@@ -40,6 +43,7 @@ const exchange =
   "if redis.call('GET',KEYS[2])~=ARGV[1] then return false end " +
   "redis.call('PEXPIRE',KEYS[2],ARGV[2]) redis.call('EXPIRE',KEYS[1],ARGV[3]) " +
   "redis.call('EXPIRE',KEYS[3],ARGV[3]) " +
+  "redis.call('EXPIRE',KEYS[6],ARGV[3]) " +
   'local offset=tonumber(ARGV[5]) ' +
   "if ARGV[4]~='' then redis.call('SET',KEYS[4],ARGV[4],'EX',ARGV[3]) " +
   "redis.call('LTRIM',KEYS[3],offset,-1) offset=0 else redis.call('EXPIRE',KEYS[4],ARGV[3]) end " +
@@ -58,29 +62,35 @@ function redisStore(url, namespace = 'local') {
   });
   const prefix = 'monster:' + namespace + ':';
   const keys = (code) =>
-    ['members', 'lease', 'events', 'saved', 'feed'].map((key) => prefix + '{' + code + '}:' + key);
+    ['members', 'lease', 'events', 'saved', 'feed', 'revision'].map(
+      (key) => prefix + '{' + code + '}:' + key,
+    );
   const decode = (json) => (json ? JSON.parse(json) : null);
   return {
     leaseMs,
     async create(code, token, weapon) {
-      const [members] = keys(code);
+      const [members, , , , , revision] = keys(code);
       const member = { id: 0, weapon };
       const ok = await db.eval(
         "if redis.call('EXISTS',KEYS[1])==1 then return 0 end " +
-          "redis.call('HSET',KEYS[1],ARGV[1],ARGV[2]) redis.call('EXPIRE',KEYS[1],ARGV[3]) return 1",
-        1,
+          "redis.call('HSET',KEYS[1],ARGV[1],ARGV[2]) redis.call('EXPIRE',KEYS[1],ARGV[3]) " +
+          "redis.call('SET',KEYS[2],1,'EX',ARGV[3]) return 1",
+        2,
         members,
+        revision,
         token,
         JSON.stringify(member),
         ttl,
       );
-      return ok ? { member, started: false, roster: [member] } : null;
+      return ok ? { member, started: false, roster: [member], revision: 1 } : null;
     },
     async join(code, token, weapon, allowNew = true) {
-      return decode(await db.eval(join, 1, keys(code)[0], token, weapon, allowNew ? '1' : '0'));
+      const [members, , , , , revision] = keys(code);
+      return decode(await db.eval(join, 2, members, revision, token, weapon, allowNew ? '1' : '0', ttl));
     },
     async leaveLobby(code, token) {
-      return decode(await db.eval(leaveLobby, 4, ...keys(code).slice(0, 4), token));
+      const [members, lease, events, saved, , revision] = keys(code);
+      return decode(await db.eval(leaveLobby, 5, members, lease, events, saved, revision, token, ttl));
     },
     async start(code, token, event) {
       const [members, , events] = keys(code);
@@ -137,7 +147,7 @@ function redisStore(url, namespace = 'local') {
     async exchange(code, owner, saved, consumed, data) {
       const events = await db.eval(
         exchange,
-        5,
+        6,
         ...keys(code),
         owner,
         leaseMs,

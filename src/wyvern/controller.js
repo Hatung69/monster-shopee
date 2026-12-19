@@ -1,5 +1,5 @@
 import { projectiles } from '../combat/bow.js';
-import { feedback, session, hunterMember, withHunter } from '../game/state.js';
+import { activeEncounter, feedback, session, hunterMember, withHunter } from '../game/state.js';
 import { PI, TAU, abs, clamp, floor, max, min, mix, rnd, sin, smooth } from '../core/math.ts';
 import { burst, dust, flutterLeaves, gust, notice, ring, scar, slam } from '../effects/feedback.js';
 import { chooseMove, setMove, topple } from './brain.js';
@@ -8,10 +8,13 @@ import { localPoint, zones } from '../combat/zones.js';
 import { GOLD } from '../core/colors.js';
 import { damage, hurt } from '../combat/damage.js';
 import { environmentHit } from '../world/hazards.js';
-import { LEFT, RIGHT, encounter } from '../content/balance.ts';
+import { encounter } from '../content/balance.ts';
 import { phases } from './patterns.ts';
 
-const diveLanding = (b) => clamp(b.target + b.f * 56, LEFT + 129, RIGHT - 129);
+const diveLanding = (b) => {
+  const { left, right } = activeEncounter();
+  return clamp(b.target + b.f * 56, left + 129, right - 129);
+};
 const chargeDistance = (b) => clamp((b.from - b.target) * b.f + 182, 340, 1020);
 
 function hitHunters(b, within, amount, source = b.x, move = b.move, once = false) {
@@ -166,7 +169,8 @@ function launchFireRain(b, p, before, u) {
     const target = p.x + clamp(p.run * 0.13, -85, 85);
     const count = b.rage ? 5 : 3;
     const width = (count - 1) * spacing;
-    const left = clamp(target - width * 0.5, LEFT + range, RIGHT - range - width);
+    const arena = activeEncounter();
+    const left = clamp(target - width * 0.5, arena.left + range, arena.right - range - width);
     const lockedAt = session.time - (b.t - b.d * lock);
     b.rainTargets = Array.from({ length: count }, (_, i) => left + i * spacing)
       .sort((a, b) => abs(a - target) - abs(b - target))
@@ -206,6 +210,7 @@ function landFireballs(b) {
 }
 
 function bossStep(dt) {
+  const { left, right } = activeEncounter();
   let b = session.boss,
     p = session.player;
   const before = b.t / b.d;
@@ -226,7 +231,7 @@ function bossStep(dt) {
     b.x = b.from - b.f * (smooth((u - phases.bite.lunge) / 0.18) * b.lunge - 40 * smooth(u * 3));
   if (name === 'dive') {
     const { lock, drop, impact } = phases.dive;
-    if (u < lock) b.target = clamp(p.x + (b.rollHabit >= 3 ? b.rollDir * 93 : 0), LEFT, RIGHT);
+    if (u < lock) b.target = clamp(p.x + (b.rollHabit >= 3 ? b.rollDir * 93 : 0), left, right);
     let high = b.broken.wings ? 113 : 218;
     b.y = -high * smooth(u / 0.295) * (1 - smooth((u - drop) / (impact - drop)));
     let dest = diveLanding(b);
@@ -248,7 +253,7 @@ function bossStep(dt) {
       slam(b.x, 146);
     }
   }
-  b.x = clamp(b.x, LEFT + 129, RIGHT - 129);
+  b.x = clamp(b.x, left + 129, right - 129);
   session.rig = skeleton(b, session.time);
   landFireballs(b);
   if (session.mode !== 'play' || name !== b.move) return;

@@ -1,7 +1,9 @@
+import { getEncounter } from './encounters.ts';
+
 // Distances are world units, durations are seconds. Player movement and the
 // animation clock share the run speed to keep each foot planted.
-export const LEFT = 98,
-  RIGHT = 2040,
+export const LEFT = getEncounter().left,
+  RIGHT = getEncounter().right,
   MAX_HP = 160;
 export const movement = { run: 337, dual: 388, sprint: 665, airborne: 324, charging: 103 } as const;
 export const faintDuration = 0.92;

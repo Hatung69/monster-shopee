@@ -9,6 +9,8 @@ import { updatePartyHud } from '../ui/party-hud.js';
 import { result } from '../ui/results.js';
 import { createSnapshotPlayback } from './playback.js';
 import { createHunterPrediction } from './prediction.js';
+import { getEncounter } from '../content/encounters.ts';
+import { prepareArena } from '../game/arena.js';
 
 let socket;
 let selection;
@@ -16,6 +18,7 @@ let room;
 let memberId;
 let connection;
 let roster = [];
+let rosterRevision;
 let authority;
 let retry;
 let heartbeat;
@@ -25,12 +28,17 @@ let frames = [];
 let started = false;
 let playing = false;
 let inputSeq = 0;
+let steeringSync = false;
+let steering;
+let snapshotAt;
 let faintAt;
 let prediction = createHunterPrediction();
 let playback = createSnapshotPlayback();
 const motion = new Map();
 const resumeKey = 'monster-shopee-coop';
 const leaveHint = ' · Backspace to leave';
+const steeringKeys = new Set(['a', 'd', 'shift']);
+const snapshotTimeoutMs = 5000;
 
 function onlineHunt() {
   return playing;
@@ -53,7 +61,16 @@ function sendInput(command) {
   }
   const seq = ++inputSeq;
   prediction.enqueue(command, seq, performance.now());
-  send({ type: 'input', command, seq });
+  if (steeringSync && (command.kind === 'clear' || steeringKeys.has(command.key))) {
+    if (command.kind === 'clear' || !steering)
+      steering = { seq, a: false, d: false, shift: false, lastDir: 0 };
+    if (command.kind !== 'clear') {
+      steering = { ...steering, seq, [command.key]: command.kind === 'down' };
+      if (command.kind === 'down' && command.key !== 'shift')
+        steering.lastDir = command.key === 'a' ? -1 : 1;
+    }
+    send({ type: 'input', command, seq, steering });
+  } else send({ type: 'input', command, seq });
 }
 
 function clearOnlineInput() {
@@ -91,6 +108,12 @@ function updateLobby() {
     );
 }
 
+function replaceRoster(members, revision) {
+  if (rosterRevision !== undefined && (revision === undefined || revision < rosterRevision)) return;
+  roster = members;
+  rosterRevision = revision;
+}
+
 function leaveOnline() {
   if (!selection) return;
   const previous = socket;
@@ -101,6 +124,7 @@ function leaveOnline() {
   playback = createSnapshotPlayback();
   motion.clear();
   roster = [];
+  rosterRevision = steering = snapshotAt = undefined;
   attempts = 0;
   playing = started = false;
   session.party = null;
@@ -119,36 +143,63 @@ function leaveOnline() {
 
 function connect() {
   const ws = new WebSocket(
-    (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/ws',
+    (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/ws?view=2',
   );
   socket = ws;
   joinedSocket = false;
-  const connecting = setTimeout(() => ws.close(), 7000);
+  const connecting = setTimeout(() => disconnect(true), 7000);
   ws.addEventListener('open', () => {
-    clearTimeout(connecting);
     if (socket === ws) send(selection);
   });
   ws.addEventListener('message', ({ data }) => {
     if (socket !== ws) return;
     const packet = JSON.parse(data);
     if (packet.type === 'joined') {
+      clearTimeout(connecting);
       joinedSocket = true;
       connection = packet.connection;
       inputSeq = 0;
+      steeringSync = packet.steeringSync === true;
+      steering = undefined;
       room = packet.room;
       memberId = packet.member.id;
       started = packet.started;
       attempts = 0;
-      roster = packet.roster;
+      replaceRoster(packet.roster, packet.revision);
       selection = { type: 'join', room, weapon: packet.member.weapon, token: packet.token };
       remember(selection);
       /** @type {HTMLInputElement} */ ($('coopCode')).value = room;
       clearInterval(heartbeat);
-      heartbeat = setInterval(() => send({ type: 'heartbeat' }), 1000);
+      snapshotAt = started ? performance.now() : undefined;
+      let lastSent = 0;
+      heartbeat = setInterval(() => {
+        const now = performance.now();
+        if (
+          snapshotAt !== undefined &&
+          session.mode !== 'result' &&
+          !document.hidden &&
+          now - snapshotAt > snapshotTimeoutMs
+        ) {
+          disconnect(true);
+          return;
+        }
+        const driving =
+          playing && joinedSocket && steering && (steering.a || steering.d || steering.shift);
+        if (driving || now - lastSent >= 1000) {
+          send(steering ? { type: 'heartbeat', steering } : { type: 'heartbeat' });
+          lastSent = now;
+        }
+      }, 250);
       updateLobby();
     } else if (packet.type === 'roster') {
-      roster = packet.members;
+      replaceRoster(packet.members, packet.revision);
       updateLobby();
+    } else if (packet.type === 'started') {
+      if (!playing) {
+        started = true;
+        snapshotAt ??= performance.now();
+        updateLobby();
+      }
     } else if (packet.type === 'left' || packet.type === 'roomClosed') {
       const wasClosed = packet.type === 'roomClosed' && memberId !== 0;
       leaveOnline();
@@ -164,6 +215,7 @@ function connect() {
       }
       if (packet.view.frame > (frames.at(-1)?.view.frame ?? -1)) {
         const received = performance.now();
+        snapshotAt = received;
         const ack = packet.inputAcks?.[memberId];
         if (connection && ack?.connection === connection)
           prediction.receive(packet.view, own, received, ack.seq);
@@ -171,6 +223,7 @@ function connect() {
         if (frames.length > 8) frames.shift();
         if (own.hp <= 0 && faintAt === undefined) {
           faintAt = received - (own.action === 'faint' ? own.at * 1000 : 0);
+          steering = undefined;
           clearInput();
         }
         updatePartyHud(packet.view.hunters, memberId, packet.online);
@@ -190,20 +243,25 @@ function connect() {
       if (!playing) {
         playing = started = true;
         session.paused = false;
-        viewport.cam = { x: 927, z: 1, base: 1, gy: 0 };
+        session.encounterId = getEncounter(packet.view.encounterId).id;
+        prepareArena();
         $('coopLive').hidden = false;
         $('again').hidden = true;
       }
       viewport.dirty = true;
     } else if (packet.type === 'error') {
+      if (!playing && !started) snapshotAt = undefined;
       if (!joinedSocket && !playing) leaveOnline();
       label(packet.message);
     }
   });
-  ws.addEventListener('close', () => {
+  function disconnect(closeSocket = false) {
     clearTimeout(connecting);
     if (ws !== socket) return;
+    socket = undefined;
+    if (closeSocket) ws.close();
     joinedSocket = false;
+    steering = snapshotAt = undefined;
     prediction = createHunterPrediction();
     clearInterval(heartbeat);
     heartbeat = undefined;
@@ -217,7 +275,8 @@ function connect() {
       leaveOnline();
       label('Co-op unavailable on this server');
     }
-  });
+  }
+  ws.addEventListener('close', () => disconnect());
 }
 
 function interpolateHunter(hunter, before, after, blend) {
@@ -307,7 +366,10 @@ function bindOnline() {
   }
   $('coopCreate').addEventListener('click', () => join('create'));
   $('coopJoin').addEventListener('click', () => join('join'));
-  $('coopStart').addEventListener('click', () => send({ type: 'begin' }));
+  $('coopStart').addEventListener('click', () => {
+    snapshotAt = performance.now();
+    send({ type: 'begin' });
+  });
   $('coopCancel').addEventListener('click', () => {
     if (!joinedSocket || socket?.readyState !== WebSocket.OPEN) {
       leaveOnline();

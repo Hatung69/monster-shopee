@@ -63,6 +63,8 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
           match = createPartyMatch(
             event.roster.sort((a, b) => a.id - b.id),
             event.seed,
+            null,
+            event.encounterId,
           );
           last = clock.now();
           elapsed = 0;
@@ -81,6 +83,11 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
               const immediate = event.command.kind === 'down' || event.command.kind === 'wheel';
               const maxAge = event.seq !== undefined && immediate ? 525 : 4000;
               if (stamped - time < maxAge) match?.input(id, event.command);
+            }
+            const steering = event.steering;
+            if (steering && stamped - time < 1500 && steering.seq >= (client.steeringSeq ?? 0)) {
+              client.steeringSeq = steering.seq;
+              match?.input(id, { kind: 'steering', state: steering });
             }
           }
         }

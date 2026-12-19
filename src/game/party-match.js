@@ -1,6 +1,6 @@
 import { seeded, withRandom } from '../core/math.ts';
 import { clearInput } from '../input/buffer.js';
-import { press, release, chooseWheelSlot } from '../input/commands.js';
+import { press, release, syncSteering, chooseWheelSlot } from '../input/commands.js';
 import { headTransform } from '../wyvern/skeleton.js';
 import { resetHunt } from './hunt.js';
 import { MATCH_STEP } from './match.js';
@@ -10,7 +10,7 @@ import { createMatchState, withHunter, withMatchState } from './state.js';
 const PARTY_LIMIT = 4;
 const CHECKPOINT_VERSION = 1;
 
-function createPartyMatch(roster, seed, saved = null) {
+function createPartyMatch(roster, seed, saved = null, encounterId) {
   if (
     !roster?.length ||
     roster.length > PARTY_LIMIT ||
@@ -32,7 +32,7 @@ function createPartyMatch(roster, seed, saved = null) {
     rig.headPoint = headTransform(rig.hx, rig.hy, rig.ang);
     for (const bolt of session.bolts) bolt.hits = new Set(bolt.hits);
     frame = saved.frame;
-  } else run(() => resetHunt(roster));
+  } else run(() => resetHunt(roster, encounterId));
 
   function input(id, event) {
     const member = session.party.find(({ hunter }) => hunter.id === id);
@@ -40,6 +40,7 @@ function createPartyMatch(roster, seed, saved = null) {
     run(() =>
       withHunter(member, () => {
         if (event.kind === 'clear') clearInput();
+        else if (event.kind === 'steering') syncSteering(event.state);
         else if (event.kind === 'wheel') chooseWheelSlot(event.key, event.slot);
         else if (event.kind === 'up') release(event.key);
         else if (event.kind === 'down') press(event.key);
@@ -69,6 +70,7 @@ function createPartyMatch(roster, seed, saved = null) {
     } = feedback;
     return {
       frame,
+      encounterId: session.encounterId,
       mode,
       time,
       elapsed,

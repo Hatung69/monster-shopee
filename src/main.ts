@@ -4,7 +4,7 @@ import { forgeHunter } from './hunter/armor.js';
 import { drawSupplyGlyphs } from './ui/supplies.js';
 import { bindMenus, syncMenu } from './ui/menus.js';
 import { resize } from './core/viewport.js';
-import { makeWorld } from './world/forest.js';
+import { prepareArena } from './game/arena.js';
 import { panels } from './ui/panels.js';
 import { frame } from './game/loop.js';
 import { bindInput } from './input/bindings.js';
@@ -28,7 +28,7 @@ if (preview) {
   bindInput();
   bindOnline();
   resize();
-  makeWorld();
+  prepareArena();
   syncMenu();
   panels();
   requestAnimationFrame(frame);

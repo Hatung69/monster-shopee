@@ -1,4 +1,4 @@
-# Monster Shopee · V2.1
+# Monster Shopee
 
 Game săn Wyvern 2D dùng Canvas 2D, dành cho PC với bàn phím và chuột. Dự án có 6 vũ khí, boss Arch-Tempered, chuyển động Hunter theo khớp, bộ phận quái vật có thể phá và HUD theo thời gian thực.
 
@@ -86,5 +86,7 @@ A/D di chuyển và đổi hướng đánh. W nhảy. Space né. Shift cất vũ
 
 ## Quản lý phiên bản
 
-Nếu dùng Git, chạy `git init` trong thư mục gốc rồi `git add .` và `git commit -m "Import Monster Shopee V2.1"`. File `.gitignore` đã loại thư mục thư viện và các bản build. Mỗi khi đổi máy, lấy mã về và chạy lại `npm ci`. Không sao chép thư mục `node_modules` giữa các hệ điều hành.
+Nếu dùng Git, chạy `git init` trong thư mục gốc rồi `git add .` và `git commit -m "Import Monster Shopee"`. File `.gitignore` đã loại thư mục thư viện và các bản build. Mỗi khi đổi máy, lấy mã về và chạy lại `npm ci`. Không sao chép thư mục `node_modules` giữa các hệ điều hành.
+
+GitHub Actions chạy `Check game and co-op` với Redis riêng trên pull request và khi cập nhật `main`. Đặt check này thành bắt buộc trong ruleset của `main` để GitHub chặn merge nếu kiểm thử lỗi. Vercel chạy `npm run check` trước khi phát hành bản web. Bài kiểm thử Redis hai gateway chạy trong CI với database thử nghiệm.
 

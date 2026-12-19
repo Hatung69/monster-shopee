@@ -1,4 +1,4 @@
-import { feedback, session, viewport } from '../game/state.js';
+import { activeEncounter, feedback, session, viewport } from '../game/state.js';
 import { canvas } from './canvas.js';
 import { abs, clamp, max, min, mix } from './math.ts';
 
@@ -21,10 +21,11 @@ function resize() {
 }
 
 function cameraStep(dt) {
+  const { cameraLeft, cameraRight } = activeEncounter();
   let p = session.player,
     b = session.boss,
     d = abs(p.x - b.x),
-    target = clamp((p.x + b.x) * 0.5 + 72 * b.f, 390, 1750);
+    target = clamp((p.x + b.x) * 0.5 + 72 * b.f, cameraLeft, cameraRight);
   if (b.move === 'ram') target = mix(target, b.x + b.aimDir * 75, 0.35);
   if (p.action === 'mount' || p.action === 'hook') target = mix(target, b.x - 42 * b.f, 0.72);
   if (p.action === 'charge' && p.level > 1) target = mix(target, p.x, 0.16);

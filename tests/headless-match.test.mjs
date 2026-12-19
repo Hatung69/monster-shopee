@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createMatch, MATCH_STEP } from '../src/game/match.js';
+import { getEncounter } from '../src/content/encounters.ts';
 
 test('A seeded hunt reaches results without a DOM and conserves damage', () => {
   assert.equal(typeof document, 'undefined');
@@ -50,7 +51,11 @@ test('A seeded hunt reaches results without a DOM and conserves damage', () => {
 });
 
 test('A headless hunt confirms the selected weapon on key release', () => {
-  const match = createMatch();
+  const encounter = getEncounter('verdant-hollow');
+  const match = createMatch({ encounterId: encounter.id });
+  assert.equal(match.snapshot().hunter.x, encounter.hunterSpawn);
+  assert.equal(match.snapshot().boss.x, encounter.bossSpawn);
+  assert.throws(() => createMatch({ encounterId: 'missing' }), /Unknown encounter/);
   match.press('x');
   for (let i = 0; i < 9; i++) match.step();
   assert.equal(match.snapshot().wheel, 'x');

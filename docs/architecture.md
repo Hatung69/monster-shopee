@@ -67,7 +67,7 @@ Muốn đổi ngoại hình của một vũ khí hiện tại, sửa hàm tươn
 
 Để thêm đòn mới cho Wyvern hiện tại, khai báo thời lượng, chi phí và các mốc dùng chung ở `patterns.ts`. Dùng các mốc đó cho chuyển động khớp, thời điểm gây sát thương và dấu hiệu cảnh báo. Viết test cho đòn mới khi cánh hoặc đuôi đã mất.
 
-Game hiện có một boss Arch-Tempered, một đấu trường và một phiên săn dùng chung. Máu, sức bền và tốc độ Wyvern nằm trong `encounter` ở `content/balance.ts`. Khi thêm loài boss thứ hai, tách dữ liệu khởi tạo, AI, bộ xương, hình vẽ và vùng va chạm theo loài. Dùng chung quy tắc chọn mục tiêu, sát thương và kết quả. Khi thêm bản đồ, tách các lớp `world/` theo đấu trường và chỉ tạo bộ nhớ đệm cho đấu trường đang chạy.
+Game hiện có một encounter `verdant-hollow`. `src/content/encounters.ts` chọn đấu trường, boss, điểm xuất hiện, giới hạn di chuyển và camera theo ID. Trình duyệt và Node khởi tạo qua `resetHunt`. Co-op lưu ID trong snapshot và checkpoint. `src/game/arena.js` khởi tạo lớp nền cho đấu trường đang dùng. Máu, sức bền và tốc độ Wyvern nằm trong `encounter` ở `content/balance.ts`. Khi thêm loài boss thứ hai, thêm dữ liệu khởi tạo, AI, bộ xương, hình vẽ và vùng va chạm theo loài, rồi dùng chung quy tắc chọn mục tiêu, sát thương và kết quả.
 
 ## Quy trình kiểm tra
 

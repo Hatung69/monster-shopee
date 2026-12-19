@@ -1,4 +1,4 @@
-import { LEFT, RIGHT } from '../content/balance.ts';
+import { getEncounter } from '../content/encounters.ts';
 import { clamp, mix, withRandom } from '../core/math.ts';
 import { MATCH_STEP } from '../game/match.js';
 import { createMatchState, withMatchState } from '../game/state.js';
@@ -54,6 +54,7 @@ function createHunterPrediction() {
     const player = { ...authoritative, sharps: hunter.sharps.slice(), trace: [] };
     Object.assign(state.session, {
       mode: 'play',
+      encounterId: getEncounter(view.encounterId).id,
       time: view.time,
       player,
       boss: structuredClone(view.boss),
@@ -163,7 +164,8 @@ function createHunterPrediction() {
       const boundary = displayed.x + forward * direction * 0.35;
       x = direction > 0 ? Math.max(x, boundary) : Math.min(x, boundary);
     }
-    return { ...pose, x: clamp(x, LEFT, RIGHT), y: Math.min(0, pose.y + offset.y * gain) };
+    const { left, right } = getEncounter(base.view.encounterId);
+    return { ...pose, x: clamp(x, left, right), y: Math.min(0, pose.y + offset.y * gain) };
   }
 
   function sample(now) {

@@ -15,41 +15,43 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [combat/status.js](../src/combat/status.js) | `edge`, `modifyHit`, `avoid`, `afflict`, `tiers` | `combat/rules.ts`, `content/balance.ts`, `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `wyvern/brain.js` |
 | [combat/weapons.js](../src/combat/weapons.js) | `unleash`, `special`, `startSlash`, `release`, `weaponStep` | `combat/bow.js`, `combat/damage.js`, `combat/rules.ts`, `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js` |
 | [combat/zones.js](../src/combat/zones.js) | `localPoint`, `zones` | `core/math.ts`, `game/state.js` |
-| [content/balance.ts](../src/content/balance.ts) | `LEFT`, `RIGHT`, `MAX_HP`, `movement`, `faintDuration`, `charge`, `hitstop`, `weaponEdge`, `supplies`, `encounter`, `Zone`, `Breakable`, `multipliers`, `breakThreshold`, `toppleDuration` | — |
+| [content/balance.ts](../src/content/balance.ts) | `LEFT`, `RIGHT`, `MAX_HP`, `movement`, `faintDuration`, `charge`, `hitstop`, `weaponEdge`, `supplies`, `encounter`, `Zone`, `Breakable`, `multipliers`, `breakThreshold`, `toppleDuration` | `content/encounters.ts` |
+| [content/encounters.ts](../src/content/encounters.ts) | `defaultEncounterId`, `encounterIds`, `getEncounter` | — |
 | [content/weapons.ts](../src/content/weapons.ts) | `WeaponDefinition`, `WeaponId`, `Swing`, `SwingId`, `ARMS`, `artSeconds`, `ART_RECOVERY`, `swings` | — |
 | [core/canvas.js](../src/core/canvas.js) | `grad`, `save`, `path`, `end`, `c`, `line`, `oval`, `poly`, `halo`, `layer`, `$`, `GOLD`, `paint`, `rect`, `INK`, `WHITE`, `UI_FONT`, `icon`, `paths`, `canvas`, `label`, `main`, `setTarget` | `core/colors.js`, `core/math.ts` |
 | [core/colors.js](../src/core/colors.js) | `INK`, `GOLD`, `WHITE`, `PARTY_COLORS` | — |
 | [core/math.ts](../src/core/math.ts) | `Point`, `Keyframe`, `withRandom`, `max`, `TAU`, `PI`, `min`, `sin`, `floor`, `cos`, `clamp`, `smooth`, `mix`, `abs`, `seeded`, `rnd`, `pow`, `hinge`, `cycleAt`, `easeTo`, `rangeEase`, `angleMix`, `curve`, `gaitTrack`, `windowEase`, `seconds` | — |
 | [core/viewport.js](../src/core/viewport.js) | `resize`, `cameraStep` | `core/canvas.js`, `core/math.ts`, `game/state.js` |
 | [effects/draw.js](../src/effects/draw.js) | `drawScars`, `drawEffects`, `damageText` | `core/canvas.js`, `core/math.ts`, `game/state.js` |
-| [effects/feedback.js](../src/effects/feedback.js) | `tell`, `focusShot`, `burst`, `notice`, `gust`, `ring`, `juice`, `crescent`, `number`, `slam`, `flutterLeaves`, `dust`, `scar`, `updateEffects`, `weatherStep` | `content/balance.ts`, `core/math.ts`, `game/state.js` |
+| [effects/feedback.js](../src/effects/feedback.js) | `tell`, `focusShot`, `burst`, `notice`, `gust`, `ring`, `juice`, `crescent`, `number`, `slam`, `flutterLeaves`, `dust`, `scar`, `updateEffects`, `weatherStep` | `core/math.ts`, `game/state.js` |
 | [effects/sprite-art.js](../src/effects/sprite-art.js) | `drawSprite`, `getSprite` | `core/canvas.js`, `effects/sprite-frames.js` |
 | [effects/sprite-frames.js](../src/effects/sprite-frames.js) | `frameAt` | — |
 | [effects/warnings.js](../src/effects/warnings.js) | `warnings` | `combat/zones.js`, `core/canvas.js`, `core/math.ts`, `effects/sprite-art.js`, `game/state.js`, `wyvern/controller.js`, `wyvern/patterns.ts` |
-| [game/actors.ts](../src/game/actors.ts) | `createHunter`, `createWyvern` | `content/balance.ts`, `content/weapons.ts`, `wyvern/patterns.ts` |
+| [game/actors.ts](../src/game/actors.ts) | `createHunter`, `createWyvern` | `content/balance.ts`, `content/encounters.ts`, `content/weapons.ts`, `wyvern/patterns.ts` |
+| [game/arena.js](../src/game/arena.js) | `prepareArena` | `game/state.js`, `world/forest.js` |
 | [game/browser-step.js](../src/game/browser-step.js) | `tickBrowser` | `core/canvas.js`, `core/viewport.js`, `game/simulation.js`, `game/state.js`, `input/buffer.js`, `online/client.js`, `ui/panels.js`, `ui/results.js`, `ui/wheel.js` |
-| [game/encounter.js](../src/game/encounter.js) | `start` | `game/hunt.js`, `game/state.js`, `ui/guide.js`, `ui/hud.js`, `ui/panels.js`, `ui/wheel.js` |
+| [game/encounter.js](../src/game/encounter.js) | `start` | `game/arena.js`, `game/hunt.js`, `ui/guide.js`, `ui/hud.js`, `ui/panels.js`, `ui/wheel.js` |
 | [game/finish.js](../src/game/finish.js) | `finish` | `effects/feedback.js`, `game/state.js`, `input/buffer.js`, `wyvern/brain.js` |
-| [game/hunt.js](../src/game/hunt.js) | `resetHunt` | `effects/feedback.js`, `game/actors.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `wyvern/skeleton.js` |
+| [game/hunt.js](../src/game/hunt.js) | `resetHunt` | `content/encounters.ts`, `effects/feedback.js`, `game/actors.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `wyvern/skeleton.js` |
 | [game/loop.js](../src/game/loop.js) | `frame` | `core/canvas.js`, `core/math.ts`, `core/viewport.js`, `game/browser-step.js`, `game/state.js`, `online/client.js`, `scenes/battle.js`, `scenes/title.js` |
 | [game/match.js](../src/game/match.js) | `createMatch`, `MATCH_STEP` | `core/math.ts`, `game/hunt.js`, `game/simulation.js`, `game/state.js`, `input/buffer.js`, `input/commands.js` |
 | [game/party-match.js](../src/game/party-match.js) | `createPartyMatch`, `PARTY_LIMIT` | `core/math.ts`, `game/hunt.js`, `game/match.js`, `game/simulation.js`, `game/state.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
 | [game/simulation.js](../src/game/simulation.js) | `tick` | `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/controller.js`, `hunter/motion.js`, `input/buffer.js`, `wyvern/controller.js`, `wyvern/skeleton.js` |
-| [game/state.js](../src/game/state.js) | `session`, `viewport`, `controls`, `feedback`, `createControls`, `createMatchState`, `withMatchState`, `withHunter`, `hunterMember` | — |
+| [game/state.js](../src/game/state.js) | `session`, `viewport`, `controls`, `feedback`, `createControls`, `createMatchState`, `withMatchState`, `withHunter`, `hunterMember`, `activeEncounter` | `content/encounters.ts` |
 | [hunter/actions.js](../src/hunter/actions.js) | `equip`, `spend`, `act`, `faint`, `roll` | `content/balance.ts`, `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `input/buffer.js` |
 | [hunter/armor.js](../src/hunter/armor.js) | `kitLink`, `wear`, `forgeHunter` | `core/canvas.js` |
 | [hunter/controller.js](../src/hunter/controller.js) | `hunterStep` | `combat/damage.js`, `combat/rules.ts`, `combat/weapons.js`, `content/balance.ts`, `core/colors.js`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `hunter/equipment.js`, `hunter/sprint.js`, `input/buffer.js` |
 | [hunter/draw.js](../src/hunter/draw.js) | `hunter`, `drawSprint` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/armor.js`, `hunter/motion.js`, `weapons/glow.js`, `wyvern/draw.js` |
 | [hunter/equipment.js](../src/hunter/equipment.js) | `use`, `grip`, `utilities` | `combat/bow.js`, `combat/damage.js`, `combat/status.js`, `combat/weapons.js`, `combat/zones.js`, `content/balance.ts`, `core/colors.js`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `wyvern/brain.js` |
 | [hunter/motion.js](../src/hunter/motion.js) | `motionState`, `sampleHunter`, `animateHunter`, `poseFields` | `content/balance.ts`, `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/sprint.js` |
-| [hunter/sprint.js](../src/hunter/sprint.js) | `footfallFX`, `updateSprint` | `content/balance.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js` |
+| [hunter/sprint.js](../src/hunter/sprint.js) | `footfallFX`, `updateSprint` | `core/math.ts`, `effects/feedback.js`, `game/state.js` |
 | [input/bindings.js](../src/input/bindings.js) | `bindInput` | `core/canvas.js`, `core/viewport.js`, `game/state.js`, `input/buffer.js`, `input/commands.js`, `online/client.js`, `ui/menus.js`, `ui/wheel.js` |
 | [input/buffer.js](../src/input/buffer.js) | `closeWheel`, `clearInput`, `holdWheel`, `updateWheel`, `moveDir`, `primaryMoves` | `game/state.js` |
-| [input/commands.js](../src/input/commands.js) | `press`, `release`, `itemCommands`, `selectWheelSlot`, `chooseWheelSlot` | `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `hunter/equipment.js`, `input/buffer.js` |
-| [main.ts](../src/main.ts) | — | `content/weapons.ts`, `core/canvas.js`, `core/viewport.js`, `game/loop.js`, `hunter/armor.js`, `input/bindings.js`, `online/client.js`, `scenes/sprite-preview.js`, `ui/menus.js`, `ui/panels.js`, `ui/supplies.js`, `world/forest.js` |
-| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `online/playback.js`, `online/prediction.js`, `ui/panels.js`, `ui/party-hud.js`, `ui/results.js`, `wyvern/skeleton.js` |
+| [input/commands.js](../src/input/commands.js) | `press`, `release`, `syncSteering`, `itemCommands`, `selectWheelSlot`, `chooseWheelSlot` | `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `hunter/equipment.js`, `input/buffer.js` |
+| [main.ts](../src/main.ts) | — | `content/weapons.ts`, `core/canvas.js`, `core/viewport.js`, `game/arena.js`, `game/loop.js`, `hunter/armor.js`, `input/bindings.js`, `online/client.js`, `scenes/sprite-preview.js`, `ui/menus.js`, `ui/panels.js`, `ui/supplies.js` |
+| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `content/encounters.ts`, `core/canvas.js`, `core/math.ts`, `game/arena.js`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `online/playback.js`, `online/prediction.js`, `ui/panels.js`, `ui/party-hud.js`, `ui/results.js`, `wyvern/skeleton.js` |
 | [online/playback.js](../src/online/playback.js) | `createSnapshotPlayback` | `core/math.ts`, `game/match.js` |
-| [online/prediction.js](../src/online/prediction.js) | `createHunterPrediction` | `content/balance.ts`, `core/math.ts`, `game/match.js`, `game/state.js`, `hunter/controller.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
+| [online/prediction.js](../src/online/prediction.js) | `createHunterPrediction` | `content/encounters.ts`, `core/math.ts`, `game/match.js`, `game/state.js`, `hunter/controller.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
 | [scenes/battle.js](../src/scenes/battle.js) | `battle` | `combat/zones.js`, `content/balance.ts`, `core/canvas.js`, `core/colors.js`, `core/math.ts`, `effects/draw.js`, `effects/warnings.js`, `game/state.js`, `hunter/draw.js`, `ui/hud.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js` |
 | [scenes/sprite-preview.js](../src/scenes/sprite-preview.js) | `startSpritePreview` | `core/canvas.js`, `core/viewport.js`, `effects/sprite-art.js`, `game/state.js` |
 | [scenes/title.js](../src/scenes/title.js) | `titleScene` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/draw.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js`, `wyvern/skeleton.js` |
@@ -82,16 +84,17 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | --- | --- | --- |
 | [api/ws.js](../api/ws.js) | `default` | `server/memory-store.js`, `server/redis-store.js`, `server/ws-server.js` |
 | [server/memory-store.js](../server/memory-store.js) | `memoryStore` | — |
-| [server/protocol.js](../server/protocol.js) | `message` | `src/content/weapons.ts` |
+| [server/protocol.js](../server/protocol.js) | `message` | `src/content/encounters.ts`, `src/content/weapons.ts` |
 | [server/redis-store.js](../server/redis-store.js) | `redisStore` | — |
 | [server/room-runner.js](../server/room-runner.js) | `runRoom` | `src/game/match.js`, `src/game/party-match.js` |
-| [server/ws-server.js](../server/ws-server.js) | `createWsServer` | `server/protocol.js`, `server/room-runner.js` |
+| [server/snapshot.js](../server/snapshot.js) | `snapshotForHunter` | — |
+| [server/ws-server.js](../server/ws-server.js) | `createWsServer` | `server/protocol.js`, `server/room-runner.js`, `server/snapshot.js` |
 
 ## Kiểm thử
 
 - [tests/controls.test.mjs](../tests/controls.test.mjs)
   - `Input, steering, wheels, HUD, menus and results`
-  - `Co-op keeps playing on Escape and focus loss and allows leaving with Backspace`
+  - `Co-op keeps playing on focus loss, reconnects a silent socket and allows leaving`
 - [tests/coop-ws.test.mjs](../tests/coop-ws.test.mjs)
   - `WebSocket rooms enforce four seats, sync across instances and recover on reconnect and owner loss`
   - `A room keeps simulating while its snapshot exchange is waiting for Redis`
@@ -163,70 +166,74 @@ ID trong [index.html](../index.html) theo thứ tự xuất hiện
 Mỗi dòng dùng 12 ký tự đầu của SHA-256 để dò thay đổi, có chuẩn hóa xuống dòng cho tệp văn bản. Chỉ quét định dạng đã khai báo ở `src/`, `server/`, `api/`, `tests/`, `tools/` và tệp cấu hình gốc đã chọn. Bỏ qua `docs/`, `node_modules/`, `dist/` và `dist-offline/`. Không đặt dữ liệu riêng tư trong các tệp nguồn được quét.
 
 <details>
-<summary>122 tệp được theo dõi</summary>
+<summary>126 tệp được theo dõi</summary>
 
 ```text
 bbd746e5b5c2  .gitignore
 68ca3fba3b7e  .nvmrc
 d2e1eb67d57d  .prettierrc.json
 6699fb772eff  api/ws.js
-c3e6b441d3a9  index.html
+2889b8fa88a6  index.html
 dc62c99dff33  package-lock.json
 5abbb6b12852  package.json
-08ebf1b6ef4a  server/memory-store.js
-a2738f688ecb  server/protocol.js
-9149fc1cf130  server/redis-store.js
-b7589234a49a  server/room-runner.js
-727bedbd17fd  server/ws-server.js
+35879b828aec  server/memory-store.js
+6f8cd6f435a4  server/protocol.js
+8fddc831a5b5  server/redis-store.js
+67dd8788c1df  server/room-runner.js
+10a780f5fde1  server/snapshot.js
+5c924c2faf43  server/ws-server.js
 65ca17f235e1  src/assets/fonts/OFL-Google-Sans.txt
 192bfdaf7a30  src/assets/fonts/OFL.txt
 8669030c3921  src/assets/fonts/cherry-bomb-one.woff
 6dc293df4966  src/assets/fonts/google-sans-italic.woff2
 70ed13275972  src/assets/fonts/google-sans-normal.woff2
+864c9b0590c0  src/assets/game-icon.png
 bca7a83e0a02  src/assets/sprite-source/fire-rain-fireball.json
 f350fc333dca  src/assets/sprite-source/fire-rain-fireball.png
 c3cf8a132bc4  src/assets/sprites/fire-rain-fireball.sprite.js
 20b9563c9ba7  src/combat/bow.js
-40b816bc8cd1  src/combat/damage.js
+814a77baf348  src/combat/damage.js
 788d141874c7  src/combat/rules.ts
 2c3b08708fa5  src/combat/status.js
 c36a71a65760  src/combat/weapons.js
 83e7ce49f439  src/combat/zones.js
-a8dce4bb2285  src/content/balance.ts
+9186e7a49931  src/content/balance.ts
+d6b53579ec5d  src/content/encounters.ts
 8ed7b8b09018  src/content/weapons.ts
 b9d913c5b719  src/core/canvas.js
 7f8073b585bb  src/core/colors.js
 0ac7c3bf9204  src/core/math.ts
-13b9f212ede0  src/core/viewport.js
+37a51efeff48  src/core/viewport.js
 e7899da682da  src/effects/draw.js
-3d32b76f307e  src/effects/feedback.js
+d35e8697593b  src/effects/feedback.js
 33ed91d36809  src/effects/sprite-art.js
 c344d3cd37c8  src/effects/sprite-frames.js
 0aa661898690  src/effects/warnings.js
-d1d288790e1d  src/game/actors.ts
+ea71ae4b63d8  src/game/actors.ts
+3c03a780c39a  src/game/arena.js
 1af7edf07c86  src/game/browser-step.js
-f0d83a3e5157  src/game/encounter.js
+10669d12dc9c  src/game/encounter.js
 a2fa010fafed  src/game/finish.js
-c73100466329  src/game/hunt.js
+e277ddf0aaaa  src/game/hunt.js
 622470a0ee87  src/game/loop.js
-903b7eb839e4  src/game/match.js
-2ddde1ca3c5d  src/game/party-match.js
+ae04a8c4efad  src/game/match.js
+50aef24eaf41  src/game/party-match.js
 78f06f059dbe  src/game/simulation.js
-d5f6c6561cd0  src/game/state.js
+0735a41a8d96  src/game/state.js
 a5115f31c2c3  src/hunter/actions.js
 0055a56b07ee  src/hunter/armor.js
-8499f4f5a254  src/hunter/controller.js
+c2a9e8ff44ba  src/hunter/controller.js
 ee2bd1d95396  src/hunter/draw.js
-780a3b033c1c  src/hunter/equipment.js
+de674a7d95fb  src/hunter/equipment.js
 c1cf9fcb7941  src/hunter/motion.js
-7f31e2e3d5f4  src/hunter/sprint.js
+6a1af66dfb09  src/hunter/sprint.js
 c4e23e886e75  src/input/bindings.js
 aa1874c93287  src/input/buffer.js
-87d1271e5d77  src/input/commands.js
-3f6aab12f84b  src/main.ts
-8f7876c46b9d  src/online/client.js
+3c7cc31132b9  src/input/commands.js
+8295d91ac15c  src/main.ts
+eaa02dbff14d  src/online/client.js
 75335ebacb0e  src/online/playback.js
-20324b572481  src/online/prediction.js
+759dde3f55fb  src/online/prediction.js
 162690772013  src/scenes/battle.js
 76b06096e6ab  src/scenes/sprite-preview.js
 eb0cb591ef85  src/scenes/title.js
@@ -236,14 +243,14 @@ aaabc614c64a  src/styles/combat.css
 fbf5948b7cdb  src/styles/guide.css
 e102df6de99a  src/styles/layout.css
 8d56317accf8  src/styles/main.css
-cffb92d1d792  src/styles/results.css
+590ffc3a1c15  src/styles/results.css
 29981a3a5a01  src/styles/theme.css
 082b6fa33917  src/styles/title.css
 8fc30bb48b29  src/styles/toolbar.css
 65b89467c5ea  src/styles/weapons.css
 9b5bde0b936d  src/styles/wheel.css
 4e47b4ce0b26  src/ui/guide.js
-708f46c4bf9d  src/ui/hud.js
+cd612aa02205  src/ui/hud.js
 fdc036556954  src/ui/icons.js
 aefa1f738981  src/ui/menus.js
 5f6faec0041a  src/ui/panels.js
@@ -260,16 +267,16 @@ a25be3644045  src/world/atmosphere.js
 ff8c08dcd5c3  src/world/hazards.js
 f0ba025d07e5  src/world/objects.js
 9d5381a4d629  src/wyvern/brain.js
-0727616c9b3c  src/wyvern/controller.js
+f5f1b8f6dfaa  src/wyvern/controller.js
 bef227a7c925  src/wyvern/draw.js
 e3d9f41662cd  src/wyvern/patterns.ts
 db3d5bf23066  src/wyvern/skeleton.js
-21d526a015fd  tests/controls.test.mjs
-dbfbf115e325  tests/coop-ws.test.mjs
+3de260283cc6  tests/controls.test.mjs
+ea3dd6414ef8  tests/coop-ws.test.mjs
 f5e4d71feea1  tests/exercise.test.mjs
 a623b66563b8  tests/fuzz.test.mjs
 3dd4d43c17b3  tests/gait.test.mjs
-bc15fce397f2  tests/headless-match.test.mjs
+b46306aad7a2  tests/headless-match.test.mjs
 1f100ae6b001  tests/modules.test.mjs
 c71c04e57816  tests/party.test.mjs
 cf16440f9dcf  tests/playback.test.mjs
@@ -283,10 +290,10 @@ f7d8d33de890  tests/trial.test.mjs
 22cf91a0d90c  tools/code-map.mjs
 5cf20635dbb5  tools/dev-coop.mjs
 efb062f3ff83  tools/import-sprite.mjs
-79da4071159a  tools/offline.mjs
+351ab2dc8cd8  tools/offline.mjs
 a95e70b0809b  tsconfig.browser.json
 d75fdeef58b1  tsconfig.json
-39198f6d38f8  vercel.json
+9020e5b6dd09  vercel.json
 f1ef892d147a  vite.config.ts
 ```
 

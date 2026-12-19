@@ -1,6 +1,5 @@
-import { feedback, session } from '../game/state.js';
+import { activeEncounter, feedback, session } from '../game/state.js';
 import { PI, TAU, abs, clamp, cos, easeTo, floor, max, min, rnd, sin, smooth } from '../core/math.ts';
-import { LEFT, RIGHT } from '../content/balance.ts';
 
 function focusShot(t, r) {
   feedback.focus = { time: t, rate: r };
@@ -142,6 +141,7 @@ function juice(x, y, power, stop, dir, big) {
 }
 
 function updateEffects(dt) {
+  const { left, right } = activeEncounter();
   feedback.wind = max(0, feedback.wind - dt * 1.73);
   for (let v of feedback.fx) {
     v.life -= dt;
@@ -169,7 +169,7 @@ function updateEffects(dt) {
     const padding = wing ? 177 : 29;
     q.vy += dt * 1010;
     const x = q.x + q.vx * dt;
-    const boundedX = clamp(x, LEFT + padding, RIGHT - padding);
+    const boundedX = clamp(x, left + padding, right - padding);
     q.x = wing ? easeTo(x, boundedX, 4.5, dt) : boundedX;
     q.y += q.vy * dt;
     q.r += dt * q.spin;
@@ -183,7 +183,7 @@ function updateEffects(dt) {
           a.x = i * 59;
           a.y = 2 * sin(a.x * 0.04);
         }
-        q.x = clamp(q.x, LEFT + (q.f < 0 ? 225 : 0), RIGHT - (q.f > 0 ? 225 : 0));
+        q.x = clamp(q.x, left + (q.f < 0 ? 225 : 0), right - (q.f > 0 ? 225 : 0));
       }
       dust(impactX, wing ? 30 : tail ? 23 : 7);
       feedback.shake = max(feedback.shake, wing ? 8 : tail ? 6 : 3);

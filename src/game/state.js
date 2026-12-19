@@ -1,3 +1,5 @@
+import { defaultEncounterId, getEncounter } from '../content/encounters.ts';
+
 function createControls() {
   return { keys: {}, pending: {}, wheelOpen: '', wheelHeld: '', wheelDelay: 0, wheelIndex: -1 };
 }
@@ -16,6 +18,7 @@ function createMatchState() {
       stats: undefined,
       finishTime: undefined,
       weapon: 0,
+      encounterId: defaultEncounterId,
       partDebris: [],
       bolts: [],
       snare: null,
@@ -66,6 +69,10 @@ function hunterMember(id = session.player.id) {
   return session.party?.find((member) => member.hunter.id === id);
 }
 
+function activeEncounter() {
+  return getEncounter(session.encounterId);
+}
+
 let { session, feedback, controls } = createMatchState();
 
 // The existing systems use live bindings during each synchronous simulation call.
@@ -85,6 +92,7 @@ const viewport = {
   dpr: undefined,
   unit: undefined,
   BG: undefined,
+  arena: undefined,
   cam: undefined,
   dirty: true,
   lowFX: false,
@@ -92,4 +100,15 @@ const viewport = {
   lastHUD: 0,
 };
 
-export { session, viewport, controls, feedback, createControls, createMatchState, withMatchState, withHunter, hunterMember };
+export {
+  session,
+  viewport,
+  controls,
+  feedback,
+  createControls,
+  createMatchState,
+  withMatchState,
+  withHunter,
+  hunterMember,
+  activeEncounter,
+};

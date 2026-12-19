@@ -33,8 +33,7 @@ function press(k) {
 }
 function selectWheelSlot(i) {
   const slots = controls.wheelOpen === 'x' ? ARMS : itemCommands;
-  if (controls.wheelOpen && Number.isInteger(i) && i >= -1 && i < slots.length)
-    controls.wheelIndex = i;
+  if (controls.wheelOpen && Number.isInteger(i) && i >= -1 && i < slots.length) controls.wheelIndex = i;
 }
 
 function release(k) {
@@ -44,6 +43,17 @@ function release(k) {
   const i = controls.wheelIndex;
   closeWheel();
   if (open) chooseWheelSlot(open, i);
+}
+
+function syncSteering({ a, d, shift, lastDir }) {
+  if (session.player.hp <= 0) return;
+  Object.assign(controls.keys, { a, d, shift, lastDir });
+  const direction = moveDir();
+  if (
+    direction &&
+    (controls.keys.primary || controls.pending.primary || primaryMoves.has(session.player.action))
+  )
+    controls.keys.aim = direction;
 }
 
 function chooseWheelSlot(open, i) {
@@ -69,4 +79,4 @@ function chooseWheelSlot(open, i) {
   equip(p, i);
 }
 
-export { press, release, itemCommands, selectWheelSlot, chooseWheelSlot };
+export { press, release, syncSteering, itemCommands, selectWheelSlot, chooseWheelSlot };

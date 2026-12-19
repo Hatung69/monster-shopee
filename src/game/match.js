@@ -7,7 +7,8 @@ import { createMatchState, withMatchState } from './state.js';
 
 const MATCH_STEP = 1 / 60;
 
-function createMatch({ seed = 1, weapon = 0 } = {}) {
+/** @param {{ seed?: number, weapon?: number, encounterId?: string }} [options] */
+function createMatch({ seed = 1, weapon = 0, encounterId } = {}) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
     throw new RangeError('Seed must be an unsigned 32-bit integer');
   let state;
@@ -18,7 +19,7 @@ function createMatch({ seed = 1, weapon = 0 } = {}) {
     state = createMatchState();
     state.session.weapon = weapon;
     random = seeded(seed);
-    run(resetHunt);
+    run(() => resetHunt(null, encounterId));
   }
 
   function snapshot() {
@@ -26,6 +27,7 @@ function createMatch({ seed = 1, weapon = 0 } = {}) {
     const { player, boss } = session;
     return {
       mode: session.mode,
+      encounterId: session.encounterId,
       paused: session.paused,
       time: session.time,
       elapsed: session.elapsed,
