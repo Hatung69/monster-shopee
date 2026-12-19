@@ -267,7 +267,7 @@ efb062f3ff83  tools/import-sprite.mjs
 79da4071159a  tools/offline.mjs
 a95e70b0809b  tsconfig.browser.json
 d75fdeef58b1  tsconfig.json
-4e5934ba7732  vercel.json
+39198f6d38f8  vercel.json
 f1ef892d147a  vite.config.ts
 ```
 

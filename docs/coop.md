@@ -27,3 +27,5 @@ Sau khi kết nối được mở lại, client dùng snapshot hiện hành. Mã
 3. Triển khai Preview và mở bốn trình duyệt. Xác nhận cả đội thấy cùng HP Wyvern, thử rớt mạng rồi tải lại, và thử chơi qua giới hạn 300 giây của `api/ws.js` để xác nhận reconnect trên hạ tầng thật. Theo dõi độ trễ input, CPU, băng thông và số lệnh Redis trước khi nâng giới hạn số phòng.
 
 Vercel chấm dứt kết nối WebSocket khi Function chạm `maxDuration`. Với Redis, kết nối mới có thể vào lại cùng phòng qua gateway khác. Web build dùng cổng `/api/ws` cùng origin, và solo offline mở trực tiếp từ `dist-offline/index.html`.
+
+Giữ `functions["api/ws.js"].includeFiles` trong `vercel.json`. Mã co-op import các module dùng chung bằng đường dẫn có đuôi `.ts`. Vercel có thể đóng gói bản biên dịch `.js` trong khi câu import của module JavaScript vẫn trỏ đến `.ts`. `includeFiles` giữ các tệp TypeScript gốc trong gói Function để Node.js 24 tải được chúng.
