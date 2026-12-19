@@ -25,7 +25,7 @@ console.log(match.snapshot());
 
 `press()` và `release()` dùng lệnh giống điều khiển trên trình duyệt, với `primary` và `secondary` cho hai nút chuột. Sau khi giữ `x` hoặc `tab` đủ lâu, gọi `selectWheelSlot(index)` và thả phím để chọn. `setPaused(true)` xóa lệnh đang giữ và dừng mô phỏng. `restart()` khởi động lại với seed và vũ khí ban đầu. `snapshot()` trả dữ liệu đọc được bằng JSON, gồm vị trí, HP, hành động, tình trạng các bộ phận và thống kê sát thương.
 
-Các trận Node dùng cùng seed và chuỗi input theo bước để chạy lại. API chạy đồng bộ và có thể xen kẽ nhiều trận trong cùng một tiến trình. Trình duyệt solo dùng bước thời gian theo khung hình. `src/game/party-match.js` dùng chung luật trận để mô phỏng tối đa bốn Hunter. Chế độ relay thử nghiệm đưa mô phỏng đó vào tab Host, còn các tab khách nhận snapshot. [Luồng co-op và triển khai](coop.md).
+Các trận Node dùng cùng seed và chuỗi input theo bước để chạy lại. API chạy đồng bộ và có thể xen kẽ nhiều trận trong cùng một tiến trình. Trình duyệt solo dùng bước thời gian theo khung hình. `src/game/party-match.js` dùng chung luật trận để một máy chủ mô phỏng tối đa bốn Hunter. [Luồng co-op và triển khai](coop.md).
 
 ## Nhập sprite sheet
 

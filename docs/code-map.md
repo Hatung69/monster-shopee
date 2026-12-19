@@ -33,7 +33,7 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [game/hunt.js](../src/game/hunt.js) | `resetHunt` | `effects/feedback.js`, `game/actors.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `wyvern/skeleton.js` |
 | [game/loop.js](../src/game/loop.js) | `frame` | `core/canvas.js`, `core/math.ts`, `core/viewport.js`, `game/browser-step.js`, `game/state.js`, `online/client.js`, `scenes/battle.js`, `scenes/title.js` |
 | [game/match.js](../src/game/match.js) | `createMatch`, `MATCH_STEP` | `core/math.ts`, `game/hunt.js`, `game/simulation.js`, `game/state.js`, `input/buffer.js`, `input/commands.js` |
-| [game/party-match.js](../src/game/party-match.js) | `createPartyMatch`, `PARTY_LIMIT` | `core/math.ts`, `game/hunt.js`, `game/match.js`, `game/simulation.js`, `game/state.js`, `hunter/actions.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
+| [game/party-match.js](../src/game/party-match.js) | `createPartyMatch`, `PARTY_LIMIT` | `core/math.ts`, `game/hunt.js`, `game/match.js`, `game/simulation.js`, `game/state.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
 | [game/simulation.js](../src/game/simulation.js) | `tick` | `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/controller.js`, `hunter/motion.js`, `input/buffer.js`, `wyvern/controller.js`, `wyvern/skeleton.js` |
 | [game/state.js](../src/game/state.js) | `session`, `viewport`, `controls`, `feedback`, `createControls`, `createMatchState`, `withMatchState`, `withHunter`, `hunterMember` | — |
 | [hunter/actions.js](../src/hunter/actions.js) | `equip`, `spend`, `act`, `roll` | `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js` |
@@ -47,11 +47,7 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [input/buffer.js](../src/input/buffer.js) | `closeWheel`, `clearInput`, `holdWheel`, `updateWheel`, `moveDir`, `primaryMoves` | `game/state.js` |
 | [input/commands.js](../src/input/commands.js) | `press`, `release`, `itemCommands`, `selectWheelSlot`, `chooseWheelSlot` | `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `hunter/equipment.js`, `input/buffer.js` |
 | [main.ts](../src/main.ts) | — | `content/weapons.ts`, `core/canvas.js`, `core/viewport.js`, `game/loop.js`, `hunter/armor.js`, `input/bindings.js`, `online/client.js`, `scenes/sprite-preview.js`, `ui/menus.js`, `ui/panels.js`, `ui/supplies.js`, `world/forest.js` |
-| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `online/host-match.js`, `online/playback.js`, `online/prediction.js`, `online/room-wire.js`, `ui/panels.js`, `ui/results.js`, `wyvern/skeleton.js` |
-| [online/host-match.js](../src/online/host-match.js) | `createHostMatch` | `game/match.js`, `game/party-match.js`, `online/room-wire.js` |
-| [online/playback.js](../src/online/playback.js) | `createSnapshotPlayback` | `core/math.ts`, `game/match.js` |
-| [online/prediction.js](../src/online/prediction.js) | `createHunterPrediction` | `content/balance.ts`, `core/math.ts`, `game/match.js`, `game/state.js`, `hunter/controller.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
-| [online/room-wire.js](../src/online/room-wire.js) | `heldBits`, `heldKeys`, `inputIdleMs`, `maxGuestWaitMs`, `roomAlphabet`, `roomPattern`, `validControls` | — |
+| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `ui/panels.js`, `ui/results.js`, `wyvern/skeleton.js` |
 | [scenes/battle.js](../src/scenes/battle.js) | `battle` | `combat/zones.js`, `content/balance.ts`, `core/canvas.js`, `core/math.ts`, `effects/draw.js`, `effects/warnings.js`, `game/state.js`, `hunter/draw.js`, `ui/hud.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js` |
 | [scenes/sprite-preview.js](../src/scenes/sprite-preview.js) | `startSpritePreview` | `core/canvas.js`, `core/viewport.js`, `effects/sprite-art.js`, `game/state.js` |
 | [scenes/title.js](../src/scenes/title.js) | `titleScene` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/draw.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js`, `wyvern/skeleton.js` |
@@ -82,7 +78,6 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | Tệp | Tên export | Import nội bộ |
 | --- | --- | --- |
 | [api/ws.js](../api/ws.js) | `default` | `server/memory-store.js`, `server/redis-store.js`, `server/ws-server.js` |
-| [relay/worker.js](../relay/worker.js) | `default`, `Room` | `src/content/weapons.ts`, `src/online/room-wire.js` |
 | [server/memory-store.js](../server/memory-store.js) | `memoryStore` | — |
 | [server/protocol.js](../server/protocol.js) | `message` | `src/content/weapons.ts` |
 | [server/redis-store.js](../server/redis-store.js) | `redisStore` | — |
@@ -105,25 +100,12 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 - [tests/headless-match.test.mjs](../tests/headless-match.test.mjs)
   - `A seeded hunt reaches results without a DOM and conserves damage`
   - `A headless hunt confirms the selected weapon on key release`
-- [tests/host-match.test.mjs](../tests/host-match.test.mjs)
-  - `Host input advances the local hunt without a relay or any guest packets`
-  - `The host expires buffered movement, dodges and traps even when its simulation was stalled`
-  - `Missing guest controls cancel a charged attack without firing it`
-  - `A stable 425 ms relay path accepts timely actions but still drops a stalled burst`
 - [tests/modules.test.mjs](../tests/modules.test.mjs)
   - `The runtime module graph is acyclic and ships without external modules`
 - [tests/party.test.mjs](../tests/party.test.mjs)
   - `Four Hunters share hit zones, independent equipment and a server clock`
   - `An area hit affects every Hunter in range and a single knockout leaves the hunt active`
   - `A JSON checkpoint restores room state, input and random progress`
-- [tests/playback.test.mjs](../tests/playback.test.mjs)
-  - `Snapshot playback holds at the latest frame and eases forward after a packet gap`
-  - `Snapshot playback stays within buffered frames and resyncs after the tab sleeps`
-- [tests/prediction.test.mjs](../tests/prediction.test.mjs)
-  - `Local movement and attacks animate before a delayed server acknowledgment`
-  - `Acknowledgments retire replayed inputs and authoritative knockback wins immediately`
-  - `The guest can start the trap animation locally while inventory stays authoritative`
-  - `A delayed acknowledgment never pushes a grounded Hunter back against a held direction`
 - [tests/rig-check.test.mjs](../tests/rig-check.test.mjs)
   - `Joint transforms stay finite across poses`
 - [tests/rules.test.mjs](../tests/rules.test.mjs)
@@ -160,25 +142,23 @@ Thứ tự import trực tiếp trong [styles/main.css](../src/styles/main.css)
 
 ID trong [index.html](../index.html) theo thứ tự xuất hiện
 
-`scene`, `pic-hook`, `pic-trap`, `pic-art`, `pic-potion`, `pic-left`, `pic-right`, `title`, `crest`, `great`, `long`, `dual`, `hammer`, `bow`, `shield`, `chosen`, `prev`, `weaponName`, `next`, `arch`, `start`, `coopPanel`, `coopCreate`, `coopCode`, `coopJoin`, `coopStart`, `coopInvite`, `coopCancel`, `coopStatus`, `coopLive`, `hud`, `gear`, `clock`, `sensor`, `items`, `actions`, `mainHit`, `altHit`, `art`, `artName`, `artTime`, `artLine`, `hook`, `trap`, `itemKey`, `weaponKey`, `tip`, `shade`, `wheel`, `dial`, `itemSlots`, `flashGlyph`, `stoneGlyph`, `weaponSlots`, `wheelCenter`, `wheelMode`, `wheelName`, `wheelInfo`, `edges`, `help`, `controls`, `place`, `manual`, `closeGuide`, `guideTop`, `guideTabs`, `prevPage`, `nextPage`, `basics`, `moves`, `tips`, `resumeHunt`, `resume`, `leave`, `result`, `verdict`, `rank`, `stats`, `huntDuration`, `partCount`, `tailBadge`, `damageTotal`, `breakdown`, `dodges`, `mounts`, `menu`, `again`, `metal`, `plume`, `horn`, `wingPair`
+`scene`, `pic-hook`, `pic-trap`, `pic-art`, `pic-potion`, `pic-left`, `pic-right`, `title`, `crest`, `great`, `long`, `dual`, `hammer`, `bow`, `shield`, `chosen`, `prev`, `weaponName`, `next`, `arch`, `start`, `coopPanel`, `coopCreate`, `coopCode`, `coopJoin`, `coopStart`, `coopCancel`, `coopStatus`, `coopLive`, `hud`, `gear`, `clock`, `sensor`, `items`, `actions`, `mainHit`, `altHit`, `art`, `artName`, `artTime`, `artLine`, `hook`, `trap`, `itemKey`, `weaponKey`, `tip`, `shade`, `wheel`, `dial`, `itemSlots`, `flashGlyph`, `stoneGlyph`, `weaponSlots`, `wheelCenter`, `wheelMode`, `wheelName`, `wheelInfo`, `edges`, `help`, `controls`, `place`, `manual`, `closeGuide`, `guideTop`, `guideTabs`, `prevPage`, `nextPage`, `basics`, `moves`, `tips`, `resumeHunt`, `resume`, `leave`, `result`, `verdict`, `rank`, `stats`, `huntDuration`, `partCount`, `tailBadge`, `damageTotal`, `breakdown`, `dodges`, `mounts`, `menu`, `again`, `metal`, `plume`, `horn`, `wingPair`
 
 ## Tệp đầu vào
 
-Mỗi dòng dùng 12 ký tự đầu của SHA-256 để dò thay đổi, có chuẩn hóa xuống dòng cho tệp văn bản. Chỉ quét định dạng đã khai báo ở `src/`, `server/`, `api/`, `relay/`, `tests/`, `tools/` và tệp cấu hình gốc đã chọn. Bỏ qua `docs/`, `node_modules/`, `dist/` và `dist-offline/`. Không đặt dữ liệu riêng tư trong các tệp nguồn được quét.
+Mỗi dòng dùng 12 ký tự đầu của SHA-256 để dò thay đổi, có chuẩn hóa xuống dòng cho tệp văn bản. Chỉ quét định dạng đã khai báo ở `src/`, `server/`, `api/`, `tests/`, `tools/` và tệp cấu hình gốc đã chọn. Bỏ qua `docs/`, `node_modules/`, `dist/` và `dist-offline/`. Không đặt dữ liệu riêng tư trong các tệp nguồn được quét.
 
 <details>
-<summary>126 tệp được theo dõi</summary>
+<summary>117 tệp được theo dõi</summary>
 
 ```text
-74300832f098  .gitignore
+bbd746e5b5c2  .gitignore
 68ca3fba3b7e  .nvmrc
 d2e1eb67d57d  .prettierrc.json
 6699fb772eff  api/ws.js
-a0ffd704a8df  index.html
+b43d43c9a801  index.html
 dc62c99dff33  package-lock.json
 5abbb6b12852  package.json
-6eef742fc88c  relay/worker.js
-940b1eb1b3cf  relay/wrangler.jsonc
 cfa58aa859c3  server/memory-store.js
 63ab571e8a44  server/protocol.js
 ca28df390160  server/redis-store.js
@@ -216,7 +196,7 @@ f0d83a3e5157  src/game/encounter.js
 c73100466329  src/game/hunt.js
 3360aa2f8e91  src/game/loop.js
 903b7eb839e4  src/game/match.js
-30797aff99bd  src/game/party-match.js
+7ba481bb6d9f  src/game/party-match.js
 5d51c089cf72  src/game/simulation.js
 d5f6c6561cd0  src/game/state.js
 583a3d42e598  src/hunter/actions.js
@@ -226,15 +206,11 @@ ee2bd1d95396  src/hunter/draw.js
 780a3b033c1c  src/hunter/equipment.js
 d2fbc1bf0ad4  src/hunter/motion.js
 7f31e2e3d5f4  src/hunter/sprint.js
-e2d10598c2bc  src/input/bindings.js
+fe86d8d1ee91  src/input/bindings.js
 aa1874c93287  src/input/buffer.js
 87d1271e5d77  src/input/commands.js
 3f6aab12f84b  src/main.ts
-66b0e68d0a3b  src/online/client.js
-ca71d7cd6272  src/online/host-match.js
-75335ebacb0e  src/online/playback.js
-e6694089e64b  src/online/prediction.js
-df06c76bd215  src/online/room-wire.js
+b5661b032abe  src/online/client.js
 411477c51f28  src/scenes/battle.js
 76b06096e6ab  src/scenes/sprite-preview.js
 eb0cb591ef85  src/scenes/title.js
@@ -277,25 +253,22 @@ f5e4d71feea1  tests/exercise.test.mjs
 a623b66563b8  tests/fuzz.test.mjs
 3dd4d43c17b3  tests/gait.test.mjs
 bc15fce397f2  tests/headless-match.test.mjs
-d9959d1aab17  tests/host-match.test.mjs
 1f100ae6b001  tests/modules.test.mjs
 0627b548474e  tests/party.test.mjs
-cf16440f9dcf  tests/playback.test.mjs
-e506b21c13c2  tests/prediction.test.mjs
 62c9942bf682  tests/rig-check.test.mjs
 03de03092ad6  tests/rules.test.mjs
 8b7a4573c293  tests/sprites.test.mjs
 bd59e2b71258  tests/support/setup.mjs
 8fe82b185264  tests/support/surface.mjs
 f7d8d33de890  tests/trial.test.mjs
-a649aebab49d  tools/code-map.mjs
+22cf91a0d90c  tools/code-map.mjs
 5cf20635dbb5  tools/dev-coop.mjs
 efb062f3ff83  tools/import-sprite.mjs
 79da4071159a  tools/offline.mjs
 a95e70b0809b  tsconfig.browser.json
 d75fdeef58b1  tsconfig.json
 39198f6d38f8  vercel.json
-4289d9c18529  vite.config.ts
+f1ef892d147a  vite.config.ts
 ```
 
 </details>

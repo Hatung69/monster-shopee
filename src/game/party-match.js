@@ -1,7 +1,6 @@
 import { seeded, withRandom } from '../core/math.ts';
 import { clearInput } from '../input/buffer.js';
 import { press, release, chooseWheelSlot } from '../input/commands.js';
-import { act } from '../hunter/actions.js';
 import { headTransform } from '../wyvern/skeleton.js';
 import { resetHunt } from './hunt.js';
 import { MATCH_STEP } from './match.js';
@@ -40,16 +39,7 @@ function createPartyMatch(roster, seed, saved = null) {
     if (!member || session.mode !== 'play') return;
     run(() =>
       withHunter(member, () => {
-        if (event.kind === 'cancel' || event.kind === 'depart') {
-          clearInput();
-          const p = member.hunter;
-          if (p.action === 'charge' || p.action === 'draw') {
-            p.level = p.charge = 0;
-            act('rest', 1);
-          }
-          if (event.kind === 'depart') p.hp = p.trail = 0;
-        } else if (event.kind === 'held') Object.assign(member.controls.keys, event.keys);
-        else if (event.kind === 'clear') clearInput();
+        if (event.kind === 'clear') clearInput();
         else if (event.kind === 'wheel') chooseWheelSlot(event.key, event.slot);
         else if (event.kind === 'up') release(event.key);
         else if (event.kind === 'down') press(event.key);
@@ -57,7 +47,7 @@ function createPartyMatch(roster, seed, saved = null) {
     );
   }
 
-  function snapshot(includeInput = false) {
+  function snapshot() {
     const { mode, time, elapsed, boss, stats, snare, partDebris, finishTime, bolts } = session;
     const {
       shake,
@@ -91,12 +81,7 @@ function createPartyMatch(roster, seed, saved = null) {
       bolts: bolts.map(({ x, y, dir, kind, lv }) => ({ x, y, dir, kind, lv })),
       hunters: session.party.map(({ hunter, controls: input }) => {
         const { motion, trace, ...pose } = hunter;
-        return {
-          ...pose,
-          aimUp: !!input.keys.w,
-          aimDown: !!input.keys.s,
-          ...(includeInput ? { input: { keys: { ...input.keys }, pending: { ...input.pending } } } : {}),
-        };
+        return { ...pose, aimUp: !!input.keys.w, aimDown: !!input.keys.s };
       }),
       effects: {
         shake,
@@ -139,18 +124,6 @@ function createPartyMatch(roster, seed, saved = null) {
     input,
     checkpoint,
     snapshot,
-    get frame() {
-      return frame;
-    },
-    get mode() {
-      return session.mode;
-    },
-    present(target, effects, lowFX) {
-      const { paused, weapon, ...view } = session;
-      Object.assign(target, view);
-      feedback.lowFX = lowFX;
-      Object.assign(effects, feedback);
-    },
     step() {
       if (session.mode === 'result') return;
       run(() => tick(MATCH_STEP));
