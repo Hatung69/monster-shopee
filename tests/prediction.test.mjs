@@ -105,3 +105,15 @@ test('A delayed acknowledgment never pushes a grounded Hunter back against a hel
     assert((afterTurn.x - shown) * dir < 0, 'A deliberate reversal follows the new direction');
   }
 });
+
+test('Predicted movement progresses between simulation ticks on a high refresh display', () => {
+  const initial = createPartyMatch([{ id: 1, weapon: 0 }], 42).snapshot(true);
+  const prediction = createHunterPrediction();
+  prediction.receive(initial, initial.hunters[0], 0, 0);
+  prediction.enqueue({ kind: 'down', key: 'd' }, 1, 12);
+  const positions = Array.from({ length: 20 }, (_, i) => prediction.sample(70 + i * 4).x);
+  for (let i = 1; i < positions.length; i++) {
+    assert(positions[i] > positions[i - 1], 'Held movement advances on every render between ticks');
+    assert(positions[i] - positions[i - 1] < 2, 'Each render shows a fraction of the next step');
+  }
+});

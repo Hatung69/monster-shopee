@@ -59,7 +59,8 @@ function frame(now, fromTimer = false) {
   }
   if (!session.paused && session.mode !== 'result') updateQuality(ms);
   viewport.dirty = false;
-  let steps = ms > 50 && ms < 240 ? Math.ceil(ms / 39) : 1;
+  // The online view samples its own clock. Replaying it within a slow paint cannot catch up.
+  let steps = !onlineHunt() && ms > 50 && ms < 240 ? Math.ceil(ms / 39) : 1;
   for (let i = 0; i < steps; i++) tickBrowser(steps === 1 ? dt : (ms * 0.001) / steps);
   setTarget(main);
   c.setTransform(viewport.dpr * viewport.unit, 0, 0, viewport.dpr * viewport.unit, 0, 0);

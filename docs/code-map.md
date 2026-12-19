@@ -15,10 +15,10 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [combat/status.js](../src/combat/status.js) | `edge`, `modifyHit`, `avoid`, `afflict`, `tiers` | `combat/rules.ts`, `content/balance.ts`, `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `wyvern/brain.js` |
 | [combat/weapons.js](../src/combat/weapons.js) | `unleash`, `special`, `startSlash`, `release`, `weaponStep` | `combat/bow.js`, `combat/damage.js`, `combat/rules.ts`, `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js` |
 | [combat/zones.js](../src/combat/zones.js) | `localPoint`, `zones` | `core/math.ts`, `game/state.js` |
-| [content/balance.ts](../src/content/balance.ts) | `LEFT`, `RIGHT`, `MAX_HP`, `movement`, `charge`, `hitstop`, `weaponEdge`, `supplies`, `encounter`, `Zone`, `Breakable`, `multipliers`, `breakThreshold`, `toppleDuration` | — |
+| [content/balance.ts](../src/content/balance.ts) | `LEFT`, `RIGHT`, `MAX_HP`, `movement`, `faintDuration`, `charge`, `hitstop`, `weaponEdge`, `supplies`, `encounter`, `Zone`, `Breakable`, `multipliers`, `breakThreshold`, `toppleDuration` | — |
 | [content/weapons.ts](../src/content/weapons.ts) | `WeaponDefinition`, `WeaponId`, `Swing`, `SwingId`, `ARMS`, `artSeconds`, `ART_RECOVERY`, `swings` | — |
 | [core/canvas.js](../src/core/canvas.js) | `grad`, `save`, `path`, `end`, `c`, `line`, `oval`, `poly`, `halo`, `layer`, `$`, `GOLD`, `paint`, `rect`, `INK`, `WHITE`, `UI_FONT`, `icon`, `paths`, `canvas`, `label`, `main`, `setTarget` | `core/colors.js`, `core/math.ts` |
-| [core/colors.js](../src/core/colors.js) | `INK`, `GOLD`, `WHITE` | — |
+| [core/colors.js](../src/core/colors.js) | `INK`, `GOLD`, `WHITE`, `PARTY_COLORS` | — |
 | [core/math.ts](../src/core/math.ts) | `Point`, `Keyframe`, `withRandom`, `max`, `TAU`, `PI`, `min`, `sin`, `floor`, `cos`, `clamp`, `smooth`, `mix`, `abs`, `seeded`, `rnd`, `pow`, `hinge`, `cycleAt`, `easeTo`, `rangeEase`, `angleMix`, `curve`, `gaitTrack`, `windowEase`, `seconds` | — |
 | [core/viewport.js](../src/core/viewport.js) | `resize`, `cameraStep` | `core/canvas.js`, `core/math.ts`, `game/state.js` |
 | [effects/draw.js](../src/effects/draw.js) | `drawScars`, `drawEffects`, `damageText` | `core/canvas.js`, `core/math.ts`, `game/state.js` |
@@ -36,7 +36,7 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [game/party-match.js](../src/game/party-match.js) | `createPartyMatch`, `PARTY_LIMIT` | `core/math.ts`, `game/hunt.js`, `game/match.js`, `game/simulation.js`, `game/state.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
 | [game/simulation.js](../src/game/simulation.js) | `tick` | `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/controller.js`, `hunter/motion.js`, `input/buffer.js`, `wyvern/controller.js`, `wyvern/skeleton.js` |
 | [game/state.js](../src/game/state.js) | `session`, `viewport`, `controls`, `feedback`, `createControls`, `createMatchState`, `withMatchState`, `withHunter`, `hunterMember` | — |
-| [hunter/actions.js](../src/hunter/actions.js) | `equip`, `spend`, `act`, `roll` | `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js` |
+| [hunter/actions.js](../src/hunter/actions.js) | `equip`, `spend`, `act`, `faint`, `roll` | `content/balance.ts`, `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `input/buffer.js` |
 | [hunter/armor.js](../src/hunter/armor.js) | `kitLink`, `wear`, `forgeHunter` | `core/canvas.js` |
 | [hunter/controller.js](../src/hunter/controller.js) | `hunterStep` | `combat/damage.js`, `combat/rules.ts`, `combat/weapons.js`, `content/balance.ts`, `core/colors.js`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `hunter/equipment.js`, `hunter/sprint.js`, `input/buffer.js` |
 | [hunter/draw.js](../src/hunter/draw.js) | `hunter`, `drawSprint` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/armor.js`, `hunter/motion.js`, `weapons/glow.js`, `wyvern/draw.js` |
@@ -47,10 +47,10 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [input/buffer.js](../src/input/buffer.js) | `closeWheel`, `clearInput`, `holdWheel`, `updateWheel`, `moveDir`, `primaryMoves` | `game/state.js` |
 | [input/commands.js](../src/input/commands.js) | `press`, `release`, `itemCommands`, `selectWheelSlot`, `chooseWheelSlot` | `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `hunter/equipment.js`, `input/buffer.js` |
 | [main.ts](../src/main.ts) | — | `content/weapons.ts`, `core/canvas.js`, `core/viewport.js`, `game/loop.js`, `hunter/armor.js`, `input/bindings.js`, `online/client.js`, `scenes/sprite-preview.js`, `ui/menus.js`, `ui/panels.js`, `ui/supplies.js`, `world/forest.js` |
-| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `online/playback.js`, `online/prediction.js`, `ui/panels.js`, `ui/results.js`, `wyvern/skeleton.js` |
+| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `online/playback.js`, `online/prediction.js`, `ui/panels.js`, `ui/party-hud.js`, `ui/results.js`, `wyvern/skeleton.js` |
 | [online/playback.js](../src/online/playback.js) | `createSnapshotPlayback` | `core/math.ts`, `game/match.js` |
 | [online/prediction.js](../src/online/prediction.js) | `createHunterPrediction` | `content/balance.ts`, `core/math.ts`, `game/match.js`, `game/state.js`, `hunter/controller.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
-| [scenes/battle.js](../src/scenes/battle.js) | `battle` | `combat/zones.js`, `content/balance.ts`, `core/canvas.js`, `core/math.ts`, `effects/draw.js`, `effects/warnings.js`, `game/state.js`, `hunter/draw.js`, `ui/hud.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js` |
+| [scenes/battle.js](../src/scenes/battle.js) | `battle` | `combat/zones.js`, `content/balance.ts`, `core/canvas.js`, `core/colors.js`, `core/math.ts`, `effects/draw.js`, `effects/warnings.js`, `game/state.js`, `hunter/draw.js`, `ui/hud.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js` |
 | [scenes/sprite-preview.js](../src/scenes/sprite-preview.js) | `startSpritePreview` | `core/canvas.js`, `core/viewport.js`, `effects/sprite-art.js`, `game/state.js` |
 | [scenes/title.js](../src/scenes/title.js) | `titleScene` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/draw.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js`, `wyvern/skeleton.js` |
 | [ui/guide.js](../src/ui/guide.js) | `selectPage`, `pages`, `pageIndex` | `core/canvas.js` |
@@ -58,6 +58,7 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [ui/icons.js](../src/ui/icons.js) | `icons` | `content/weapons.ts`, `core/canvas.js`, `weapons/glow.js` |
 | [ui/menus.js](../src/ui/menus.js) | `handleMenu`, `pause`, `bindMenus`, `syncMenu`, `menu` | `content/weapons.ts`, `core/canvas.js`, `game/encounter.js`, `game/state.js`, `input/buffer.js`, `online/client.js`, `ui/guide.js`, `ui/icons.js`, `ui/panels.js`, `ui/wheel.js` |
 | [ui/panels.js](../src/ui/panels.js) | `panels` | `core/canvas.js`, `game/state.js` |
+| [ui/party-hud.js](../src/ui/party-hud.js) | `updatePartyHud` | `content/balance.ts`, `content/weapons.ts`, `core/canvas.js`, `core/colors.js`, `ui/primitives.js` |
 | [ui/primitives.js](../src/ui/primitives.js) | `gem`, `panelCanvas`, `hudText` | `core/canvas.js`, `core/math.ts` |
 | [ui/radar.js](../src/ui/radar.js) | `sensorHud` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `ui/primitives.js` |
 | [ui/results.js](../src/ui/results.js) | `result` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `ui/panels.js` |
@@ -118,6 +119,7 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
   - `Acknowledgments retire replayed inputs and authoritative knockback wins immediately`
   - `The guest can start the trap animation locally while inventory stays authoritative`
   - `A delayed acknowledgment never pushes a grounded Hunter back against a held direction`
+  - `Predicted movement progresses between simulation ticks on a high refresh display`
 - [tests/rig-check.test.mjs](../tests/rig-check.test.mjs)
   - `Joint transforms stay finite across poses`
 - [tests/rules.test.mjs](../tests/rules.test.mjs)
@@ -154,21 +156,21 @@ Thứ tự import trực tiếp trong [styles/main.css](../src/styles/main.css)
 
 ID trong [index.html](../index.html) theo thứ tự xuất hiện
 
-`scene`, `pic-hook`, `pic-trap`, `pic-art`, `pic-potion`, `pic-left`, `pic-right`, `title`, `crest`, `great`, `long`, `dual`, `hammer`, `bow`, `shield`, `chosen`, `prev`, `weaponName`, `next`, `arch`, `start`, `coopPanel`, `coopCreate`, `coopCode`, `coopJoin`, `coopStart`, `coopCancel`, `coopStatus`, `coopLive`, `hud`, `gear`, `clock`, `sensor`, `items`, `actions`, `mainHit`, `altHit`, `art`, `artName`, `artTime`, `artLine`, `hook`, `trap`, `itemKey`, `weaponKey`, `tip`, `shade`, `wheel`, `dial`, `itemSlots`, `flashGlyph`, `stoneGlyph`, `weaponSlots`, `wheelCenter`, `wheelMode`, `wheelName`, `wheelInfo`, `edges`, `help`, `controls`, `place`, `manual`, `closeGuide`, `guideTop`, `guideTabs`, `prevPage`, `nextPage`, `basics`, `moves`, `tips`, `resumeHunt`, `resume`, `leave`, `result`, `verdict`, `rank`, `stats`, `huntDuration`, `partCount`, `tailBadge`, `damageTotal`, `breakdown`, `dodges`, `mounts`, `menu`, `again`, `metal`, `plume`, `horn`, `wingPair`
+`scene`, `pic-hook`, `pic-trap`, `pic-art`, `pic-potion`, `pic-left`, `pic-right`, `title`, `crest`, `great`, `long`, `dual`, `hammer`, `bow`, `shield`, `chosen`, `prev`, `weaponName`, `next`, `arch`, `start`, `coopPanel`, `coopCreate`, `coopCode`, `coopJoin`, `coopStart`, `coopCancel`, `coopStatus`, `coopLive`, `hud`, `gear`, `partyHud`, `clock`, `sensor`, `items`, `actions`, `mainHit`, `altHit`, `art`, `artName`, `artTime`, `artLine`, `hook`, `trap`, `itemKey`, `weaponKey`, `tip`, `shade`, `wheel`, `dial`, `itemSlots`, `flashGlyph`, `stoneGlyph`, `weaponSlots`, `wheelCenter`, `wheelMode`, `wheelName`, `wheelInfo`, `edges`, `help`, `controls`, `place`, `manual`, `closeGuide`, `guideTop`, `guideTabs`, `prevPage`, `nextPage`, `basics`, `moves`, `tips`, `resumeHunt`, `resume`, `leave`, `result`, `verdict`, `rank`, `stats`, `huntDuration`, `partCount`, `tailBadge`, `damageTotal`, `breakdown`, `dodges`, `mounts`, `menu`, `again`, `metal`, `plume`, `horn`, `wingPair`
 
 ## Tệp đầu vào
 
 Mỗi dòng dùng 12 ký tự đầu của SHA-256 để dò thay đổi, có chuẩn hóa xuống dòng cho tệp văn bản. Chỉ quét định dạng đã khai báo ở `src/`, `server/`, `api/`, `tests/`, `tools/` và tệp cấu hình gốc đã chọn. Bỏ qua `docs/`, `node_modules/`, `dist/` và `dist-offline/`. Không đặt dữ liệu riêng tư trong các tệp nguồn được quét.
 
 <details>
-<summary>121 tệp được theo dõi</summary>
+<summary>122 tệp được theo dõi</summary>
 
 ```text
 bbd746e5b5c2  .gitignore
 68ca3fba3b7e  .nvmrc
 d2e1eb67d57d  .prettierrc.json
 6699fb772eff  api/ws.js
-b43d43c9a801  index.html
+c3e6b441d3a9  index.html
 dc62c99dff33  package-lock.json
 5abbb6b12852  package.json
 08ebf1b6ef4a  server/memory-store.js
@@ -185,15 +187,15 @@ bca7a83e0a02  src/assets/sprite-source/fire-rain-fireball.json
 f350fc333dca  src/assets/sprite-source/fire-rain-fireball.png
 c3cf8a132bc4  src/assets/sprites/fire-rain-fireball.sprite.js
 20b9563c9ba7  src/combat/bow.js
-9be8e10a8c19  src/combat/damage.js
+40b816bc8cd1  src/combat/damage.js
 788d141874c7  src/combat/rules.ts
 2c3b08708fa5  src/combat/status.js
 c36a71a65760  src/combat/weapons.js
 83e7ce49f439  src/combat/zones.js
-19908febb64b  src/content/balance.ts
+a8dce4bb2285  src/content/balance.ts
 8ed7b8b09018  src/content/weapons.ts
 b9d913c5b719  src/core/canvas.js
-c92a624837e2  src/core/colors.js
+7f8073b585bb  src/core/colors.js
 0ac7c3bf9204  src/core/math.ts
 13b9f212ede0  src/core/viewport.js
 e7899da682da  src/effects/draw.js
@@ -204,35 +206,35 @@ c344d3cd37c8  src/effects/sprite-frames.js
 d1d288790e1d  src/game/actors.ts
 1af7edf07c86  src/game/browser-step.js
 f0d83a3e5157  src/game/encounter.js
-28cbcbc5dec8  src/game/finish.js
+a2fa010fafed  src/game/finish.js
 c73100466329  src/game/hunt.js
-3360aa2f8e91  src/game/loop.js
+622470a0ee87  src/game/loop.js
 903b7eb839e4  src/game/match.js
 2ddde1ca3c5d  src/game/party-match.js
-5d51c089cf72  src/game/simulation.js
+78f06f059dbe  src/game/simulation.js
 d5f6c6561cd0  src/game/state.js
-583a3d42e598  src/hunter/actions.js
+a5115f31c2c3  src/hunter/actions.js
 0055a56b07ee  src/hunter/armor.js
-fab2d6c09f23  src/hunter/controller.js
+8499f4f5a254  src/hunter/controller.js
 ee2bd1d95396  src/hunter/draw.js
 780a3b033c1c  src/hunter/equipment.js
-d2fbc1bf0ad4  src/hunter/motion.js
+c1cf9fcb7941  src/hunter/motion.js
 7f31e2e3d5f4  src/hunter/sprint.js
 c4e23e886e75  src/input/bindings.js
 aa1874c93287  src/input/buffer.js
 87d1271e5d77  src/input/commands.js
 3f6aab12f84b  src/main.ts
-b0d9bd97520d  src/online/client.js
+8f7876c46b9d  src/online/client.js
 75335ebacb0e  src/online/playback.js
-e6694089e64b  src/online/prediction.js
-411477c51f28  src/scenes/battle.js
+20324b572481  src/online/prediction.js
+162690772013  src/scenes/battle.js
 76b06096e6ab  src/scenes/sprite-preview.js
 eb0cb591ef85  src/scenes/title.js
 fce837f77340  src/styles/base.css
 aaabc614c64a  src/styles/combat.css
 0fc151d09dfe  src/styles/coop.css
 fbf5948b7cdb  src/styles/guide.css
-34ed5c2bfeb2  src/styles/layout.css
+e102df6de99a  src/styles/layout.css
 8d56317accf8  src/styles/main.css
 cffb92d1d792  src/styles/results.css
 29981a3a5a01  src/styles/theme.css
@@ -245,6 +247,7 @@ cffb92d1d792  src/styles/results.css
 fdc036556954  src/ui/icons.js
 aefa1f738981  src/ui/menus.js
 5f6faec0041a  src/ui/panels.js
+d8b0b886fab6  src/ui/party-hud.js
 d12f1070a55d  src/ui/primitives.js
 7c23b1430423  src/ui/radar.js
 737c73fa53c2  src/ui/results.js
@@ -268,9 +271,9 @@ a623b66563b8  tests/fuzz.test.mjs
 3dd4d43c17b3  tests/gait.test.mjs
 bc15fce397f2  tests/headless-match.test.mjs
 1f100ae6b001  tests/modules.test.mjs
-0627b548474e  tests/party.test.mjs
+c71c04e57816  tests/party.test.mjs
 cf16440f9dcf  tests/playback.test.mjs
-e506b21c13c2  tests/prediction.test.mjs
+c25f6165a160  tests/prediction.test.mjs
 62c9942bf682  tests/rig-check.test.mjs
 03de03092ad6  tests/rules.test.mjs
 8b7a4573c293  tests/sprites.test.mjs

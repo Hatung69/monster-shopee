@@ -11,7 +11,8 @@ function finish(won) {
   session.boss.rainTargets.length = session.boss.fireballs.length = 0;
   const settle = () => {
     clearInput();
-    session.player.action = won && (!session.party || session.player.hp > 0) ? 'rest' : 'hurt';
+    if (session.party && session.player.hp <= 0) return;
+    session.player.action = won ? 'rest' : 'hurt';
     session.player.at = 0;
     if (won) session.player.vx = 0;
   };

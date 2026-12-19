@@ -2,6 +2,8 @@ import { max, min } from '../core/math.ts';
 import { burst, dust, tell } from '../effects/feedback.js';
 import { ARMS } from '../content/weapons.ts';
 import { session } from '../game/state.js';
+import { faintDuration } from '../content/balance.ts';
+import { clearInput } from '../input/buffer.js';
 
 function equip(p, i) {
   p.weapon = i;
@@ -22,6 +24,15 @@ function act(name, duration) {
   p.duration = duration;
   p.struck = false;
   p.pre = false;
+}
+
+function faint() {
+  const p = session.player;
+  clearInput();
+  act('faint', faintDuration);
+  p.run = p.vx = p.vy = p.trail = 0;
+  p.moving = p.sprinting = false;
+  p.trace.length = 0;
 }
 
 function spend(v) {
@@ -47,4 +58,4 @@ function roll(dir) {
   dust(p.x, 11);
 }
 
-export { equip, spend, act, roll };
+export { equip, spend, act, faint, roll };

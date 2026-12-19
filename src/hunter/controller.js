@@ -4,7 +4,7 @@ import { controls, feedback, session } from '../game/state.js';
 import { moveDir, primaryMoves } from '../input/buffer.js';
 import { abs, clamp, max, min, mix, rnd } from '../core/math.ts';
 import { utilities } from './equipment.js';
-import { act, roll, spend } from './actions.js';
+import { act, faint, roll, spend } from './actions.js';
 import { release, special, startSlash, weaponStep } from '../combat/weapons.js';
 import { burst, dust, flutterLeaves, ring, scar } from '../effects/feedback.js';
 import { LEFT, RIGHT } from '../content/balance.ts';
@@ -17,6 +17,9 @@ function hunterStep(dt) {
     b = session.boss,
     dir = moveDir();
   if (session.party && p.hp <= 0) {
+    if (p.action !== 'faint') faint();
+    p.at = min(p.duration, p.at + dt);
+    p.red = max(0, p.red - dt * 1.9);
     p.y = min(0, p.y + dt * 612);
     return;
   }

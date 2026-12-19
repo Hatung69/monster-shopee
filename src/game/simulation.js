@@ -60,10 +60,14 @@ function tick(dt) {
     if (session.finishTime <= 0) session.mode = 'result';
   }
   if (party) {
-    for (const member of party) withHunter(member, () => {
-      if (session.mode !== 'play') session.player.y = min(0, session.player.y + dt * 612);
-      animateHunter(session.player, dt);
-    });
+    for (const member of party)
+      withHunter(member, () => {
+        if (session.mode !== 'play') {
+          if (session.player.hp <= 0) hunterStep(dt);
+          else session.player.y = min(0, session.player.y + dt * 612);
+        }
+        animateHunter(session.player, dt);
+      });
   } else animateHunter(session.player, dt);
   updateEffects(dt);
   return dt;

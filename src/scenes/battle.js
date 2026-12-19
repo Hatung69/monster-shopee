@@ -32,6 +32,7 @@ import { warnings } from '../effects/warnings.js';
 import { localPoint } from '../combat/zones.js';
 import { drawSprint, hunter } from '../hunter/draw.js';
 import { drawHUD } from '../ui/hud.js';
+import { PARTY_COLORS } from '../core/colors.js';
 
 function battle() {
   let p = session.player,
@@ -127,16 +128,24 @@ function battle() {
     }
   }
   if (session.party) {
-    const colors = ['#79efff', '#a8ff88', '#edb2ff', '#ffcb82'];
     for (const { hunter: peer } of session.party) {
       if (peer === p) continue;
       oval(peer.x, 4, 36 + peer.y * 0.05, 7, '#050e19a9');
       save(peer.x, peer.y, 0, peer.f, 1);
-      c.globalAlpha = peer.hp <= 0 ? 0.55 : 1;
+      c.globalAlpha = peer.action === 'faint' ? 1 - 0.35 * clamp(peer.at / peer.duration) : 1;
       hunter(peer);
       end();
-      label(peer.hp <= 0 ? 'DOWN' : 'P' + (peer.id + 1), peer.x, peer.y - 147, 20,
-        colors[peer.id], 'center', 'bold ', UI_FONT, 3);
+      label(
+        peer.hp <= 0 ? 'DOWN' : 'P' + (peer.id + 1),
+        peer.x,
+        peer.y - 147,
+        20,
+        PARTY_COLORS[peer.id],
+        'center',
+        'bold ',
+        UI_FONT,
+        3,
+      );
     }
   }
   save(p.x, p.y, 0, p.f, 1);

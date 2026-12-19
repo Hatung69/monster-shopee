@@ -69,7 +69,7 @@ function animateHunter(h, dt) {
   const m = h.motion || (h.motion = motionState(h)),
     dx = h.x - m.x,
     dist = abs(dx);
-  const ending = session.mode === 'ending' || session.mode === 'result',
+  const ending = h.action === 'faint' || session.mode === 'ending' || session.mode === 'result',
     footing = h.y === 0 && !ending;
   const travel = footing && ['rest', 'charge', 'draw'].includes(h.action);
   const speed = travel && dt > 0 ? min(movement.sprint, dist / dt) : 0;
@@ -397,7 +397,9 @@ function sampleHunter(h, title, m) {
   const a = h.action,
     u = clamp(h.at / h.duration),
     id = h.weapon || 0,
-    finish = !title && (session.mode === 'ending' || session.mode === 'result'),
+    fainting = !title && a === 'faint',
+    finish = !title && (fainting || session.mode === 'ending' || session.mode === 'result'),
+    finishPhase = fainting ? u : clamp((2.18 - session.finishTime) / 2.18),
     win = finish && h.hp > 0;
   const k = weaponPose(h, title, m),
     swing = k.swing;
@@ -508,7 +510,7 @@ function sampleHunter(h, title, m) {
       9 * windowEase(u, 0.68, 0.81, 0.84, 0.955);
   }
   if (finish) {
-    const t = clamp((2.18 - session.finishTime) / 2.18);
+    const t = finishPhase;
     spin = 0;
     twist = 0;
     hip = 0;
@@ -530,6 +532,12 @@ function sampleHunter(h, title, m) {
       waist = -47 + 24 * fall;
       hip = -10 * fall;
       twist -= 5 * fall;
+      if (fainting) {
+        const ground = rangeEase(t, 0.39, 0.94);
+        spin = 1.4 * ground;
+        rise = 29 * ground;
+        lean *= 1 - ground;
+      }
     }
   }
   function legPose(near) {
@@ -586,7 +594,7 @@ function sampleHunter(h, title, m) {
       lift = near ? 6 * tuck : 1.5 * tuck;
     }
     if (finish) {
-      const r = rangeEase((2.18 - session.finishTime) / 2.18, 0.04, 0.49);
+      const r = rangeEase(finishPhase, 0.04, 0.49);
       x = win ? side * (12 + 4 * front) : mix(13 * side, near ? -35 : 23, r);
       lift = 0;
       angle = win ? 0 : near ? r * 1.05 : 0;

@@ -5,6 +5,7 @@ import { clearInput } from '../input/buffer.js';
 import { motionState, animateHunter } from '../hunter/motion.js';
 import { skeleton } from '../wyvern/skeleton.js';
 import { panels } from '../ui/panels.js';
+import { updatePartyHud } from '../ui/party-hud.js';
 import { result } from '../ui/results.js';
 import { createSnapshotPlayback } from './playback.js';
 import { createHunterPrediction } from './prediction.js';
@@ -24,6 +25,7 @@ let frames = [];
 let started = false;
 let playing = false;
 let inputSeq = 0;
+let faintAt;
 let prediction = createHunterPrediction();
 let playback = createSnapshotPlayback();
 const motion = new Map();
@@ -44,6 +46,7 @@ function send(data) {
 
 function sendInput(command) {
   if (!playing || !joinedSocket || socket?.readyState !== WebSocket.OPEN) return;
+  if (faintAt !== undefined) return;
   if (!connection) {
     send({ type: 'input', command });
     return;
@@ -93,6 +96,7 @@ function leaveOnline() {
   const previous = socket;
   selection = socket = room = authority = undefined;
   frames = [];
+  faintAt = undefined;
   prediction = createHunterPrediction();
   playback = createSnapshotPlayback();
   motion.clear();
@@ -107,6 +111,7 @@ function leaveOnline() {
   if (previous) previous.close();
   remember(null);
   $('coopLive').hidden = true;
+  updatePartyHud([], memberId, []);
   $('again').hidden = false;
   label('');
   updateLobby();
@@ -164,6 +169,23 @@ function connect() {
           prediction.receive(packet.view, own, received, ack.seq);
         frames.push({ view: packet.view, received });
         if (frames.length > 8) frames.shift();
+        if (own.hp <= 0 && faintAt === undefined) {
+          faintAt = received - (own.action === 'faint' ? own.at * 1000 : 0);
+          clearInput();
+        }
+        updatePartyHud(packet.view.hunters, memberId, packet.online);
+        const text =
+          own.hp <= 0
+            ? 'Hunter down · Spectating the hunt'
+            : 'Room ' +
+              room +
+              ' · ' +
+              packet.online.length +
+              '/' +
+              packet.view.hunters.length +
+              ' online';
+        const announcement = text + leaveHint;
+        if ($('coopLive').textContent !== announcement) $('coopLive').textContent = announcement;
       }
       if (!playing) {
         playing = started = true;
@@ -172,10 +194,6 @@ function connect() {
         $('coopLive').hidden = false;
         $('again').hidden = true;
       }
-      $('coopLive').textContent =
-        (own.hp > 0
-          ? 'Room ' + room + ' · ' + packet.online.length + '/' + packet.view.hunters.length + ' online'
-          : 'Hunter down · waiting for your party') + leaveHint;
       viewport.dirty = true;
     } else if (packet.type === 'error') {
       if (!joinedSocket && !playing) leaveOnline();
@@ -200,6 +218,19 @@ function connect() {
       label('Co-op unavailable on this server');
     }
   });
+}
+
+function interpolateHunter(hunter, before, after, blend) {
+  const sameAction =
+    before.action === after.action && before.weapon === after.weapon && before.at <= after.at;
+  return {
+    ...hunter,
+    x: mix(before.x, after.x, blend),
+    y: mix(before.y, after.y, blend),
+    at: sameAction ? mix(before.at, after.at, blend) : hunter.at,
+    charge: sameAction ? mix(before.charge, after.charge, blend) : hunter.charge,
+    trace: [],
+  };
 }
 
 function applyOnlineView(dt) {
@@ -231,14 +262,14 @@ function applyOnlineView(dt) {
   const predicted = joinedSocket && !session.paused ? prediction.sample(now) : null;
   session.party = view.hunters.map((hunter, i) => {
     const h =
-      own && hunter.id === memberId
+      hunter.id === memberId
         ? { ...own, ...predicted, trace: predicted?.trace ?? [] }
-        : {
-            ...hunter,
-            x: mix(a.hunters[i].x, b.hunters[i].x, blend),
-            y: mix(a.hunters[i].y, b.hunters[i].y, blend),
-            trace: [],
-          };
+        : interpolateHunter(hunter, a.hunters[i], b.hunters[i], blend);
+    if (hunter.id === memberId && faintAt !== undefined && h.action === 'faint') {
+      const age = (now - newest.received) / 1000;
+      h.at = Math.min(h.duration, (now - faintAt) / 1000);
+      h.red = Math.max(0, h.red - age * 1.9);
+    }
     h.motion = motion.get(h.id) ?? motionState(h);
     motion.set(h.id, h.motion);
     return { hunter: h, controls: { keys: { w: h.aimUp, s: h.aimDown } } };

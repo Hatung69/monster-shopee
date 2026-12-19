@@ -25,6 +25,13 @@
   top: var(--hunter-top);
   left: var(--hunter-left);
 }
+#partyHud {
+  position: absolute;
+  top: calc(var(--hunter-top) + 167 * var(--hunter-unit));
+  left: calc(var(--hunter-left) + 17 * var(--hunter-unit));
+  width: clamp(192px, calc(380 * var(--hunter-unit)), 344px);
+  aspect-ratio: 380 / 127;
+}
 #clock {
   position: absolute;
   top: calc(var(--hunter-top) + 42 * var(--hunter-unit));

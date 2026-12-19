@@ -49,11 +49,21 @@ test('An area hit affects every Hunter in range and a single knockout leaves the
     view.hunters.map(({ hp }) => hp),
     [0, 129, 129, 160],
   );
+  assert.equal(view.hunters[0].action, 'faint');
+  const x = view.hunters[0].x;
+  const startingPose = match.checkpoint().world.party[0].hunter.motion.pose;
+  match.input(0, { kind: 'down', key: 'd' });
+  match.input(0, { kind: 'down', key: 'q' });
   for (let i = 0; i < 10; i++) match.step();
   assert.deepEqual(
     match.snapshot().hunters.map(({ hp }) => hp),
     [0, 129, 129, 160],
   );
+  const falling = match.checkpoint().world.party[0].hunter;
+  assert(falling.at > 0);
+  assert(falling.red < 0.15);
+  assert.notEqual(falling.motion.pose.waist, startingPose.waist);
+  assert.equal(falling.x, x);
   const finishing = match.checkpoint();
   Object.assign(finishing.world.boss, { t: phases.stomp.impact - 0.005, land: false });
   for (const { hunter } of finishing.world.party) {
@@ -61,9 +71,17 @@ test('An area hit affects every Hunter in range and a single knockout leaves the
     Object.assign(hunter, { hp: 1, inv: 0, y: 0, x: finishing.world.boss.x - 50, action: 'rest' });
   }
   const lastStand = createPartyMatch(roster, 0, finishing);
+  lastStand.step();
+  assert(lastStand.snapshot().hunters[0].at > falling.at, 'Party defeat keeps the current fall phase');
   for (let i = 0; i < 180; i++) lastStand.step();
   assert.equal(lastStand.snapshot().mode, 'result');
   assert(lastStand.snapshot().hunters.every(({ hp }) => !hp));
+  for (const { hunter } of lastStand.checkpoint().world.party) {
+    assert.equal(hunter.action, 'faint');
+    assert.equal(hunter.red, 0);
+    assert.equal(hunter.at, hunter.duration);
+    assert(hunter.motion.pose.spin > 1.3, 'The Hunter stays down after the animation');
+  }
 });
 
 test('A JSON checkpoint restores room state, input and random progress', () => {

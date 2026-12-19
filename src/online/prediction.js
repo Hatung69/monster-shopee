@@ -1,5 +1,5 @@
 import { LEFT, RIGHT } from '../content/balance.ts';
-import { clamp, withRandom } from '../core/math.ts';
+import { clamp, mix, withRandom } from '../core/math.ts';
 import { MATCH_STEP } from '../game/match.js';
 import { createMatchState, withMatchState } from '../game/state.js';
 import { clearInput, moveDir } from '../input/buffer.js';
@@ -8,7 +8,7 @@ import { hunterStep } from '../hunter/controller.js';
 import { skeleton } from '../wyvern/skeleton.js';
 
 const stepMs = MATCH_STEP * 1000;
-const maxSteps = 22;
+const maxReplayMs = 22 * stepMs;
 const inputTimeoutMs = 525;
 const predictedKeys = new Set([
   'a',
@@ -32,6 +32,7 @@ function canPredict(view, hunter) {
 
 function createHunterPrediction() {
   let base;
+  let simulation;
   let commands = [];
   let lead = 32;
   let offset = { x: 0, y: 0, at: 0 };
@@ -40,18 +41,14 @@ function createHunterPrediction() {
   function enqueue(command, seq, at) {
     if (command.kind !== 'clear' && !predictedKeys.has(command.key)) return;
     commands.push({ command, seq, at });
-    if (commands.length > 128) commands.shift();
+    if (commands.length > 128) {
+      commands.shift();
+      if (simulation) simulation.next = Math.max(0, simulation.next - 1);
+    }
   }
 
-  function project(now) {
-    const { view, hunter, rig, at } = base;
-    if (!canPredict(view, hunter) || now - at > 400) return hunter;
-    const waiting = commands.filter(({ at }) => now - at <= inputTimeoutMs);
-    const startOfInput = waiting.length ? now - waiting[0].at : 0;
-    const steps = clamp(Math.ceil(Math.max(now - at + lead, startOfInput) / stepMs), 0, maxSteps);
-    if (!steps) return hunter;
-
-    // Reuse the Hunter rules in an isolated copy. Only pose and motion leave it.
+  function startProjection(now) {
+    const { view, hunter, at } = base;
     const state = createMatchState();
     const { input, ...authoritative } = hunter;
     const player = { ...authoritative, sharps: hunter.sharps.slice(), trace: [] };
@@ -60,25 +57,45 @@ function createHunterPrediction() {
       time: view.time,
       player,
       boss: structuredClone(view.boss),
-      rig,
+      rig: skeleton(view.boss, view.time, false, view.aimY),
       stats: { ...view.stats },
       snare: view.snare,
     });
     Object.assign(state.controls.keys, input?.keys);
     Object.assign(state.controls.pending, input?.pending);
-    let next = 0;
+    const firstPending = commands.findIndex((command) => now - command.at <= inputTimeoutMs);
+    const start = Math.min(
+      at - lead,
+      Math.max(at - maxReplayMs, (commands[firstPending]?.at ?? at) - stepMs),
+    );
+    return {
+      state,
+      player,
+      at: start,
+      next: firstPending < 0 ? commands.length : firstPending,
+      previous: player,
+    };
+  }
+
+  function project(now) {
+    const { view, hunter, at } = base;
+    if (!canPredict(view, hunter) || now - at > 400) return hunter;
+    // Rebase on a snapshot, then run only the new fixed steps between renders.
+    const sim = (simulation ??= startProjection(now));
+    const { player, state } = sim;
     const inputDirection = withMatchState(state, () =>
       withRandom(
         () => 0.5,
         () => {
-          for (let i = 0; i < steps && state.session.mode === 'play'; i++) {
-            const tickAt = now - (steps - 1 - i) * stepMs;
-            while (next < waiting.length && waiting[next].at <= tickAt) {
-              const { command } = waiting[next++];
+          while (sim.at < now && state.session.mode === 'play') {
+            sim.at += stepMs;
+            while (sim.next < commands.length && commands[sim.next].at <= sim.at) {
+              const { command } = commands[sim.next++];
               if (command.kind === 'clear') clearInput();
               else if (command.kind === 'down') press(command.key);
               else if (command.kind === 'up') release(command.key);
             }
+            sim.previous = { x: player.x, y: player.y, action: player.action, at: player.at };
             state.session.time += MATCH_STEP;
             hunterStep(MATCH_STEP);
           }
@@ -107,12 +124,13 @@ function createHunterPrediction() {
       vx,
       trace,
     } = player;
+    const progress = clamp(1 + (now - sim.at) / stepMs);
     return {
       ...hunter,
-      x,
-      y,
+      x: mix(sim.previous.x, x, progress),
+      y: mix(sim.previous.y, y, progress),
       f,
-      at: phase,
+      at: sim.previous.action === action ? mix(sim.previous.at, phase, progress) : phase,
       duration,
       action,
       level,
@@ -176,8 +194,9 @@ function createHunterPrediction() {
         commands.splice(0, confirmed);
       }
     }
-    if (!canPredict(view, hunter)) commands = [];
-    base = { view, hunter, rig: skeleton(view.boss, view.time, false, view.aimY), at };
+    if (view.mode !== 'play' || hunter.hp <= 0) commands = [];
+    base = { view, hunter, at };
+    simulation = undefined;
     if (!previous) {
       offset = { x: 0, y: 0, at };
       displayed = undefined;

@@ -23,7 +23,7 @@ import { finish } from '../game/finish.js';
 import { GOLD, WHITE } from '../core/colors.js';
 import { topple } from '../wyvern/brain.js';
 import { headScaleMounts, hornMounts, lostHeadScale, skeleton } from '../wyvern/skeleton.js';
-import { act } from '../hunter/actions.js';
+import { act, faint } from '../hunter/actions.js';
 
 // Test the sweep against individual joint discs. A plunge prioritizes a raised wing over armor.
 function strike(power, reach, kind, quietMiss = false) {
@@ -246,8 +246,10 @@ function hurt(n, source, move = session.boss.move) {
   burst(p.x, p.y - 61, 18, guard ? WHITE : '#ff7550', 300);
   number('−' + loss, p.x, p.y - 104, '#ff8971', 31);
   juice(p.x, p.y - 63, guard ? 4 : 10, guard ? 0.035 : 0.072, dir, false);
-  if (p.hp <= 0 && (!session.party || session.party.every(({ hunter }) => hunter.hp <= 0)))
-    finish(false);
+  if (p.hp <= 0) {
+    if (session.party) faint();
+    if (!session.party || session.party.every(({ hunter }) => hunter.hp <= 0)) finish(false);
+  }
 }
 
 // Attack timelines drive both telegraphs and active windows. A locked dive can be dodged after takeoff.

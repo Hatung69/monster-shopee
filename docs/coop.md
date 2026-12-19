@@ -8,9 +8,9 @@ Local dùng kho trong bộ nhớ theo mặc định. Đặt `REDIS_URL=redis://1
 
 ## Trạng thái và điều khiển
 
-- `src/game/party-match.js` chạy luật trận ở 60 Hz. Mỗi Hunter có vũ khí, vật phẩm và bộ đệm input riêng. Wyvern, sát thương bộ phận và trạng thái kết thúc dùng chung. Các đòn diện rộng kiểm tra mọi Hunter trong tầm. Hunter ngã nếu HP về 0, trận thua khi cả đội đều ngã.
+- `src/game/party-match.js` chạy luật trận ở 60 Hz. Mỗi Hunter có vũ khí, vật phẩm và bộ đệm input riêng. Wyvern, sát thương bộ phận và trạng thái kết thúc dùng chung. Các đòn diện rộng kiểm tra mọi Hunter trong tầm. Khi HP về 0, Hunter gục, nhả phím đang giữ và xem phần còn lại của trận. Trận thua khi cả đội đều ngã. HUD dưới profile chính lấy HP, vũ khí và trạng thái của các đồng đội từ snapshot.
 - `server/protocol.js` kiểm tra gói tin từ client. Lệnh đi theo thứ tự trên mỗi WebSocket. Máy chủ gắn lệnh vào vị trí Hunter đã cấp và xử lý HP, hitbox, đạn, bẫy và điều kiện kết thúc.
-- `server/room-runner.js` chạy mô phỏng có thẩm quyền cho mỗi phòng với đồng hồ riêng. Vòng trao đổi vừa ghi checkpoint hoặc phát snapshot, vừa lấy input chờ trong một lệnh Redis. Các tab nội suy đồng đội và Wyvern. Trình duyệt dự đoán tư thế Hunter của mình, rồi đối chiếu khi server xác nhận input. Sát thương và vật phẩm dùng trạng thái server.
+- `server/room-runner.js` chạy mô phỏng có thẩm quyền cho mỗi phòng với đồng hồ riêng. Vòng trao đổi vừa ghi checkpoint hoặc phát snapshot, vừa lấy input chờ trong một lệnh Redis. Các tab nội suy vị trí và tiến độ động tác của đồng đội, cùng vị trí và tư thế Wyvern. Dự đoán Hunter cục bộ chạy các bước mới giữa hai lần vẽ, nội suy vị trí giữa các bước, rồi đối chiếu khi server xác nhận input. Sát thương và vật phẩm dùng trạng thái server.
 - Khi đang co-op, Esc đóng menu vòng đang mở, Backspace rời trận. Mất focus hoặc chuyển tab sẽ nhả phím và xóa lệnh chờ của người chơi. Trận dùng đồng hồ của server. Cảm giác va chạm dùng rung, chớp và hiệu ứng ở client. Solo hỗ trợ tạm dừng và hitstop toàn cảnh.
 - Mã phòng dành cho nhóm bạn. Client giữ vé reconnect trong `sessionStorage` của tab. Tải lại tab hoặc kết nối rớt ngắn có thể vào lại Hunter cũ. Một ghế bị mất kết nối vẫn được giữ cho lượt quay lại. Rời phòng chờ chủ động sẽ giải phóng ghế, và chủ phòng rời trước khi bắt đầu sẽ đóng phòng.
 
@@ -24,7 +24,7 @@ Sau khi kết nối được mở lại, client dùng snapshot hiện hành. Mã
 
 Đặt Vercel Function và vùng ghi chính của Redis cùng khu vực. Độ trễ Redis ảnh hưởng tốc độ chuyển input và snapshot giữa các instance. Với nhóm ở Đông Nam Á, dùng Function Singapore (`sin1`) cùng Redis Primary Singapore (`ap-southeast-1`). Khi đổi URL Redis, đặt giá trị cho đúng môi trường rồi triển khai lại.
 
-Snapshot kèm `storageMs`, thời gian chờ lượt trao đổi Redis trước đó trên instance đang giữ quyền mô phỏng. Đối chiếu số này với khoảng cách giữa snapshot và tốc độ tăng của `view.frame` khi đo độ trễ.
+Snapshot kèm `storageMs`, thời gian chờ lượt trao đổi Redis trước đó trên instance đang giữ quyền mô phỏng. Đối chiếu số này với khoảng cách giữa snapshot và tốc độ tăng của `view.frame` khi đo độ trễ. Đo riêng khoảng cách giữa các lần vẽ ở Chrome và thời gian từ input đến phản hồi cục bộ, vì snapshot đến đều vẫn có thể đi kèm khựng hình phía trình duyệt.
 
 1. Import repository vào một Vercel project. `vercel.json` đã đặt preset Vite, `npm ci`, `npm run build` và thư mục web `dist/`. `package.json` chọn Node.js 24.
 2. Bật Fluid Compute. Gắn Redis qua Vercel Marketplace hoặc cung cấp URL TCP/TLS của một Redis hỗ trợ Pub/Sub. Thêm `REDIS_URL` cho Preview và Production. Giữ hai môi trường ở các namespace riêng. Khi cần dùng chung một Redis cho nhiều project, đặt thêm `COOP_NAMESPACE` riêng cho từng project và môi trường.

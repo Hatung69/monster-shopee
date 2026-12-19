@@ -4,6 +4,7 @@ export const LEFT = 98,
   RIGHT = 2040,
   MAX_HP = 160;
 export const movement = { run: 337, dual: 388, sprint: 665, airborne: 324, charging: 103 } as const;
+export const faintDuration = 0.92;
 export const charge = {
   first: 0.21,
   second: 0.64,
