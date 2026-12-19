@@ -180,13 +180,19 @@ test('A room keeps simulating while its snapshot exchange is waiting for Redis',
     const steering = { seq: 3, a: false, d: false, shift: false, lastDir: 1 };
     host.send({ type: 'heartbeat', steering });
     host.send({ type: 'heartbeat', steering: { ...steering, seq: 2, d: true } });
+    // The input acknowledgment can arrive before the simulation takes the next step.
     const released = await host.wait(
       (p) =>
         p.type === 'snapshot' &&
         p.view.frame > moving.view.frame &&
-        p.view.hunters[0].input.keys.d === false,
+        p.view.hunters[0].input.keys.d === false &&
+        p.view.hunters[0].moving === false,
     );
-    assert.equal(released.view.hunters[0].moving, false);
+    const settled = await host.wait(
+      (p) => p.type === 'snapshot' && p.view.frame >= released.view.frame + 8,
+    );
+    assert.equal(settled.view.hunters[0].input.keys.d, false);
+    assert.equal(settled.view.hunters[0].moving, false);
   } finally {
     host?.socket.terminate();
     await worker.stop();

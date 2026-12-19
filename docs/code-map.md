@@ -272,7 +272,7 @@ bef227a7c925  src/wyvern/draw.js
 e3d9f41662cd  src/wyvern/patterns.ts
 db3d5bf23066  src/wyvern/skeleton.js
 3de260283cc6  tests/controls.test.mjs
-ea3dd6414ef8  tests/coop-ws.test.mjs
+f00a1daa8a8c  tests/coop-ws.test.mjs
 f5e4d71feea1  tests/exercise.test.mjs
 a623b66563b8  tests/fuzz.test.mjs
 3dd4d43c17b3  tests/gait.test.mjs
