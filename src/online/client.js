@@ -7,7 +7,9 @@ import { skeleton } from '../wyvern/skeleton.js';
 import { panels } from '../ui/panels.js';
 import { result } from '../ui/results.js';
 import { createHostMatch } from './host-match.js';
-import { heldBits, roomAlphabet, roomPattern } from './room-wire.js';
+import { createSnapshotPlayback } from './playback.js';
+import { createHunterPrediction } from './prediction.js';
+import { heldBits, maxGuestWaitMs, roomAlphabet, roomPattern } from './room-wire.js';
 
 let socket;
 let selection;
@@ -30,6 +32,8 @@ let startTimer;
 let controlTimer;
 let lastSnapshot;
 let controlSeq = 0;
+let guestPrediction = createHunterPrediction();
+let guestPlayback = createSnapshotPlayback();
 
 function onlineHunt() {
   return playing;
@@ -53,26 +57,31 @@ function sendInput(command) {
       (command.kind === 'down' && !['a', 'd', 's'].includes(command.key))
         ? command
         : undefined;
-    sendControls(action);
+    sendControls(action, command);
   } else send({ type: 'input', command });
 }
 
-function sendControls(action = undefined) {
+function sendControls(action = undefined, command = undefined) {
   if (
     !playing ||
     !joinedSocket ||
     host ||
     socket?.readyState !== WebSocket.OPEN ||
-    socket.bufferedAmount
+    socket.bufferedAmount > 2048
   )
     return;
   const latest = frames.at(-1);
-  if (latest?.view.mode !== 'play' || performance.now() - latest.received > 300) return;
+  const now = performance.now();
+  const waited = Math.round(now - (latest?.received ?? now));
+  if (latest?.view.mode !== 'play' || waited > maxGuestWaitMs) return;
   const clear = action?.kind === 'clear';
+  const seq = ++controlSeq;
+  if (command && latest.view.inputAcks) guestPrediction.enqueue(command, seq, now);
   send({
     type: 'controls',
-    seq: ++controlSeq,
+    seq,
     frame: latest.view.frame,
+    waited,
     move: clear ? 0 : moveDir(),
     held: clear ? 0 : heldBits(controls.keys),
     action,
@@ -122,6 +131,8 @@ function leaveOnline() {
   host = undefined;
   joinedSocket = false;
   frames = [];
+  guestPrediction = createHunterPrediction();
+  guestPlayback = createSnapshotPlayback();
   motion.clear();
   roster = [];
   attempts = 0;
@@ -214,7 +225,11 @@ function connectRelay() {
       packet.view.hunters.some(({ id }) => id === memberId)
     ) {
       if (packet.view.frame > (frames.at(-1)?.view.frame ?? -1)) {
-        frames.push({ view: packet.view, received: performance.now() });
+        const received = performance.now();
+        const own = packet.view.hunters.find(({ id }) => id === memberId);
+        if (own.input)
+          guestPrediction.receive(packet.view, own, received, packet.view.inputAcks?.[memberId]);
+        frames.push({ view: packet.view, received });
         if (frames.length > 8) frames.shift();
       }
       if (!playing) showHunt();
@@ -345,7 +360,10 @@ function applyOnlineView(dt) {
   }
   if (!playing || !frames.length) return;
   const newest = frames.at(-1);
-  const target = newest.view.frame - 3 + Math.min(3, (performance.now() - newest.received) * 0.06);
+  const now = performance.now();
+  const target = relay
+    ? guestPlayback.sample(frames[0].view.frame, newest.view.frame, newest.received, now)
+    : newest.view.frame - 3 + Math.min(3, (now - newest.received) * 0.06);
   const after = frames.findIndex(({ view }) => view.frame >= target);
   const a = frames[Math.max(0, after - 1)].view;
   const b = frames[Math.max(0, after)].view;
@@ -366,13 +384,18 @@ function applyOnlineView(dt) {
   Object.assign(feedback, view.effects);
   // The local motion pass may emit footstep particles on top of the received effects.
   feedback.fx = view.effects.fx.slice();
+  const own = relay && newest.view.hunters.find(({ id }) => id === memberId);
+  const predicted = own && !session.paused ? guestPrediction.sample(now) : null;
   session.party = view.hunters.map((hunter, i) => {
-    const h = {
-      ...hunter,
-      x: mix(a.hunters[i].x, b.hunters[i].x, blend),
-      y: mix(a.hunters[i].y, b.hunters[i].y, blend),
-      trace: [],
-    };
+    const h =
+      own && hunter.id === memberId
+        ? { ...own, ...predicted, trace: predicted?.trace ?? [] }
+        : {
+            ...hunter,
+            x: mix(a.hunters[i].x, b.hunters[i].x, blend),
+            y: mix(a.hunters[i].y, b.hunters[i].y, blend),
+            trace: [],
+          };
     h.motion = motion.get(h.id) ?? motionState(h);
     motion.set(h.id, h.motion);
     return { hunter: h, controls: { keys: { w: h.aimUp, s: h.aimDown } } };

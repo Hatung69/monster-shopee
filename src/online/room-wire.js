@@ -2,19 +2,20 @@ const roomAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const roomPattern = /^[A-HJ-NP-Z2-9]{12}$/;
 const heldKeys = ['w', 's', 'shift', 'primary', 'secondary'];
 const tapKeys = [...heldKeys, ' ', 'q', 'e', 'g', 't', 'r', 'f'];
-const actionWindow = 18;
-const heldWindow = 24;
+const inputIdleMs = 300;
+const maxGuestWaitMs = 300;
 
 function heldBits(keys) {
   return heldKeys.reduce((mask, key, bit) => mask | (keys[key] ? 1 << bit : 0), 0);
 }
 
-function validControls({ seq, frame, move, held, action }, weaponCount) {
+function validControls({ seq, frame, move, held, action, waited }, weaponCount) {
   return (
     Number.isSafeInteger(seq) &&
     seq > 0 &&
     Number.isSafeInteger(frame) &&
     frame >= 0 &&
+    (waited === undefined || (Number.isInteger(waited) && waited >= 0 && waited <= maxGuestWaitMs)) &&
     [-1, 0, 1].includes(move) &&
     Number.isInteger(held) &&
     held >= 0 &&
@@ -30,4 +31,4 @@ function validControls({ seq, frame, move, held, action }, weaponCount) {
   );
 }
 
-export { actionWindow, heldBits, heldKeys, heldWindow, roomAlphabet, roomPattern, validControls };
+export { heldBits, heldKeys, inputIdleMs, maxGuestWaitMs, roomAlphabet, roomPattern, validControls };

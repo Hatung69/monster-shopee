@@ -17,7 +17,9 @@ npm run dev -- --port 5173 --strictPort
 
 Mở `http://127.0.0.1:5173`, bấm **Host Co-op** và dùng **Copy Invite**. Khách mở link rồi bấm **Join** trước khi Host bấm **Start Hunt**. Host có thể bắt đầu một mình. Nếu mất relay, Host chơi tiếp và các Hunter khách rời trận. Đóng tab Host hoặc bấm rời trận sẽ đóng phòng. Giữ tab Host đang hoạt động trong lúc chơi; khi chuyển tab, trình duyệt có thể giảm nhịp khung hình.
 
-Host chỉ nhận trạng thái phím mới nhất và bỏ thao tác rời rạc khi snapshot mà nó tham chiếu đã quá 300 ms. Thời gian lấy từ đồng hồ của Host, kể cả khi vòng mô phỏng bị khựng. Mất trạng thái điều khiển hợp lệ sẽ nhả phím và hủy tích lực đang giữ. Khách nội suy vị trí theo snapshot; kết quả trận do Host xác định.
+Host chỉ nhận trạng thái phím mới nhất. Với kết nối chậm ổn định, Host điều chỉnh cửa sổ nhận theo độ trễ khứ hồi đã quan sát, tối đa 525 ms cho thao tác rời rạc và 550 ms cho trạng thái giữ. Thời gian lấy từ đồng hồ của Host, kể cả khi vòng mô phỏng bị khựng. Mất trạng thái điều khiển hợp lệ trong 300 ms sẽ nhả phím và hủy tích lực đang giữ.
+
+Khách dự đoán tư thế Hunter của mình từ input cục bộ và đối chiếu với snapshot kèm số lệnh Host đã xử lý. Đồng đội và Wyvern dùng bộ đệm snapshot ngắn để giảm giật khi gói tin đến dồn. HP, vật phẩm, hitbox và sát thương dùng kết quả của Host.
 
 Để đưa lên Preview, triển khai [Worker và Durable Object](https://developers.cloudflare.com/durable-objects/examples/websocket-hibernation-server/) bằng `wrangler deploy --config relay/wrangler.jsonc`. Đặt `COOP_ORIGINS` thành HTTPS origin của Preview trên Worker. Sau đó thêm `VITE_COOP_RELAY_URL=wss://<worker-host>/rooms` riêng cho nhánh Preview trên Vercel và build lại. Worker dùng một Durable Object cho mỗi mã phòng. Các phiên hiện tại kết thúc cùng kết nối Host.
 

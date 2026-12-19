@@ -58,3 +58,41 @@ test('Missing guest controls cancel a charged attack without firing it', () => {
   assert.equal(stopped.hunters[1].action, 'rest');
   assert.equal(stopped.boss.hp, initial.boss.hp);
 });
+
+test('A stable 425 ms relay path accepts timely actions but still drops a stalled burst', () => {
+  let now = 0;
+  const host = createHostMatch(roster, 42, () => now);
+  const first = host.snapshot();
+  now = 425;
+  host.receive({ id: 1, seq: 1, frame: first.frame, held: 0, move: 0, waited: 0 });
+  host.advance(MATCH_STEP);
+  const latest = host.snapshot();
+  now += 453;
+  host.receive({
+    id: 1,
+    seq: 2,
+    frame: latest.frame,
+    held: 0,
+    move: 0,
+    waited: 25,
+    action: { kind: 'down', key: 'g' },
+  });
+  host.advance(MATCH_STEP);
+  const active = host.snapshot();
+  assert.equal(active.hunters[1].action, 'set');
+  assert.equal(active.inputAcks[1], 2);
+  now += 650;
+  host.receive({
+    id: 2,
+    seq: 1,
+    frame: active.frame,
+    held: 0,
+    move: 0,
+    waited: 0,
+    action: { kind: 'down', key: ' ' },
+  });
+  host.advance(MATCH_STEP);
+  const dropped = host.snapshot();
+  assert.equal(dropped.hunters[2].action, 'rest');
+  assert.equal(dropped.inputAcks[2], 1);
+});

@@ -47,9 +47,11 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [input/buffer.js](../src/input/buffer.js) | `closeWheel`, `clearInput`, `holdWheel`, `updateWheel`, `moveDir`, `primaryMoves` | `game/state.js` |
 | [input/commands.js](../src/input/commands.js) | `press`, `release`, `itemCommands`, `selectWheelSlot`, `chooseWheelSlot` | `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `hunter/equipment.js`, `input/buffer.js` |
 | [main.ts](../src/main.ts) | — | `content/weapons.ts`, `core/canvas.js`, `core/viewport.js`, `game/loop.js`, `hunter/armor.js`, `input/bindings.js`, `online/client.js`, `scenes/sprite-preview.js`, `ui/menus.js`, `ui/panels.js`, `ui/supplies.js`, `world/forest.js` |
-| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `online/host-match.js`, `online/room-wire.js`, `ui/panels.js`, `ui/results.js`, `wyvern/skeleton.js` |
+| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `online/host-match.js`, `online/playback.js`, `online/prediction.js`, `online/room-wire.js`, `ui/panels.js`, `ui/results.js`, `wyvern/skeleton.js` |
 | [online/host-match.js](../src/online/host-match.js) | `createHostMatch` | `game/match.js`, `game/party-match.js`, `online/room-wire.js` |
-| [online/room-wire.js](../src/online/room-wire.js) | `actionWindow`, `heldBits`, `heldKeys`, `heldWindow`, `roomAlphabet`, `roomPattern`, `validControls` | — |
+| [online/playback.js](../src/online/playback.js) | `createSnapshotPlayback` | `core/math.ts`, `game/match.js` |
+| [online/prediction.js](../src/online/prediction.js) | `createHunterPrediction` | `content/balance.ts`, `core/math.ts`, `game/match.js`, `game/state.js`, `hunter/controller.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
+| [online/room-wire.js](../src/online/room-wire.js) | `heldBits`, `heldKeys`, `inputIdleMs`, `maxGuestWaitMs`, `roomAlphabet`, `roomPattern`, `validControls` | — |
 | [scenes/battle.js](../src/scenes/battle.js) | `battle` | `combat/zones.js`, `content/balance.ts`, `core/canvas.js`, `core/math.ts`, `effects/draw.js`, `effects/warnings.js`, `game/state.js`, `hunter/draw.js`, `ui/hud.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js` |
 | [scenes/sprite-preview.js](../src/scenes/sprite-preview.js) | `startSpritePreview` | `core/canvas.js`, `core/viewport.js`, `effects/sprite-art.js`, `game/state.js` |
 | [scenes/title.js](../src/scenes/title.js) | `titleScene` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/draw.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js`, `wyvern/skeleton.js` |
@@ -107,12 +109,21 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
   - `Host input advances the local hunt without a relay or any guest packets`
   - `The host expires buffered movement, dodges and traps even when its simulation was stalled`
   - `Missing guest controls cancel a charged attack without firing it`
+  - `A stable 425 ms relay path accepts timely actions but still drops a stalled burst`
 - [tests/modules.test.mjs](../tests/modules.test.mjs)
   - `The runtime module graph is acyclic and ships without external modules`
 - [tests/party.test.mjs](../tests/party.test.mjs)
   - `Four Hunters share hit zones, independent equipment and a server clock`
   - `An area hit affects every Hunter in range and a single knockout leaves the hunt active`
   - `A JSON checkpoint restores room state, input and random progress`
+- [tests/playback.test.mjs](../tests/playback.test.mjs)
+  - `Snapshot playback holds at the latest frame and eases forward after a packet gap`
+  - `Snapshot playback stays within buffered frames and resyncs after the tab sleeps`
+- [tests/prediction.test.mjs](../tests/prediction.test.mjs)
+  - `Local movement and attacks animate before a delayed server acknowledgment`
+  - `Acknowledgments retire replayed inputs and authoritative knockback wins immediately`
+  - `The guest can start the trap animation locally while inventory stays authoritative`
+  - `A delayed acknowledgment never pushes a grounded Hunter back against a held direction`
 - [tests/rig-check.test.mjs](../tests/rig-check.test.mjs)
   - `Joint transforms stay finite across poses`
 - [tests/rules.test.mjs](../tests/rules.test.mjs)
@@ -156,7 +167,7 @@ ID trong [index.html](../index.html) theo thứ tự xuất hiện
 Mỗi dòng dùng 12 ký tự đầu của SHA-256 để dò thay đổi, có chuẩn hóa xuống dòng cho tệp văn bản. Chỉ quét định dạng đã khai báo ở `src/`, `server/`, `api/`, `relay/`, `tests/`, `tools/` và tệp cấu hình gốc đã chọn. Bỏ qua `docs/`, `node_modules/`, `dist/` và `dist-offline/`. Không đặt dữ liệu riêng tư trong các tệp nguồn được quét.
 
 <details>
-<summary>122 tệp được theo dõi</summary>
+<summary>126 tệp được theo dõi</summary>
 
 ```text
 74300832f098  .gitignore
@@ -205,7 +216,7 @@ f0d83a3e5157  src/game/encounter.js
 c73100466329  src/game/hunt.js
 3360aa2f8e91  src/game/loop.js
 903b7eb839e4  src/game/match.js
-06d6239fadc0  src/game/party-match.js
+30797aff99bd  src/game/party-match.js
 5d51c089cf72  src/game/simulation.js
 d5f6c6561cd0  src/game/state.js
 583a3d42e598  src/hunter/actions.js
@@ -219,9 +230,11 @@ e2d10598c2bc  src/input/bindings.js
 aa1874c93287  src/input/buffer.js
 87d1271e5d77  src/input/commands.js
 3f6aab12f84b  src/main.ts
-153ee37ebd14  src/online/client.js
-ab0ec929ebde  src/online/host-match.js
-7ab84130d477  src/online/room-wire.js
+66b0e68d0a3b  src/online/client.js
+ca71d7cd6272  src/online/host-match.js
+75335ebacb0e  src/online/playback.js
+e6694089e64b  src/online/prediction.js
+df06c76bd215  src/online/room-wire.js
 411477c51f28  src/scenes/battle.js
 76b06096e6ab  src/scenes/sprite-preview.js
 eb0cb591ef85  src/scenes/title.js
@@ -264,9 +277,11 @@ f5e4d71feea1  tests/exercise.test.mjs
 a623b66563b8  tests/fuzz.test.mjs
 3dd4d43c17b3  tests/gait.test.mjs
 bc15fce397f2  tests/headless-match.test.mjs
-dea8d027c386  tests/host-match.test.mjs
+d9959d1aab17  tests/host-match.test.mjs
 1f100ae6b001  tests/modules.test.mjs
 0627b548474e  tests/party.test.mjs
+cf16440f9dcf  tests/playback.test.mjs
+e506b21c13c2  tests/prediction.test.mjs
 62c9942bf682  tests/rig-check.test.mjs
 03de03092ad6  tests/rules.test.mjs
 8b7a4573c293  tests/sprites.test.mjs
