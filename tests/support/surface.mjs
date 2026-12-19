@@ -58,8 +58,12 @@ function element(id) {
   };
 }
 const elements = new Map();
+const listen = (type, handler) => {
+  listeners[type] = handler;
+};
 Object.assign(globalThis, {
   document: {
+    addEventListener: listen,
     querySelectorAll: () => [],
     createElement: () => element(''),
     getElementById(id) {
@@ -68,9 +72,7 @@ Object.assign(globalThis, {
     },
     documentElement: element('root'),
   },
-  addEventListener: (k, f) => {
-    listeners[k] = f;
-  },
+  addEventListener: listen,
   innerWidth: 1366,
   innerHeight: 768,
   devicePixelRatio: 1,

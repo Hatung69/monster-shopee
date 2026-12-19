@@ -1,4 +1,4 @@
-import { handleMenu, pause } from '../ui/menus.js';
+import { handleMenu, menu, pause } from '../ui/menus.js';
 import { controls, session, viewport } from '../game/state.js';
 import { clearInput, closeWheel, holdWheel } from './buffer.js';
 import { itemCommands, press, release } from './commands.js';
@@ -39,10 +39,22 @@ function up(k) {
   controls.keys[k] = false;
   if (!session.paused && session.mode === 'play') sendInput({ kind: 'up', key: k });
 }
+
+function clearFocusInput() {
+  if (onlineHunt()) clearOnlineInput();
+  else clearInput();
+  syncWheel();
+}
+
 function bindInput() {
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.altKey || e.ctrlKey) return;
     const k = keyOf(e);
+    if (k === 'backspace' && onlineHunt()) {
+      e.preventDefault();
+      if (!e.repeat) menu();
+      return;
+    }
     if (session.mode !== 'play' || session.paused) {
       handleMenu(e, k);
       return;
@@ -79,21 +91,16 @@ function bindInput() {
     if (e.button === 0) up('primary');
     if (e.button === 2) up('secondary');
   });
-  addEventListener('blur', () => {
-    if (onlineHunt()) clearOnlineInput();
-    else clearInput();
-    syncWheel();
-    if (session.mode === 'play' && !session.paused) pause();
-  });
+  addEventListener('blur', clearFocusInput);
   addEventListener('resize', () => {
     closeWheel();
     syncWheel();
     resize();
   });
 
-  addEventListener('visibilitychange', () => {
+  document.addEventListener('visibilitychange', () => {
     viewport.last = 0;
-    if (document.hidden && session.mode === 'play' && !session.paused) pause();
+    if (document.hidden) clearFocusInput();
   });
 }
 

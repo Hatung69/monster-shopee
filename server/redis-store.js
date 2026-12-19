@@ -36,13 +36,15 @@ const start =
   'do local event=cjson.decode(ARGV[2]) event.roster=roster ' +
   "redis.call('RPUSH',KEYS[2],cjson.encode(event)) end " +
   "redis.call('HSET',KEYS[1],'_','started') redis.call('EXPIRE',KEYS[2],ARGV[3]) return 1";
-const commit =
-  "if redis.call('GET',KEYS[2])~=ARGV[1] then return 0 end " +
+const exchange =
+  "if redis.call('GET',KEYS[2])~=ARGV[1] then return false end " +
   "redis.call('PEXPIRE',KEYS[2],ARGV[2]) redis.call('EXPIRE',KEYS[1],ARGV[3]) " +
   "redis.call('EXPIRE',KEYS[3],ARGV[3]) " +
+  'local offset=tonumber(ARGV[5]) ' +
   "if ARGV[4]~='' then redis.call('SET',KEYS[4],ARGV[4],'EX',ARGV[3]) " +
-  "redis.call('LTRIM',KEYS[3],ARGV[5],-1) else redis.call('EXPIRE',KEYS[4],ARGV[3]) end " +
-  "if ARGV[6]~='' then redis.call('PUBLISH',KEYS[5],ARGV[6]) end return 1";
+  "redis.call('LTRIM',KEYS[3],offset,-1) offset=0 else redis.call('EXPIRE',KEYS[4],ARGV[3]) end " +
+  "if ARGV[6]~='' then redis.call('PUBLISH',KEYS[5],ARGV[6]) end " +
+  "return redis.call('LRANGE',KEYS[3],offset,offset+255)";
 
 function redisStore(url, namespace = 'local') {
   const config = { maxRetriesPerRequest: 1, connectTimeout: 3000, commandTimeout: 2000 };
@@ -59,6 +61,7 @@ function redisStore(url, namespace = 'local') {
     ['members', 'lease', 'events', 'saved', 'feed'].map((key) => prefix + '{' + code + '}:' + key);
   const decode = (json) => (json ? JSON.parse(json) : null);
   return {
+    leaseMs,
     async create(code, token, weapon) {
       const [members] = keys(code);
       const member = { id: 0, weapon };
@@ -130,11 +133,10 @@ function redisStore(url, namespace = 'local') {
         leaseMs,
       ));
     },
-    read: async (code, offset) => (await db.lrange(keys(code)[2], offset, offset + 255)).map(decode),
     load: async (code) => decode(await db.get(keys(code)[3])),
-    async commit(code, owner, saved, consumed, data) {
-      return !!(await db.eval(
-        commit,
+    async exchange(code, owner, saved, consumed, data) {
+      const events = await db.eval(
+        exchange,
         5,
         ...keys(code),
         owner,
@@ -143,7 +145,8 @@ function redisStore(url, namespace = 'local') {
         saved ? JSON.stringify(saved) : '',
         consumed,
         data ? JSON.stringify(data) : '',
-      ));
+      );
+      return events ? events.map(decode) : null;
     },
     async close() {
       db.disconnect();

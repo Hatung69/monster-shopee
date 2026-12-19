@@ -14,6 +14,7 @@ function memoryStore({ leaseMs = 3000, now = Date.now } = {}) {
     for (const fn of listeners.get(code) ?? []) fn(structuredClone(data));
   }
   return {
+    leaseMs,
     async create(code, token, weapon) {
       if (get(code)) return null;
       if (rooms.size >= 200) {
@@ -87,16 +88,12 @@ function memoryStore({ leaseMs = 3000, now = Date.now } = {}) {
       room.lease = now() + leaseMs;
       return true;
     },
-    async read(code, offset) {
-      const room = get(code);
-      return room ? structuredClone(room.events.slice(offset, offset + 256)) : [];
-    },
     async load(code) {
       return structuredClone(get(code)?.saved ?? null);
     },
-    async commit(code, owner, saved, consumed, data) {
+    async exchange(code, owner, saved, consumed, data) {
       const room = get(code);
-      if (!room || room.owner !== owner || room.lease <= now()) return false;
+      if (!room || room.owner !== owner || room.lease <= now()) return null;
       room.lease = now() + leaseMs;
       room.expiry = now() + ttl;
       if (saved) {
@@ -104,7 +101,8 @@ function memoryStore({ leaseMs = 3000, now = Date.now } = {}) {
         room.events.splice(0, consumed);
       }
       if (data) publish(code, data);
-      return true;
+      const offset = saved ? 0 : consumed;
+      return structuredClone(room.events.slice(offset, offset + 256));
     },
     async close() {},
   };

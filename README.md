@@ -76,13 +76,13 @@ Mở [chế độ xem trước trên Vite](http://127.0.0.1:5173/?spritePreview=
 
 Chạy `npm run dev:coop` và mở địa chỉ Vite in ra. Chọn vũ khí, bấm **Host Co-op** rồi đưa mã phòng cho đồng đội. Họ nhập mã và bấm **Join**. Chủ phòng bấm **Start Hunt** khi cả nhóm đã vào. Có thể thử nhanh bằng bốn tab hoặc cửa sổ trên cùng máy.
 
-Trong trận online, Esc mở hướng dẫn cho riêng người chơi và trận vẫn chạy. Tải lại tab sẽ vào lại Hunter cũ trong cùng tab nếu phòng còn hoạt động. Bản HTML độc lập tiếp tục hỗ trợ chơi solo.
+Trong trận co-op, Esc đóng menu vòng đang mở và Backspace rời trận. Tải lại tab sẽ vào lại Hunter cũ trong cùng tab nếu phòng còn hoạt động. Bản HTML độc lập hỗ trợ chơi solo.
 
 Vercel phục vụ web và WebSocket trong cùng project. Môi trường triển khai cần một Redis có TCP/TLS và Pub/Sub, chẳng hạn Redis qua Vercel Marketplace. Xem [cấu hình triển khai và kiểm thử co-op](docs/coop.md).
 
 ## Phím mặc định
 
-A/D di chuyển và đổi hướng đánh. W nhảy. Space né. Shift cất vũ khí và chạy nhanh. Chuột trái tấn công, chuột phải dùng kỹ năng phụ. R dùng Weapon Art. T mài kiếm hoặc phủ tên. Q uống thuốc, E ném Flash Pod, F dùng móc, G đặt bẫy. Giữ X hoặc Tab và rê chuột, thả phím để chọn. Esc mở menu tạm dừng. F11 bật hoặc tắt toàn màn hình của trình duyệt.
+A/D di chuyển và đổi hướng đánh. W nhảy. Space né. Shift cất vũ khí và chạy nhanh. Chuột trái tấn công, chuột phải dùng kỹ năng phụ. R dùng Weapon Art. T mài kiếm hoặc phủ tên. Q uống thuốc, E ném Flash Pod, F dùng móc, G đặt bẫy. Giữ X hoặc Tab và rê chuột, thả phím để chọn. Esc tạm dừng khi chơi solo. Khi chuyển tab hoặc mất focus, game nhả phím đang giữ mà không mở menu tạm dừng. F11 bật hoặc tắt toàn màn hình của trình duyệt.
 
 ## Quản lý phiên bản
 

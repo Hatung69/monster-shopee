@@ -24,6 +24,8 @@ import { equip } from '../src/hunter/actions.js';
 import { damage, hurt } from '../src/combat/damage.js';
 import { zones } from '../src/combat/zones.js';
 import { MAX_HP } from '../src/content/balance.ts';
+import { bindOnline, onlineHunt } from '../src/online/client.js';
+import { createPartyMatch } from '../src/game/party-match.js';
 import assert from 'node:assert/strict';
 
 test('Input, steering, wheels, HUD, menus and results', () => {
@@ -325,8 +327,21 @@ test('Input, steering, wheels, HUD, menus and results', () => {
   assert.equal(session.player.action, 'rest');
   down('x');
   advance(12);
+  down('d');
   listeners.blur();
   assert(!controls.wheelOpen && !controls.wheelHeld);
+  assert.deepEqual(controls.keys, {});
+  assert(!session.paused);
+  assert($('manual').hidden);
+  down('a');
+  document.hidden = true;
+  listeners.visibilitychange();
+  document.hidden = false;
+  listeners.visibilitychange();
+  assert.deepEqual(controls.keys, {});
+  assert(!session.paused);
+  assert($('manual').hidden);
+  down('Escape');
   assert(session.paused);
   down('Escape');
   assert(!session.paused);
@@ -489,4 +504,71 @@ test('Input, steering, wheels, HUD, menus and results', () => {
       scores.some(Boolean) ? 100 : 0,
     );
   }
+});
+
+test('Co-op keeps playing on Escape and focus loss and allows leaving with Backspace', (t) => {
+  prepareGame();
+  menu();
+  const original = { location: globalThis.location, WebSocket: globalThis.WebSocket };
+  const packets = [];
+  let socket;
+  globalThis.location = new URL('http://127.0.0.1/');
+  globalThis.WebSocket = class extends EventTarget {
+    static OPEN = 1;
+    readyState = 1;
+    constructor() {
+      super();
+      socket = this;
+    }
+    send(text) {
+      packets.push(JSON.parse(text));
+    }
+    close() {
+      this.dispatchEvent(new Event('close'));
+    }
+  };
+  t.after(() => {
+    menu();
+    document.hidden = false;
+    Object.assign(globalThis, original);
+  });
+  const key = (value) => listeners.keydown({ key: value, repeat: false, preventDefault() {} });
+  const incoming = (data) =>
+    socket.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(data) }));
+  const roster = [{ id: 0, weapon: 0 }];
+  bindOnline();
+  $('coopCreate').handlers.click();
+  socket.dispatchEvent(new Event('open'));
+  incoming({ type: 'joined', room: 'ABC234', member: roster[0], roster, started: false, token: 'test' });
+  const match = createPartyMatch(roster, 42);
+  incoming({ type: 'snapshot', authority: 'test', view: match.snapshot(), online: [0] });
+  tick(1 / 60);
+  assert(onlineHunt());
+
+  key('x');
+  key('Escape');
+  assert(!controls.wheelHeld);
+  key('Escape');
+  assert(!session.paused);
+  $('controls').handlers.click();
+  assert(!session.paused);
+  key('d');
+  listeners.blur();
+  assert.deepEqual(packets.at(-1), { type: 'input', command: { kind: 'clear' } });
+  assert.deepEqual(controls.keys, {});
+  key('a');
+  document.hidden = true;
+  listeners.visibilitychange();
+  assert.deepEqual(packets.at(-1), { type: 'input', command: { kind: 'clear' } });
+  assert.deepEqual(controls.keys, {});
+  assert($('manual').hidden);
+  assert(!$('hud').hidden);
+  assert(!session.paused);
+
+  match.step();
+  incoming({ type: 'snapshot', authority: 'test', view: match.snapshot(), online: [0] });
+  assert(onlineHunt());
+  key('Backspace');
+  assert.equal(session.mode, 'title');
+  assert(!onlineHunt());
 });

@@ -93,8 +93,9 @@ async function exerciseCoop(createStores) {
     const initial = await host.wait(snapshot);
     assert.equal(initial.view.hunters.length, 4);
     const initialX = initial.view.hunters[1].x;
-    mate.input('down', 'd');
+    mate.send({ type: 'input', seq: 1, command: { kind: 'down', key: 'd' } });
     const moved = await host.wait((p) => snapshot(p) && p.view.hunters[1].x > initialX + 12);
+    assert.deepEqual(moved.inputAcks[mateInfo.member.id], { connection: mateInfo.connection, seq: 1 });
     mate.input('up', 'd');
     const replicated = await mate.wait((p) => snapshot(p) && p.view.frame === moved.view.frame);
     assert.deepEqual(replicated.view, moved.view);
@@ -124,6 +125,40 @@ async function exerciseCoop(createStores) {
 test('WebSocket rooms enforce four seats, sync across instances and recover on reconnect and owner loss', async () => {
   const store = memoryStore({ leaseMs: 350 });
   await exerciseCoop(() => [store, store]);
+});
+
+test('A room keeps simulating while its snapshot exchange is waiting for Redis', async () => {
+  const store = memoryStore();
+  let heldFrame;
+  const slowStore = {
+    ...store,
+    async exchange(...args) {
+      const next = await store.exchange(...args);
+      const packet = args[4];
+      if (heldFrame === undefined && packet?.view.mode === 'play') {
+        heldFrame = packet.view.frame;
+        await sleep(610);
+      }
+      return next;
+    },
+  };
+  const worker = await gateway(slowStore);
+  let host;
+  try {
+    host = await client(worker.url, { type: 'create', weapon: 0 });
+    await host.wait((p) => p.type === 'joined');
+    host.send({ type: 'begin' });
+    await host.wait((p) => p.type === 'snapshot' && p.view.frame === heldFrame);
+    host.send({ type: 'input', seq: 1, command: { kind: 'down', key: 'g' } });
+    const after = await host.wait((p) => p.type === 'snapshot' && p.view.frame > heldFrame);
+    assert(after.view.frame - heldFrame >= 24);
+    const dropped = await host.wait((p) => p.type === 'snapshot' && p.inputAcks[0]?.seq === 1);
+    assert.notEqual(dropped.view.hunters[0].action, 'set');
+    assert.equal(dropped.view.snare, null);
+  } finally {
+    host?.socket.terminate();
+    await worker.stop();
+  }
 });
 
 test(

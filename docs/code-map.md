@@ -47,7 +47,9 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [input/buffer.js](../src/input/buffer.js) | `closeWheel`, `clearInput`, `holdWheel`, `updateWheel`, `moveDir`, `primaryMoves` | `game/state.js` |
 | [input/commands.js](../src/input/commands.js) | `press`, `release`, `itemCommands`, `selectWheelSlot`, `chooseWheelSlot` | `content/weapons.ts`, `core/math.ts`, `effects/feedback.js`, `game/state.js`, `hunter/actions.js`, `hunter/equipment.js`, `input/buffer.js` |
 | [main.ts](../src/main.ts) | — | `content/weapons.ts`, `core/canvas.js`, `core/viewport.js`, `game/loop.js`, `hunter/armor.js`, `input/bindings.js`, `online/client.js`, `scenes/sprite-preview.js`, `ui/menus.js`, `ui/panels.js`, `ui/supplies.js`, `world/forest.js` |
-| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `ui/panels.js`, `ui/results.js`, `wyvern/skeleton.js` |
+| [online/client.js](../src/online/client.js) | `applyOnlineView`, `bindOnline`, `clearOnlineInput`, `leaveOnline`, `onlineHunt`, `onlineRoom`, `sendInput` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/motion.js`, `input/buffer.js`, `online/playback.js`, `online/prediction.js`, `ui/panels.js`, `ui/results.js`, `wyvern/skeleton.js` |
+| [online/playback.js](../src/online/playback.js) | `createSnapshotPlayback` | `core/math.ts`, `game/match.js` |
+| [online/prediction.js](../src/online/prediction.js) | `createHunterPrediction` | `content/balance.ts`, `core/math.ts`, `game/match.js`, `game/state.js`, `hunter/controller.js`, `input/buffer.js`, `input/commands.js`, `wyvern/skeleton.js` |
 | [scenes/battle.js](../src/scenes/battle.js) | `battle` | `combat/zones.js`, `content/balance.ts`, `core/canvas.js`, `core/math.ts`, `effects/draw.js`, `effects/warnings.js`, `game/state.js`, `hunter/draw.js`, `ui/hud.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js` |
 | [scenes/sprite-preview.js](../src/scenes/sprite-preview.js) | `startSpritePreview` | `core/canvas.js`, `core/viewport.js`, `effects/sprite-art.js`, `game/state.js` |
 | [scenes/title.js](../src/scenes/title.js) | `titleScene` | `core/canvas.js`, `core/math.ts`, `game/state.js`, `hunter/draw.js`, `world/atmosphere.js`, `world/forest.js`, `world/objects.js`, `wyvern/draw.js`, `wyvern/skeleton.js` |
@@ -81,15 +83,17 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
 | [server/memory-store.js](../server/memory-store.js) | `memoryStore` | — |
 | [server/protocol.js](../server/protocol.js) | `message` | `src/content/weapons.ts` |
 | [server/redis-store.js](../server/redis-store.js) | `redisStore` | — |
-| [server/room-runner.js](../server/room-runner.js) | `runRoom` | `src/game/party-match.js` |
+| [server/room-runner.js](../server/room-runner.js) | `runRoom` | `src/game/match.js`, `src/game/party-match.js` |
 | [server/ws-server.js](../server/ws-server.js) | `createWsServer` | `server/protocol.js`, `server/room-runner.js` |
 
 ## Kiểm thử
 
 - [tests/controls.test.mjs](../tests/controls.test.mjs)
   - `Input, steering, wheels, HUD, menus and results`
+  - `Co-op keeps playing on Escape and focus loss and allows leaving with Backspace`
 - [tests/coop-ws.test.mjs](../tests/coop-ws.test.mjs)
   - `WebSocket rooms enforce four seats, sync across instances and recover on reconnect and owner loss`
+  - `A room keeps simulating while its snapshot exchange is waiting for Redis`
   - `Redis shares room authority and recovers a running match across gateways`
 - [tests/exercise.test.mjs](../tests/exercise.test.mjs)
   - `Every weapon, art, wall slam and trap works in either direction`
@@ -106,6 +110,14 @@ Các đường dẫn rút gọn trong bảng game tính từ `src/`. Bảng li�
   - `Four Hunters share hit zones, independent equipment and a server clock`
   - `An area hit affects every Hunter in range and a single knockout leaves the hunt active`
   - `A JSON checkpoint restores room state, input and random progress`
+- [tests/playback.test.mjs](../tests/playback.test.mjs)
+  - `Snapshot playback holds at the latest frame and eases forward after a packet gap`
+  - `Snapshot playback stays within buffered frames and resyncs after the tab sleeps`
+- [tests/prediction.test.mjs](../tests/prediction.test.mjs)
+  - `Local movement and attacks animate before a delayed server acknowledgment`
+  - `Acknowledgments retire replayed inputs and authoritative knockback wins immediately`
+  - `The guest can start the trap animation locally while inventory stays authoritative`
+  - `A delayed acknowledgment never pushes a grounded Hunter back against a held direction`
 - [tests/rig-check.test.mjs](../tests/rig-check.test.mjs)
   - `Joint transforms stay finite across poses`
 - [tests/rules.test.mjs](../tests/rules.test.mjs)
@@ -149,7 +161,7 @@ ID trong [index.html](../index.html) theo thứ tự xuất hiện
 Mỗi dòng dùng 12 ký tự đầu của SHA-256 để dò thay đổi, có chuẩn hóa xuống dòng cho tệp văn bản. Chỉ quét định dạng đã khai báo ở `src/`, `server/`, `api/`, `tests/`, `tools/` và tệp cấu hình gốc đã chọn. Bỏ qua `docs/`, `node_modules/`, `dist/` và `dist-offline/`. Không đặt dữ liệu riêng tư trong các tệp nguồn được quét.
 
 <details>
-<summary>117 tệp được theo dõi</summary>
+<summary>121 tệp được theo dõi</summary>
 
 ```text
 bbd746e5b5c2  .gitignore
@@ -159,11 +171,11 @@ d2e1eb67d57d  .prettierrc.json
 b43d43c9a801  index.html
 dc62c99dff33  package-lock.json
 5abbb6b12852  package.json
-cfa58aa859c3  server/memory-store.js
-63ab571e8a44  server/protocol.js
-ca28df390160  server/redis-store.js
-7704603f11a2  server/room-runner.js
-2c9340237683  server/ws-server.js
+08ebf1b6ef4a  server/memory-store.js
+a2738f688ecb  server/protocol.js
+9149fc1cf130  server/redis-store.js
+b7589234a49a  server/room-runner.js
+727bedbd17fd  server/ws-server.js
 65ca17f235e1  src/assets/fonts/OFL-Google-Sans.txt
 192bfdaf7a30  src/assets/fonts/OFL.txt
 8669030c3921  src/assets/fonts/cherry-bomb-one.woff
@@ -196,7 +208,7 @@ f0d83a3e5157  src/game/encounter.js
 c73100466329  src/game/hunt.js
 3360aa2f8e91  src/game/loop.js
 903b7eb839e4  src/game/match.js
-7ba481bb6d9f  src/game/party-match.js
+2ddde1ca3c5d  src/game/party-match.js
 5d51c089cf72  src/game/simulation.js
 d5f6c6561cd0  src/game/state.js
 583a3d42e598  src/hunter/actions.js
@@ -206,11 +218,13 @@ ee2bd1d95396  src/hunter/draw.js
 780a3b033c1c  src/hunter/equipment.js
 d2fbc1bf0ad4  src/hunter/motion.js
 7f31e2e3d5f4  src/hunter/sprint.js
-fe86d8d1ee91  src/input/bindings.js
+c4e23e886e75  src/input/bindings.js
 aa1874c93287  src/input/buffer.js
 87d1271e5d77  src/input/commands.js
 3f6aab12f84b  src/main.ts
-b5661b032abe  src/online/client.js
+b0d9bd97520d  src/online/client.js
+75335ebacb0e  src/online/playback.js
+e6694089e64b  src/online/prediction.js
 411477c51f28  src/scenes/battle.js
 76b06096e6ab  src/scenes/sprite-preview.js
 eb0cb591ef85  src/scenes/title.js
@@ -229,8 +243,8 @@ cffb92d1d792  src/styles/results.css
 4e47b4ce0b26  src/ui/guide.js
 708f46c4bf9d  src/ui/hud.js
 fdc036556954  src/ui/icons.js
-eafef868d949  src/ui/menus.js
-94f6e8da3c4b  src/ui/panels.js
+aefa1f738981  src/ui/menus.js
+5f6faec0041a  src/ui/panels.js
 d12f1070a55d  src/ui/primitives.js
 7c23b1430423  src/ui/radar.js
 737c73fa53c2  src/ui/results.js
@@ -247,19 +261,21 @@ f0ba025d07e5  src/world/objects.js
 bef227a7c925  src/wyvern/draw.js
 e3d9f41662cd  src/wyvern/patterns.ts
 db3d5bf23066  src/wyvern/skeleton.js
-86197dbbf115  tests/controls.test.mjs
-f1290f4f2aef  tests/coop-ws.test.mjs
+21d526a015fd  tests/controls.test.mjs
+dbfbf115e325  tests/coop-ws.test.mjs
 f5e4d71feea1  tests/exercise.test.mjs
 a623b66563b8  tests/fuzz.test.mjs
 3dd4d43c17b3  tests/gait.test.mjs
 bc15fce397f2  tests/headless-match.test.mjs
 1f100ae6b001  tests/modules.test.mjs
 0627b548474e  tests/party.test.mjs
+cf16440f9dcf  tests/playback.test.mjs
+e506b21c13c2  tests/prediction.test.mjs
 62c9942bf682  tests/rig-check.test.mjs
 03de03092ad6  tests/rules.test.mjs
 8b7a4573c293  tests/sprites.test.mjs
 bd59e2b71258  tests/support/setup.mjs
-8fe82b185264  tests/support/surface.mjs
+6eb7d3716d9d  tests/support/surface.mjs
 f7d8d33de890  tests/trial.test.mjs
 22cf91a0d90c  tools/code-map.mjs
 5cf20635dbb5  tools/dev-coop.mjs

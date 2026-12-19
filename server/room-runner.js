@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
+import { MATCH_STEP } from '../src/game/match.js';
 import { createPartyMatch } from '../src/game/party-match.js';
+
+const snapshotMs = 50;
+const stepMs = MATCH_STEP * 1000;
 
 // A worker advances only rooms that have at least one socket on this gateway.
 function runRoom(code, store, onError, { clock = performance, now = Date.now, build = 'local' } = {}) {
@@ -7,16 +11,31 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
   let active = true;
   let owned = false;
   let timer;
+  let simulation;
+  let leaseUntil = 0;
   let match;
   let clients = {};
+  let events = [];
   let cursor = 0;
   let frame = 0;
   let lastCheckpoint = 0;
   let last = clock.now();
   let elapsed = 0;
+  let storageMs;
+
+  function advance() {
+    const current = clock.now();
+    if (!active || !owned || !match || current >= leaseUntil) return;
+    elapsed += Math.min(125, current - last);
+    last = current;
+    const steps = Math.floor(elapsed / stepMs);
+    elapsed -= steps * stepMs;
+    for (let i = 0; i < steps; i++) match.step();
+  }
 
   async function pump() {
-    let delay = 50;
+    let delay = snapshotMs;
+    const started = clock.now();
     try {
       if (!owned) {
         owned = await store.claim(code, owner);
@@ -24,18 +43,19 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
           delay = 500;
           return;
         }
+        leaseUntil = started + store.leaseMs;
         const saved = await store.load(code);
         if (saved && saved.build !== build) throw new Error('Room belongs to another deployment');
         clients = saved?.clients ?? {};
         match = saved?.match ? createPartyMatch(saved.roster, 0, saved.match) : null;
         cursor = 0;
+        events = [];
         frame = saved?.match?.frame ?? 0;
         lastCheckpoint = 0;
         elapsed = 0;
         last = clock.now();
       }
       const stamped = now();
-      const events = await store.read(code, cursor);
       cursor += events.length;
       for (const event of events) {
         const { id, connection, time, kind } = event;
@@ -44,16 +64,24 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
             event.roster.sort((a, b) => a.id - b.id),
             event.seed,
           );
+          last = clock.now();
+          elapsed = 0;
         } else if (kind === 'attach') {
-          clients[id] = { connection, time };
+          clients[id] = { connection, time, seq: 0 };
           match?.input(id, { kind: 'clear' });
         } else if (clients[id]?.connection === connection) {
           if (kind === 'detach') {
             clients[id] = { connection: null, time: 0 };
             match?.input(id, { kind: 'clear' });
           } else if (time >= clients[id].time) {
-            clients[id].time = time;
-            if (kind === 'input' && stamped - time < 4000) match?.input(id, event.command);
+            const client = clients[id];
+            client.time = time;
+            if (kind === 'input' && (event.seq === undefined || event.seq > (client.seq ?? 0))) {
+              if (event.seq !== undefined) client.seq = event.seq;
+              const immediate = event.command.kind === 'down' || event.command.kind === 'wheel';
+              const maxAge = event.seq !== undefined && immediate ? 525 : 4000;
+              if (stamped - time < maxAge) match?.input(id, event.command);
+            }
           }
         }
       }
@@ -62,21 +90,30 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
           match?.input(Number(id), { kind: 'clear' });
         }
       }
-      const tickMs = 1000 / 60;
-      const current = clock.now();
-      elapsed += Math.min(125, current - last);
-      last = current;
-      const steps = Math.floor(elapsed / tickMs);
-      elapsed -= steps * tickMs;
-      if (match) for (let i = 0; i < steps; i++) match.step();
       if (!active) return;
-      const view = match?.snapshot();
+      advance();
+      const view = match?.snapshot(true);
+      if (view && view.mode !== 'result') simulation ??= setInterval(advance, stepMs);
+      else {
+        clearInterval(simulation);
+        simulation = undefined;
+      }
       const changed = view && frame !== view.frame;
       const data = view
         ? {
             type: 'snapshot',
             authority: owner,
             view,
+            storageMs,
+            inputAcks: Object.fromEntries(
+              Object.entries(clients).map(([id, client]) => [
+                id,
+                {
+                  connection: client.connection,
+                  seq: client.seq ?? 0,
+                },
+              ]),
+            ),
             online: Object.entries(clients)
               .filter(([, client]) => client.connection && stamped - client.time <= 4000)
               .map(([id]) => Number(id)),
@@ -95,8 +132,13 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
           }
         : null;
       const packet = changed || save ? data : null;
-      owned = await store.commit(code, owner, persisted, cursor, packet);
+      const sent = clock.now();
+      const next = await store.exchange(code, owner, persisted, cursor, packet);
+      storageMs = Math.round(clock.now() - sent);
+      owned = next !== null;
       if (owned) {
+        events = next;
+        leaseUntil = sent + store.leaseMs;
         if (persisted) {
           lastCheckpoint = stamped;
           cursor = 0;
@@ -109,7 +151,11 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
       delay = 1000;
       onError(error);
     } finally {
-      if (active) timer = setTimeout(pump, delay);
+      if (active)
+        timer = setTimeout(
+          pump,
+          delay === snapshotMs ? Math.max(0, delay - (clock.now() - started)) : delay,
+        );
     }
   }
   timer = setTimeout(pump, 0);
@@ -117,6 +163,7 @@ function runRoom(code, store, onError, { clock = performance, now = Date.now, bu
     stop() {
       active = false;
       clearTimeout(timer);
+      clearInterval(simulation);
     },
   };
 }

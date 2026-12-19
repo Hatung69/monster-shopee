@@ -9,7 +9,7 @@ function panels() {
   $('manual').hidden = !session.paused;
   $('result').hidden = session.mode !== 'result';
   $('edges').hidden = session.paused || (!live && !title);
-  $('guideTop').textContent = live ? session.party ? 'Hunt continues online' : 'Hunt paused' : 'Hunter’s field guide';
+  $('guideTop').textContent = live ? 'Hunt paused' : 'Hunter’s field guide';
   $('resume').textContent = live ? 'Resume hunt' : 'Return';
   $('leave').hidden = !live;
   if (document.activeElement) /** @type {HTMLElement} */ (document.activeElement).blur();

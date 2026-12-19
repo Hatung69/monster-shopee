@@ -28,8 +28,8 @@ function createWsServer(store, { build = 'local', report = console.error } = {})
   });
   const warn = (error) => report('Co-op operation failed:', error.message);
   function send(ws, data) {
-    if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 512 * 1024)
-      ws.send(JSON.stringify(data));
+    const limit = data.type === 'snapshot' ? 32 * 1024 : 512 * 1024;
+    if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < limit) ws.send(JSON.stringify(data));
   }
   function subscribe(code, ws) {
     let worker = workers.get(code);
@@ -73,7 +73,7 @@ function createWsServer(store, { build = 'local', report = console.error } = {})
       if (!code) ws.close(1008, 'Join a room first');
     }, 8000);
 
-    async function handle(data) {
+    async function handle(data, received) {
       if (ws.readyState !== WebSocket.OPEN) return;
       if (!code) {
         if (data.type !== 'join' && data.type !== 'create') return fail('Join a room first');
@@ -100,6 +100,7 @@ function createWsServer(store, { build = 'local', report = console.error } = {})
           member: joined.member,
           roster: joined.roster,
           started: joined.started,
+          connection,
         });
         await store.append(code, submitted('attach'));
         await store.notify(code, { type: 'roster', members: joined.roster });
@@ -118,7 +119,12 @@ function createWsServer(store, { build = 'local', report = console.error } = {})
         )
           fail('Only the host can start the hunt once');
       } else if (data.type === 'input') {
-        if (!(await store.append(code, submitted('input', { command: data.command })))) {
+        if (
+          !(await store.append(
+            code,
+            submitted('input', { command: data.command, seq: data.seq, time: received }),
+          ))
+        ) {
           fail('Room input queue unavailable');
           ws.close(1013);
         }
@@ -146,7 +152,7 @@ function createWsServer(store, { build = 'local', report = console.error } = {})
       if (!parsed.success) return fail('Invalid message');
       pending++;
       queue = queue
-        .then(() => handle(parsed.data))
+        .then(() => handle(parsed.data, now))
         .catch((error) => {
           warn(error);
           fail('Room service unavailable');

@@ -7,7 +7,7 @@ import { panels } from './panels.js';
 import { pageIndex, pages, selectPage } from './guide.js';
 import { start } from '../game/encounter.js';
 import { syncWheel } from './wheel.js';
-import { clearOnlineInput, leaveOnline, onlineHunt, onlineRoom } from '../online/client.js';
+import { leaveOnline, onlineRoom } from '../online/client.js';
 
 function syncMenu() {
   session.ls = session.weapon === 1;
@@ -30,10 +30,9 @@ function menu() {
 }
 
 function pause() {
-  if (session.mode !== 'play' && session.mode !== 'title') return;
+  if (onlineRoom() || (session.mode !== 'play' && session.mode !== 'title')) return;
   session.paused = !session.paused;
-  if (onlineHunt()) clearOnlineInput();
-  else clearInput();
+  clearInput();
   syncWheel();
   if (session.paused) selectPage('basics');
   panels();

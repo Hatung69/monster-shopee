@@ -95,10 +95,10 @@ Các đường dẫn trong phần này tính từ `src/`, trừ khi có ghi khá
 | Giữ chuột trái, nhấn A/D | Hướng mới nhất điều khiển hình, chuyển động và đòn đánh. Có bộ đệm thao tác trong hitstop. | `input/commands.js`, `input/buffer.js`, `hunter/controller.js` |
 | Kéo cung | W nhắm cánh, S nhắm đuôi. T phủ lại tên. Mũi tên và tâm ngắm dùng chung mục tiêu. | `combat/bow.js`, `hunter/equipment.js`, `world/objects.js` |
 | Bám Wyvern bằng F | Khi cưỡi, chuột trái đánh, chuột phải húc tường theo hướng, Space nhảy xuống. | `hunter/equipment.js`, `wyvern/controller.js` |
-| Giữ Tab hoặc X | Nhấn nhanh không mở. Rê chuột rồi thả để chọn, đưa về tâm để hủy. Esc đóng vòng trước khi tạm dừng. | `input/bindings.js`, `ui/wheel.js` |
-| Tạm dừng, mất focus, chơi lại | Xóa phím giữ và lệnh chờ. R trong trận kích hoạt Art, R ở kết quả chơi lại. F11 là phím toàn màn hình của trình duyệt. | `ui/menus.js`, `input/buffer.js`, `ui/panels.js` |
+| Giữ Tab hoặc X | Nhấn nhanh không mở. Rê chuột rồi thả để chọn, đưa về tâm để hủy. Esc ưu tiên đóng vòng ở cả hai chế độ. | `input/bindings.js`, `ui/wheel.js` |
+| Tạm dừng, mất focus, chơi lại | Esc tạm dừng trận solo. Khi mất focus hoặc chuyển tab, game chỉ xóa phím giữ và lệnh chờ. Backspace rời trận co-op. R trong trận kích hoạt Art, R ở kết quả chơi lại. F11 là phím toàn màn hình của trình duyệt. | `input/bindings.js`, `ui/menus.js`, `input/buffer.js`, `ui/panels.js` |
 
-Khi thay phím, xem cả hướng dẫn trong HTML gốc, nhãn HUD, nội dung trong `content/weapons.ts` và kiểm thử điều khiển. Các nút ở màn hình đầu, menu tạm dừng và tổng kết nhận click. Trong trận, dùng Esc để tạm dừng. Các chỉ báo chiến đấu để chuột đi qua tới Canvas.
+Khi thay phím, xem cả hướng dẫn trong HTML gốc, nhãn HUD, nội dung trong `content/weapons.ts` và kiểm thử điều khiển. Các nút ở màn hình đầu, menu tạm dừng và tổng kết nhận click. Các chỉ báo chiến đấu để chuột đi qua tới Canvas.
 
 ### Sáu vũ khí và động tác
 
