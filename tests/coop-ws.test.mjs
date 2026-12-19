@@ -48,7 +48,7 @@ async function client(url, payload) {
     packets,
     send,
     wait: (predicate) => until(() => packets.find(predicate)),
-    input: (kind, key, seq) => send({ type: 'input', command: { kind, key }, seq }),
+    input: (kind, key) => send({ type: 'input', command: { kind, key } }),
   };
 }
 
@@ -93,30 +93,19 @@ async function exerciseCoop(createStores) {
     const initial = await host.wait(snapshot);
     assert.equal(initial.view.hunters.length, 4);
     const initialX = initial.view.hunters[1].x;
-    mate.input('down', 'd', 1);
+    mate.input('down', 'd');
     const moved = await host.wait((p) => snapshot(p) && p.view.hunters[1].x > initialX + 12);
-    mate.input('up', 'd', 2);
+    mate.input('up', 'd');
     const replicated = await mate.wait((p) => snapshot(p) && p.view.frame === moved.view.frame);
     assert.deepEqual(replicated.view, moved.view);
-    assert.deepEqual(replicated.inputAcks[1], { connection: mateInfo.connection, seq: 1 });
-    const released = await mate.wait((p) => snapshot(p) && p.inputAcks[1]?.seq === 2);
-    assert.equal(released.view.hunters[1].input.keys.d, false);
     mate.send({ type: 'input', command: { kind: 'down', key: 'primary', damage: 9999 } });
     await mate.wait((p) => p.type === 'error' && p.message === 'Invalid message');
 
     mate.socket.close();
     await once(mate.socket, 'close');
     const replacement = await join(second, { ...joinRoom, token: mateInfo.token, weapon: 5 });
-    const resumed = await replacement.wait(joined);
-    assert.deepEqual(resumed.member, mateInfo.member);
-    assert.notEqual(resumed.connection, mateInfo.connection);
-    const before = await replacement.wait(
-      (p) =>
-        snapshot(p) &&
-        p.view.frame > moved.view.frame + 35 &&
-        p.inputAcks[1]?.connection === resumed.connection,
-    );
-    assert.equal(before.inputAcks[1].seq, 0);
+    assert.deepEqual((await replacement.wait(joined)).member, mateInfo.member);
+    const before = await replacement.wait((p) => snapshot(p) && p.view.frame > moved.view.frame + 35);
     canTakeOver = true;
     await first.stop();
     const after = await replacement.wait(

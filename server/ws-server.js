@@ -100,7 +100,6 @@ function createWsServer(store, { build = 'local', report = console.error } = {})
           member: joined.member,
           roster: joined.roster,
           started: joined.started,
-          connection,
         });
         await store.append(code, submitted('attach'));
         await store.notify(code, { type: 'roster', members: joined.roster });
@@ -119,7 +118,7 @@ function createWsServer(store, { build = 'local', report = console.error } = {})
         )
           fail('Only the host can start the hunt once');
       } else if (data.type === 'input') {
-        if (!(await store.append(code, submitted('input', { command: data.command, seq: data.seq })))) {
+        if (!(await store.append(code, submitted('input', { command: data.command })))) {
           fail('Room input queue unavailable');
           ws.close(1013);
         }

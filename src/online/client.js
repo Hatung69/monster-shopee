@@ -6,14 +6,11 @@ import { motionState, animateHunter } from '../hunter/motion.js';
 import { skeleton } from '../wyvern/skeleton.js';
 import { panels } from '../ui/panels.js';
 import { result } from '../ui/results.js';
-import { createHunterPrediction } from './prediction.js';
-import { createSnapshotPlayback } from './playback.js';
 
 let socket;
 let selection;
 let room;
 let memberId;
-let connection;
 let roster = [];
 let authority;
 let retry;
@@ -23,9 +20,6 @@ let joinedSocket = false;
 let frames = [];
 let started = false;
 let playing = false;
-let prediction = createHunterPrediction();
-let inputSeq = 0;
-let playback = createSnapshotPlayback();
 const motion = new Map();
 const resumeKey = 'monster-shopee-coop';
 
@@ -42,10 +36,7 @@ function send(data) {
 }
 
 function sendInput(command) {
-  if (!playing || !joinedSocket || socket?.readyState !== WebSocket.OPEN) return;
-  const seq = ++inputSeq;
-  prediction.enqueue(command, seq, performance.now());
-  send({ type: 'input', command, seq });
+  if (playing) send({ type: 'input', command });
 }
 
 function clearOnlineInput() {
@@ -88,8 +79,6 @@ function leaveOnline() {
   const previous = socket;
   selection = socket = room = authority = undefined;
   frames = [];
-  prediction = createHunterPrediction();
-  playback = createSnapshotPlayback();
   motion.clear();
   roster = [];
   attempts = 0;
@@ -123,7 +112,6 @@ function connect() {
     const packet = JSON.parse(data);
     if (packet.type === 'joined') {
       joinedSocket = true;
-      connection = packet.connection;
       room = packet.room;
       memberId = packet.member.id;
       started = packet.started;
@@ -143,20 +131,12 @@ function connect() {
       leaveOnline();
       if (wasClosed) label('The host closed the room');
     } else if (packet.type === 'snapshot') {
-      const own = packet.view.hunters.find(({ id }) => id === memberId);
-      if (!own) return;
       if (packet.authority !== authority) {
-        if (authority) prediction = createHunterPrediction();
         authority = packet.authority;
         frames = [];
-        playback = createSnapshotPlayback();
       }
-      if (packet.view.frame > (frames.at(-1)?.view.frame ?? -1)) {
-        const received = performance.now();
-        frames.push({ view: packet.view, received });
-        const ack = packet.inputAcks?.[memberId];
-        if (connection && ack?.connection === connection)
-          prediction.receive(packet.view, own, received, ack.seq);
+      if (frames.at(-1)?.view.frame !== packet.view.frame) {
+        frames.push({ view: packet.view, received: performance.now() });
         if (frames.length > 8) frames.shift();
       }
       if (!playing) {
@@ -165,6 +145,7 @@ function connect() {
         $('coopLive').hidden = false;
         $('again').hidden = true;
       }
+      const own = packet.view.hunters.find(({ id }) => id === memberId);
       $('coopLive').textContent =
         own.hp > 0
           ? 'Room ' + room + ' · ' + packet.online.length + '/' + packet.view.hunters.length + ' online'
@@ -180,8 +161,6 @@ function connect() {
     if (ws !== socket) return;
     clearInterval(heartbeat);
     heartbeat = undefined;
-    joinedSocket = false;
-    prediction = createHunterPrediction();
     clearInput();
     if (selection?.token && attempts < 8) {
       label('Reconnecting to room ' + selection.room);
@@ -198,8 +177,7 @@ function connect() {
 function applyOnlineView(dt) {
   if (!playing || !frames.length) return;
   const newest = frames.at(-1);
-  const now = performance.now();
-  const target = playback.sample(frames[0].view.frame, newest.view.frame, newest.received, now);
+  const target = newest.view.frame - 3 + Math.min(3, (performance.now() - newest.received) * 0.06);
   const after = frames.findIndex(({ view }) => view.frame >= target);
   const a = frames[Math.max(0, after - 1)].view;
   const b = frames[Math.max(0, after)].view;
@@ -220,22 +198,13 @@ function applyOnlineView(dt) {
   Object.assign(feedback, view.effects);
   // The local motion pass may emit footstep particles on top of the received effects.
   feedback.fx = view.effects.fx.slice();
-  const own = newest.view.hunters.find(({ id }) => id === memberId);
-  const predicted = joinedSocket && !session.paused ? prediction.sample(now) : null;
   session.party = view.hunters.map((hunter, i) => {
-    const h =
-      hunter.id === memberId
-        ? {
-            ...own,
-            ...predicted,
-            trace: predicted?.trace ?? [],
-          }
-        : {
-            ...hunter,
-            x: mix(a.hunters[i].x, b.hunters[i].x, blend),
-            y: mix(a.hunters[i].y, b.hunters[i].y, blend),
-            trace: [],
-          };
+    const h = {
+      ...hunter,
+      x: mix(a.hunters[i].x, b.hunters[i].x, blend),
+      y: mix(a.hunters[i].y, b.hunters[i].y, blend),
+      trace: [],
+    };
     h.motion = motion.get(h.id) ?? motionState(h);
     motion.set(h.id, h.motion);
     return { hunter: h, controls: { keys: { w: h.aimUp, s: h.aimDown } } };
