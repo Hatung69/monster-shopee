@@ -1,10 +1,9 @@
-import { $, UI_FONT, WHITE, c, end, label, poly, rect, save, setTarget } from '../core/canvas.js';
+import { $, DISPLAY_FONT, WHITE, c, end, label, poly, rect, save, setTarget } from '../core/canvas.js';
 import { PI } from '../core/math.ts';
 
-const POP = '"Cherry Bomb One",' + UI_FONT;
 /** @param {CanvasTextAlign} [align] */
 function hudText(t, x, y, size, col = WHITE, align = 'left', stroke = 3) {
-  label(t, x, y, size, col, align, '400 ', POP, stroke);
+  label(t, x, y, size, col, align, '400 ', DISPLAY_FONT, stroke);
 }
 function panelCanvas(id, width, height) {
   let a = /** @type {HTMLCanvasElement} */ ($(id).firstElementChild);

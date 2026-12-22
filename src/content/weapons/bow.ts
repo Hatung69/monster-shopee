@@ -1,0 +1,16 @@
+export const bow = {
+  originHeight: 80,
+  speed: 1470,
+  lifetime: 1.11,
+  spreadStep: 0.081,
+  spreadStopScale: 0.2,
+  release: { fan: 0.32, pierce: 0.64 },
+  shotPower: [0, 88, 170, 280],
+  arrowScale: [1, 1.04, 1.32, 1.64],
+  glow: ['#7aedff', '#99efff', '#68bcff', '#7beaff'],
+  secondDraw: 0.46,
+  fullDraw: 0.94,
+  piercer: { first: 166, repeat: 78, spacing: 48, stop: 0.023 },
+  strafe: 125,
+  effectiveRange: 975,
+} as const;

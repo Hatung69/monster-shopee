@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="88" viewBox="0 0 340 88" preserveAspectRatio="none">
+  <defs>
+    <!-- Warm chestnut-brown wood/leather banner matching the uploaded close-up SELL tab! -->
+    <linearGradient id="sellRim" x2="0" y2="1">
+      <stop stop-color="#c48a50"/>
+      <stop offset=".42" stop-color="#8a5228"/>
+      <stop offset="1" stop-color="#4d260f"/>
+    </linearGradient>
+    <linearGradient id="sellFace" x2="0" y2="1">
+      <stop stop-color="#8f542c"/>
+      <stop offset=".24" stop-color="#75411e"/>
+      <stop offset=".78" stop-color="#592e14"/>
+      <stop offset="1" stop-color="#401e0b"/>
+    </linearGradient>
+    <linearGradient id="sellRope" x2="0" y2="1">
+      <stop stop-color="#f2d694"/>
+      <stop offset=".48" stop-color="#bd8440"/>
+      <stop offset="1" stop-color="#6e3f17"/>
+    </linearGradient>
+    <g id="sellRopeTie">
+      <circle cx="33" cy="44" r="5" fill="#240f05" stroke="#8a5528" stroke-width="1.6"/>
+      <path d="M5 35C12 38 22 41 32 44C22 47 12 50 5 53" fill="none" stroke="#220e05" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 35C12 38 22 41 32 44C22 47 12 50 5 53" fill="none" stroke="url('#sellRope')" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11 37l2 5M19 40l2 5M11 51l2-5M19 48l2-5" stroke="#522c10" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M9 36.5l3 1M17 39.5l3 1M9 51.5l3-1M17 48.5l3-1" stroke="#fae8b8" stroke-width="1.2" opacity=".7" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- Outer Chamfered Hexagonal Wooden/Leather Border -->
+  <path
+    d="M12 44 L36 11 Q42 5 52 5 H288 Q298 5 304 11 L328 44 L304 77 Q298 83 288 83 H52 Q42 83 36 77 Z"
+    fill="url('#sellRim')"
+    stroke="#241006"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+  <!-- Inner Warm Chestnut Face -->
+  <path
+    d="M19 44 L41 15 Q46 11 54 11 H286 Q294 11 299 15 L321 44 L299 73 Q294 77 286 77 H54 Q46 77 41 73 Z"
+    fill="url('#sellFace')"
+    stroke="#331608"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  <!-- Subtle horizontal wood/leather grain lines -->
+  <path d="M64 31q86-2 172 1M86 57q78 2 156-1" fill="none" stroke="#2d1307" stroke-width="1.4" opacity=".36" stroke-linecap="round"/>
+  <path d="M56 14.5H284" stroke="#d99f62" stroke-width="1.5" opacity=".38" stroke-linecap="round"/>
+
+  <!-- Fine Warm Tan Dashed Leather Stitching Around Entire Perimeter -->
+  <path
+    d="M28 44 L47 19 Q50 16 56 16 H284 Q290 16 293 19 L312 44 L293 69 Q290 72 284 72 H56 Q50 72 47 69 Z"
+    fill="none"
+    stroke="#d9a466"
+    stroke-width="1.8"
+    stroke-dasharray="6.5 4"
+    stroke-linecap="round"
+    opacity=".68"
+  />
+
+  <!-- Left & Right Braided Hemp Rope Loop Ties -->
+  <use href="#sellRopeTie"/>
+  <use href="#sellRopeTie" transform="translate(340 0) scale(-1 1)"/>
+</svg>

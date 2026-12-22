@@ -1,10 +1,15 @@
-import { handleMenu, menu, pause } from '../ui/menus.js';
+import { canLeaveTraining } from '../game/training.js';
+import { handleMenu, menu, pause, leaveHunt } from '../ui/menus.js';
+import { skipHuntIntro } from '../ui/hunt-intro.js';
+import { skipVillageTransition, villageClick } from '../ui/village.js';
+import { stopWalking, walking } from '../game/village.js';
 import { controls, session, viewport } from '../game/state.js';
 import { clearInput, closeWheel, holdWheel } from './buffer.js';
 import { itemCommands, press, release } from './commands.js';
 import { pointWheel, syncWheel } from '../ui/wheel.js';
 import { canvas } from '../core/canvas.js';
 import { resize } from '../core/viewport.js';
+import { syncPointer, trackPointer } from './pointer.js';
 import { clearOnlineInput, onlineHunt, sendInput } from '../online/client.js';
 
 const playKeys = new Set(['a', 'd', 's', 'w', ' ', 'shift', 't', 'q', 'e', 'tab', 'r', 'x', 'g', 'f']);
@@ -13,6 +18,8 @@ function keyOf(e) {
   return k === 'spacebar' || k === 'space' ? ' ' : k;
 }
 function down(k) {
+  if (k === 'f' && canLeaveTraining()) return leaveHunt('training');
+  if (k === 'r') syncPointer(true);
   if (!onlineHunt()) return press(k);
   if (session.player.hp <= 0) return;
   if (k === 'tab' || k === 'x') {
@@ -41,6 +48,7 @@ function up(k) {
 }
 
 function clearFocusInput() {
+  stopWalking();
   if (onlineHunt()) clearOnlineInput();
   else clearInput();
   syncWheel();
@@ -50,6 +58,16 @@ function bindInput() {
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.altKey || e.ctrlKey) return;
     const k = keyOf(e);
+    if (viewport.villageTransition) {
+      e.preventDefault();
+      if (!e.repeat && ['enter', ' ', 'escape'].includes(k)) skipVillageTransition();
+      return;
+    }
+    if (viewport.huntIntro) {
+      e.preventDefault();
+      if (!e.repeat && ['enter', ' ', 'escape'].includes(k)) skipHuntIntro();
+      return;
+    }
     if (k === 'backspace' && onlineHunt()) {
       e.preventDefault();
       if (!e.repeat) menu();
@@ -68,6 +86,14 @@ function bindInput() {
       }
       return;
     }
+    if (k === 'f3' || k === 'f4') {
+      e.preventDefault();
+      if (!e.repeat) {
+        if (k === 'f3') viewport.debug.hitboxes = !viewport.debug.hitboxes;
+        else viewport.debug.ai = !viewport.debug.ai;
+      }
+      return;
+    }
     if (!playKeys.has(k)) return;
     e.preventDefault();
     if (!e.repeat) down(k);
@@ -75,19 +101,31 @@ function bindInput() {
   });
   addEventListener('keyup', (e) => {
     const k = keyOf(e);
+    if (session.mode === 'village') {
+      if (Object.hasOwn(walking, k)) walking[k] = false;
+      return;
+    }
     if (!playKeys.has(k)) return;
     up(k);
     syncWheel();
   });
-  addEventListener('mousemove', pointWheel);
+  addEventListener('mousemove', (e) => {
+    pointWheel(e);
+    trackPointer(e);
+  });
   addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('mousedown', (e) => {
+    if (viewport.huntIntro || viewport.villageTransition) return;
+    if (session.mode === 'village') return villageClick(e);
     if (e.button !== 0 && e.button !== 2) return;
     e.preventDefault();
+    trackPointer(e, true);
     if (!controls.wheelHeld && !session.paused && session.mode === 'play')
       down(e.button === 2 ? 'secondary' : 'primary');
   });
   addEventListener('mouseup', (e) => {
+    if (session.mode === 'village') return;
+    if (e.button === 0 && controls.keys.primary) trackPointer(e, true);
     if (e.button === 0) up('primary');
     if (e.button === 2) up('secondary');
   });

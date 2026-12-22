@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="72" viewBox="0 0 320 72">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#fff2bf"/><stop offset=".12" stop-color="#e8c790"/><stop offset=".65" stop-color="#f1d9a6"/><stop offset="1" stop-color="#ba8b53"/>
+    </linearGradient>
+    <g id="tail">
+      <path d="M4 14 42 9 45 65 3 69 11 41Z" fill="url('#paper')" stroke="#452913" stroke-width="3"/>
+      <path d="M21 60 42 65 32 43 18 28Z" fill="#6b4020"/>
+    </g>
+  </defs>
+  <use href="#tail"/><use href="#tail" transform="translate(320) scale(-1 1)"/>
+  <path d="M15 10 24 4H296L305 10 299 61 278 57H42L21 61Z" fill="url('#paper')" stroke="#593417" stroke-width="3"/>
+  <path d="M23 13 29 9H293L299 14M25 55 42 52H278L295 55" stroke="#fff2b6" stroke-opacity=".85" fill="none" stroke-width="2"/>
+</svg>

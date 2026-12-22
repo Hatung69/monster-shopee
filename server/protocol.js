@@ -36,6 +36,11 @@ const key = z.enum([
   'x',
 ]);
 const command = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('aim'),
+    x: z.number().min(-100000).max(100000),
+    y: z.number().min(-100000).max(100000),
+  }),
   z.strictObject({ kind: z.literal('down'), key }),
   z.strictObject({ kind: z.literal('up'), key }),
   z.strictObject({

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="88" viewBox="0 0 340 88" preserveAspectRatio="none">
+  <defs>
+    <!-- Glowing honey-gold amber banner matching the uploaded close-up BUY tab! -->
+    <linearGradient id="buyFace" x2="0" y2="1">
+      <stop stop-color="#f7c454"/>
+      <stop offset=".24" stop-color="#e3992b"/>
+      <stop offset=".72" stop-color="#c47218"/>
+      <stop offset="1" stop-color="#9e5310"/>
+    </linearGradient>
+    <radialGradient id="buyHighlight" cx=".46" cy=".18" r=".62">
+      <stop stop-color="#fff8cc" stop-opacity=".48"/>
+      <stop offset=".55" stop-color="#f7c148" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#7d3b08" stop-opacity=".22"/>
+    </radialGradient>
+    <linearGradient id="buyGlowRim" x2="0" y2="1">
+      <stop stop-color="#fffce0"/>
+      <stop offset=".35" stop-color="#ffe285"/>
+      <stop offset=".75" stop-color="#e0a038"/>
+      <stop offset="1" stop-color="#b5711d"/>
+    </linearGradient>
+    <linearGradient id="ropeLoop" x2="0" y2="1">
+      <stop stop-color="#fce3a2"/>
+      <stop offset=".48" stop-color="#cf944a"/>
+      <stop offset="1" stop-color="#7d4a1c"/>
+    </linearGradient>
+    <!-- Braided rope loop wrapping over the left/right pointed tip into a brass eyelet (exact match to close-up!) -->
+    <g id="ropeTie">
+      <!-- Eyelet hole -->
+      <circle cx="33" cy="44" r="5" fill="#2e1406" stroke="#b57528" stroke-width="1.6"/>
+      <!-- Thick braided rope V-wrap hugging the pointed tip -->
+      <path d="M5 35C12 38 22 41 32 44C22 47 12 50 5 53" fill="none" stroke="#241005" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 35C12 38 22 41 32 44C22 47 12 50 5 53" fill="none" stroke="url('#ropeLoop')" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Rope twist ridges -->
+      <path d="M11 37l2 5M19 40l2 5M11 51l2-5M19 48l2-5" stroke="#5e3412" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M9 36.5l3 1M17 39.5l3 1M9 51.5l3-1M17 48.5l3-1" stroke="#fff4cc" stroke-width="1.3" opacity=".8" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- Outer Luminous Golden-Cream Beveled Hexagonal Frame -->
+  <path
+    d="M12 44 L36 11 Q42 5 52 5 H288 Q298 5 304 11 L328 44 L304 77 Q298 83 288 83 H52 Q42 83 36 77 Z"
+    fill="url('#buyGlowRim')"
+    stroke="#472309"
+    stroke-width="3.6"
+    stroke-linejoin="round"
+  />
+  <!-- Inner Glowing Honey-Gold Banner Body -->
+  <path
+    d="M18 44 L40 14 Q45 10 53 10 H287 Q295 10 300 14 L322 44 L300 74 Q295 78 287 78 H53 Q45 78 40 74 Z"
+    fill="url('#buyFace')"
+    stroke="#783d0c"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M18 44 L40 14 Q45 10 53 10 H287 Q295 10 300 14 L322 44 L300 74 Q295 78 287 78 H53 Q45 78 40 74 Z"
+    fill="url('#buyHighlight')"
+  />
+
+  <!-- 4 Crisp Emerald-Green Corner Accents tucked along the angled chamfer corners (exact match to close-up BUY!) -->
+  <g stroke="#1b4d22" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M23 36L40 13H54L47 18L34 36Z" fill="#5fd166"/>
+    <path d="M23 52L40 75H54L47 70L34 52Z" fill="#46b551"/>
+    <path d="M317 36L300 13H286L293 18L306 36Z" fill="#5fd166"/>
+    <path d="M317 52L300 75H286L293 70L306 52Z" fill="#46b551"/>
+  </g>
+  <path d="M27 34L41 15.5H50M313 34L299 15.5H290" fill="none" stroke="#e4ffcb" stroke-width="1.2" opacity=".82" stroke-linecap="round"/>
+
+  <!-- Fine Cream Dashed Leather Stitching Around Entire Inner Hexagonal Perimeter -->
+  <path
+    d="M27 44 L46 18 Q49 15 55 15 H285 Q291 15 294 18 L313 44 L294 70 Q291 73 285 73 H55 Q49 73 46 70 Z"
+    fill="none"
+    stroke="#fff4c7"
+    stroke-width="1.8"
+    stroke-dasharray="6.5 4"
+    stroke-linecap="round"
+    opacity=".88"
+  />
+
+  <!-- Left & Right Braided Hemp Rope Loop Ties -->
+  <use href="#ropeTie"/>
+  <use href="#ropeTie" transform="translate(340 0) scale(-1 1)"/>
+</svg>

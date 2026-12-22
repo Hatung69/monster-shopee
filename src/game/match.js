@@ -1,5 +1,5 @@
 import { seeded, withRandom } from '../core/math.ts';
-import { clearInput } from '../input/buffer.js';
+import { aimAt, clearInput } from '../input/buffer.js';
 import { press, release, selectWheelSlot } from '../input/commands.js';
 import { resetHunt } from './hunt.js';
 import { tick } from './simulation.js';
@@ -61,6 +61,10 @@ function createMatch({ seed = 1, weapon = 0, encounterId } = {}) {
       run(() => tick(MATCH_STEP));
     },
     press: (command) => run(() => press(command)),
+    aimAt: (x, y) =>
+      run(() => {
+        if (!state.session.paused) aimAt(x, y);
+      }),
     release: (command) => run(() => release(command)),
     selectWheelSlot: (slot) => run(() => selectWheelSlot(slot)),
     setPaused(paused) {

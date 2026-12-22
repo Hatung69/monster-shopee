@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="156" viewBox="0 0 620 156" preserveAspectRatio="none">
+  <defs>
+    <!-- Warm carved oak outer moulding & bevel (matching uploaded close-up!) -->
+    <linearGradient id="signRim" x2="0" y2="1">
+      <stop stop-color="#d69c60"/>
+      <stop offset=".26" stop-color="#b5763e"/>
+      <stop offset=".72" stop-color="#874f24"/>
+      <stop offset="1" stop-color="#592e12"/>
+    </linearGradient>
+    <linearGradient id="signFace" x2="0" y2="1">
+      <stop stop-color="#a86734"/>
+      <stop offset=".24" stop-color="#8f5124"/>
+      <stop offset=".78" stop-color="#703b17"/>
+      <stop offset="1" stop-color="#54290e"/>
+    </linearGradient>
+    <linearGradient id="crestFace" x2="0" y2="1">
+      <stop stop-color="#e0a869"/>
+      <stop offset=".45" stop-color="#b5763c"/>
+      <stop offset="1" stop-color="#73401b"/>
+    </linearGradient>
+    <linearGradient id="signLip" x2="0" y2="1">
+      <stop stop-color="#693818"/>
+      <stop offset="1" stop-color="#3b1b0a"/>
+    </linearGradient>
+    <!-- Exact carved diamond-X-diamond motif flanking SHOP in reference image -->
+    <g id="shopMotif">
+      <!-- Outer diamond chevrons & interlaced X -->
+      <g fill="none" stroke="#c78b50" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".88">
+        <path d="M0 -13L18 0L0 13"/>
+        <path d="M24 -13L46 13M46 -13L24 13"/>
+        <path d="M52 -13L72 0L52 13"/>
+        <path d="M76 -11L90 0L76 11"/>
+      </g>
+      <!-- Inner small carved diamonds -->
+      <path d="M18 0L24 -5L30 0L24 5Z M40 0L46 -5L52 0L46 5Z M72 0L77 -4.5L82 0L77 4.5Z" fill="#d99d5e" opacity=".78"/>
+      <circle cx="35" cy="-11" r="2.2" fill="#d99d5e" opacity=".76"/>
+      <circle cx="35" cy="11" r="2.2" fill="#d99d5e" opacity=".76"/>
+    </g>
+  </defs>
+
+  <!-- Subtle bottom 3D wooden plaque thickness lip -->
+  <path d="M50 132H570L556 144H64Z" fill="url('#signLip')" stroke="#241006" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Stepped Outer Carved Oak Plaque with Pointed Side Tips & Flowing Arched Top Crest -->
+  <path
+    d="M14 84 L46 54 Q52 44 68 44 H196 Q236 44 268 22 L310 4 L352 22 Q384 44 424 44 H552 Q568 44 574 54 L606 84 L574 118 Q568 134 552 134 H68 Q52 134 46 118 Z"
+    fill="url('#signRim')"
+    stroke="#261106"
+    stroke-width="5.2"
+    stroke-linejoin="round"
+  />
+  <!-- Top bevel warm highlight along outer moulding -->
+  <path d="M68 49H198Q238 49 270 27L310 10L350 27Q382 49 422 49H552" fill="none" stroke="#f2c488" stroke-width="2" opacity=".68" stroke-linecap="round"/>
+
+  <!-- Carved Top-Center Diamond + Symmetrical Curled Scrollwork Wings (exact match to reference!) -->
+  <path d="M292 26L310 9L328 26L310 42Z" fill="url('#crestFace')" stroke="#261106" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M300 26L310 16L320 26L310 35Z" fill="#a86832" stroke="#3b1b0a" stroke-width="1.6"/>
+  <!-- Left & Right S-Scroll Wood Carvings tucked beneath the central diamond -->
+  <path d="M296 36C284 22 266 24 256 36C246 46 226 48 206 46" fill="none" stroke="#261106" stroke-width="7.2" stroke-linecap="round"/>
+  <path d="M296 36C284 22 266 24 256 36C246 46 226 48 206 46" fill="none" stroke="url('#crestFace')" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M324 36C336 22 354 24 364 36C374 46 394 48 414 46" fill="none" stroke="#261106" stroke-width="7.2" stroke-linecap="round"/>
+  <path d="M324 36C336 22 354 24 364 36C374 46 394 48 414 46" fill="none" stroke="url('#crestFace')" stroke-width="3.6" stroke-linecap="round"/>
+
+  <!-- Recessed Inner Chestnut-Walnut Board -->
+  <path
+    d="M44 84 L62 60 Q66 56 76 56 H244 Q282 56 310 45 Q338 56 376 56 H544 Q554 56 558 60 L576 84 L558 114 Q554 120 544 120 H76 Q66 120 62 114 Z"
+    fill="url('#signFace')"
+    stroke="#2b1206"
+    stroke-width="3.6"
+    stroke-linejoin="round"
+  />
+  <!-- Horizontal subtle oak grain inside sign board -->
+  <g stroke="#421e0a" stroke-width="1.5" opacity=".42" stroke-linecap="round">
+    <path d="M74 68h118M428 68h118M82 110h132M406 110h132M190 116h240"/>
+  </g>
+  <path d="M72 60H242M378 60H548" stroke="#c98e54" stroke-width="1.4" opacity=".36" stroke-linecap="round"/>
+
+  <!-- Symmetric Carved Tribal/Geometric Motifs Flanking SHOP -->
+  <use href="#shopMotif" transform="translate(88 88)"/>
+  <use href="#shopMotif" transform="translate(532 88) scale(-1 1)"/>
+
+  <!-- Left & Right Pointed Tip Carved Diamond Studs -->
+  <path d="M24 84L33 75L42 84L33 93Z" fill="#e6b06c" stroke="#2b1206" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="33" cy="84" r="2.2" fill="#fff0be"/>
+  <path d="M596 84L587 75L578 84L587 93Z" fill="#e6b06c" stroke="#2b1206" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="587" cy="84" r="2.2" fill="#fff0be"/>
+</svg>

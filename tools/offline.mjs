@@ -23,7 +23,7 @@ if (externalCss || /@import\b/i.test(css) || /\bimport\s*\(/.test(script))
 // Verify the same program also parses as a classic, strict-mode script.
 const bundle = '"use strict";\n' + script.replace(/<\/script/gi, '<\\/script');
 new Script(bundle);
-const licenses = ['OFL.txt', 'OFL-Google-Sans.txt'];
+const licenses = ['OFL-ADLaM-Display.txt', 'OFL-Google-Sans.txt'];
 const notices = await Promise.all(
   licenses.map(async (name) => {
     const notice = await readFile(join('src/assets/fonts', name), 'utf8');

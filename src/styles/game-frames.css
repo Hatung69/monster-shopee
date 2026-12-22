@@ -1,0 +1,100 @@
+/* The panel corners keep their size as the edges stretch. Set --corner per frame. */
+.game-frame {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse at 48% 6%, #53615a50, transparent 70%),
+    linear-gradient(153deg, #142e31ed, #0b2126eb 74%, #101d25f2);
+  box-shadow:
+    inset 0 0 24px #06121b93,
+    0 6px 13px #03111285;
+}
+.game-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-image: url(../assets/frames/panel.svg) 64 / var(--corner, calc(49 * var(--u))) stretch;
+  pointer-events: none;
+}
+.frame-heading {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -43%);
+  margin: 0;
+  padding: 0 1.86em;
+  height: 2.45em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38em;
+  white-space: nowrap;
+  border-image: url(../assets/frames/heading.svg) 0 54 fill / 0 1.84em stretch;
+  filter: drop-shadow(0 0.13em 0.14em #0c100dbb);
+  font: 400 calc(26 * var(--u)) / 1 var(--pop);
+  text-transform: uppercase;
+  color: #ffe7ad;
+  text-shadow: 0 0.08em 0.09em #130d0a;
+}
+.frame-heading svg {
+  width: 1.3em;
+  height: 1.3em;
+  color: #f8d494;
+}
+.frame-gem {
+  position: absolute;
+  z-index: 3;
+  width: 0.8em;
+  height: 0.8em;
+  left: 50%;
+  top: 0.2em;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: conic-gradient(#ffe789, #e68c27, #ffe789, #ffa52d, #fff6ab);
+  box-shadow:
+    0 0 0 0.12em #8d521e,
+    0 0 0 0.24em #ffdc87,
+    0 0 0 0.34em #3f2412;
+  pointer-events: none;
+}
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.06em;
+  filter: drop-shadow(0 0.08em 0.05em #070a0c);
+}
+.stars i {
+  width: 1em;
+  height: 1em;
+  background: url(../assets/frames/star.svg) center/contain no-repeat;
+}
+
+.frame-tile {
+  position: relative;
+  isolation: isolate;
+}
+.frame-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-image: url(../assets/frames/map.svg) 18 / var(--corner, calc(18 * var(--u)));
+  pointer-events: none;
+}
+
+.frame-ribbon {
+  height: 2.6em;
+  display: grid;
+  place-items: center;
+  padding: 0 0.7em 0.17em;
+  border-image: url(../assets/frames/ribbon.svg) 0 45 fill / 0 1.625em;
+  color: #fff5d5;
+  font: 700 1em/1.05 var(--ui-font);
+  letter-spacing: -0.025em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.2em #352013;
+  text-shadow: 0 0.1em 0.08em #391a0d;
+  filter: drop-shadow(0 0.11em 0.09em #130907cc);
+}

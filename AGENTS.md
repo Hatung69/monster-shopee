@@ -10,7 +10,7 @@ Game săn Wyvern trên PC dùng Canvas 2D, JavaScript và TypeScript, đóng gó
 
 ## Các ràng buộc cần giữ trừ khi yêu cầu thay đổi
 
-- Sửa nguồn trong `src/` và `index.html` gốc. `dist/` và `dist-offline/` được sinh khi build. Duy trì bản HTML mở độc lập, không có âm thanh, CDN hay yêu cầu mạng lúc chơi. Giữ font Cherry Bomb One và giấy phép OFL.
+- Sửa nguồn trong `src/` và `index.html` gốc. `dist/` và `dist-offline/` được sinh khi build. Duy trì bản HTML mở độc lập, không có âm thanh, CDN hay yêu cầu mạng lúc chơi. Giữ font ADLaM Display và giấy phép OFL.
 - Dùng import tương đối có đuôi tệp cho module game. Tránh vòng phụ thuộc. Để luật tính toán trong module thuần khi có thể. Thông số chung đặt trong `src/content/`.
 - Với co-op, xem [luồng phòng và triển khai](docs/coop.md). Giữ luật trận ở lớp mô phỏng Node có thẩm quyền. `api/` và `server/` xử lý kết nối, phòng và lưu trạng thái. Bản HTML độc lập giữ chế độ solo.
 - Khởi tạo dữ liệu mới mỗi trận qua `game/actors.ts` và `game/hunt.js` dưới `src/`. Dùng `game/encounter.js` cho trình duyệt và `game/match.js` cho Node.js. Cập nhật gameplay và khớp theo bước mô phỏng. Vẽ lại khung hình không được gây thêm sát thương hay tiến đồng hồ. Giữ hành vi pause, hitstop và menu vòng.

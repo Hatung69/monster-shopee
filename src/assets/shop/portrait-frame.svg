@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <defs>
+    <!-- Ornate multi-layered carved walnut & antique-bronze item showcase frame -->
+    <linearGradient id="portWood" x2="0" y2="1">
+      <stop stop-color="#cf995e"/>
+      <stop offset=".24" stop-color="#a36e3b"/>
+      <stop offset=".7" stop-color="#704420"/>
+      <stop offset="1" stop-color="#45250f"/>
+    </linearGradient>
+    <linearGradient id="portGold" x2="0" y2="1">
+      <stop stop-color="#fae09e"/>
+      <stop offset=".45" stop-color="#cc9042"/>
+      <stop offset="1" stop-color="#734317"/>
+    </linearGradient>
+    <linearGradient id="metalCorner" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff0b5"/>
+      <stop offset=".34" stop-color="#cf9246"/>
+      <stop offset=".76" stop-color="#804d20"/>
+      <stop offset="1" stop-color="#47260d"/>
+    </linearGradient>
+    <radialGradient id="portRivet" cx=".3" cy=".28" r=".72">
+      <stop stop-color="#fff9db"/>
+      <stop offset=".48" stop-color="#dea14a"/>
+      <stop offset="1" stop-color="#4a220b"/>
+    </radialGradient>
+    <g id="carvedPlate">
+      <!-- Cast drop shadow onto inner parchment -->
+      <path d="M5 67V12Q5 5 12 5H67L55 19H40L34 25H26Q23 25 23 28V36L18 41V55Z" fill="#241005" opacity=".4"/>
+      <!-- Heavy sculpted antique-bronze medieval corner plate -->
+      <path d="M3 65V10Q3 3 10 3H65L53 17H38L32 23H24Q21 23 21 26V34L16 39V53Z" fill="url('#metalCorner')" stroke="#210f05" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M8.5 55V10Q8.5 8.5 10 8.5H55L48 14.5H36L29 21.5Q20 22.5 19 31.5L14 36.5V48Z" fill="none" stroke="#fff2c4" stroke-width="1.6" opacity=".76"/>
+      <path d="M15 42V19Q15 15 19 15H42L33 23H24Q21 23 21 26V34Z" fill="#593215" stroke="#261106" stroke-width="1.8" stroke-linejoin="round"/>
+      <!-- Corner hammered bronze stud + tiny tip rivets -->
+      <circle cx="18.8" cy="19" r="4" fill="#1c0b04" opacity=".5"/>
+      <circle cx="18" cy="18" r="3.8" fill="url('#portRivet')" stroke="#291206" stroke-width="1.5"/>
+      <circle cx="16.7" cy="16.7" r="1.15" fill="#fffbe8"/>
+      <circle cx="46" cy="11.5" r="1.8" fill="#fae29e" stroke="#2c1306" stroke-width="1"/>
+      <circle cx="11.5" cy="46" r="1.8" fill="#fae29e" stroke="#2c1306" stroke-width="1"/>
+    </g>
+  </defs>
+
+  <!-- Multi-layered carved wooden outer rail -->
+  <path d="M10 5H230Q235 5 235 10V230Q235 235 230 235H10Q5 235 5 230V10Q5 5 10 5ZM23 23V217H217V23Z" fill="url('#portWood')" fill-rule="evenodd" stroke="#210e05" stroke-width="4.2" stroke-linejoin="round"/>
+  <path d="M14 9.5H226M9.5 14V226" stroke="#f5c988" stroke-width="1.6" opacity=".56" stroke-linecap="round"/>
+  <!-- Secondary Antique-Gold Inner Bevel Rim -->
+  <rect x="21.5" y="21.5" width="197" height="197" fill="none" stroke="url('#portGold')" stroke-width="3.8"/>
+  <rect x="24" y="24" width="192" height="192" fill="none" stroke="#2b1408" stroke-width="1.8" opacity=".82"/>
+  <!-- Carved wood grain ticks along rails -->
+  <g stroke="#361909" stroke-width="1.5" opacity=".46" stroke-linecap="round">
+    <path d="M74 13.5h36M134 14.5h32M76 226.5h40M138 225.5h30"/>
+    <path d="M13.5 74v36M14.5 134v32M226.5 76v40M225.5 138v30"/>
+  </g>
+  <!-- Center carved bronze keystone studs -->
+  <path d="M113 5l7 6 7-6M113 235l7-6 7 6M5 113l6 7-6 7M235 113l-6 7 6 7" fill="url('#portGold')" stroke="#241106" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- 4 Sculpted Antique-Bronze Corner Plates -->
+  <use href="#carvedPlate"/>
+  <use href="#carvedPlate" transform="translate(240 0) scale(-1 1)"/>
+  <use href="#carvedPlate" transform="translate(0 240) scale(1 -1)"/>
+  <use href="#carvedPlate" transform="translate(240 240) scale(-1 -1)"/>
+</svg>

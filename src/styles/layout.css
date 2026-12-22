@@ -3,7 +3,7 @@
   --actions-unit: clamp(10.5px, min(0.74vw, 1.26vh), 12.6px);
 }
 
-/* The timer aligns with the Hunter health bar. */
+/* Status panels use the space beside each health bar. */
 .hud {
   --hunter-left: 1.9vw;
   --hunter-top: 2.48vh;
@@ -27,15 +27,15 @@
 }
 #partyHud {
   position: absolute;
-  top: calc(var(--hunter-top) + 167 * var(--hunter-unit));
+  top: calc(var(--hunter-top) + 190 * var(--hunter-unit));
   left: calc(var(--hunter-left) + 17 * var(--hunter-unit));
   width: clamp(192px, calc(380 * var(--hunter-unit)), 344px);
   aspect-ratio: 380 / 127;
 }
 #clock {
   position: absolute;
-  top: calc(var(--hunter-top) + 42 * var(--hunter-unit));
-  left: calc(var(--hunter-left) + 448 * var(--hunter-unit) + 9px);
+  top: calc(var(--hunter-top) + 165 * var(--hunter-unit));
+  left: calc(var(--hunter-left) + 76 * var(--hunter-unit));
   transform: translateY(-50%);
   display: flex;
   align-items: center;
@@ -69,6 +69,21 @@
 }
 .clock-hands {
   stroke: #b4ed99;
+}
+.statuses {
+  position: absolute;
+  pointer-events: none;
+  --cell: clamp(27px, calc(42 * var(--hunter-unit)), 42px);
+  width: calc(var(--columns) * var(--cell));
+  height: calc(var(--rows) * var(--cell));
+}
+#hunterStates {
+  top: calc(var(--hunter-top) + 42 * var(--hunter-unit) - var(--cell) / 2);
+  left: calc(var(--hunter-left) + var(--hunter-width) + 8px);
+}
+#bossStates {
+  bottom: calc(2.05vh + max(41px, var(--sensor-width) * 0.19 - var(--cell) / 2));
+  left: calc(1.55vw + var(--sensor-width) + 5px);
 }
 #sensor {
   width: var(--sensor-width);

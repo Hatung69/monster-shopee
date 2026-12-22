@@ -1,0 +1,407 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="420" viewBox="0 0 1440 420" preserveAspectRatio="none">
+  <defs>
+    <!-- Subtle woven canvas cloth grain for the green-and-olive striped canopy -->
+    <pattern id="canvasWeave" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 3h12M0 9h12" stroke="#183018" stroke-width=".6" opacity=".1"/>
+      <path d="M3 0v12M9 0v12" stroke="#fff8d6" stroke-width=".5" opacity=".07"/>
+    </pattern>
+
+    <!-- Rich forest green & warm sage-olive striped fantasy canopy cloth with natural drape shading -->
+    <linearGradient id="forestStripe" x2="0" y2="1">
+      <stop stop-color="#28542b"/>
+      <stop offset=".22" stop-color="#478244"/>
+      <stop offset=".54" stop-color="#3a703a"/>
+      <stop offset=".77" stop-color="#254d27"/>
+      <stop offset=".88" stop-color="#3e753e"/>
+      <stop offset="1" stop-color="#1b3a1c"/>
+    </linearGradient>
+    <linearGradient id="sageStripe" x2="0" y2="1">
+      <stop stop-color="#7aa35c"/>
+      <stop offset=".22" stop-color="#b4d68c"/>
+      <stop offset=".54" stop-color="#96bd71"/>
+      <stop offset=".77" stop-color="#6c9150"/>
+      <stop offset=".88" stop-color="#8fb86c"/>
+      <stop offset="1" stop-color="#4e6e38"/>
+    </linearGradient>
+    <!-- Soft curved cloth highlight, beam ridge glint & hanging scallop fold shading -->
+    <linearGradient id="canopyLight" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f2410" stop-opacity=".4"/>
+      <stop offset=".26" stop-color="#fffce0" stop-opacity=".18"/>
+      <stop offset=".6" stop-color="#142b15" stop-opacity=".06"/>
+      <stop offset=".75" stop-color="#0a1c0c" stop-opacity=".38"/>
+      <stop offset=".84" stop-color="#fff8d4" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#071208" stop-opacity=".54"/>
+    </linearGradient>
+    <linearGradient id="eaveShadow" x2="0" y2="1">
+      <stop stop-color="#0b0502" stop-opacity=".76"/>
+      <stop offset=".52" stop-color="#140903" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#140903" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Hand-painted cylindrical dark walnut & warm oak timber logs -->
+    <linearGradient id="timberV" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#301509"/>
+      <stop offset=".16" stop-color="#76421f"/>
+      <stop offset=".42" stop-color="#b06e3e"/>
+      <stop offset=".68" stop-color="#7d4721"/>
+      <stop offset=".88" stop-color="#4c2510"/>
+      <stop offset="1" stop-color="#261006"/>
+    </linearGradient>
+    <linearGradient id="timberH" x2="0" y2="1">
+      <stop stop-color="#bd7c48"/>
+      <stop offset=".22" stop-color="#94562a"/>
+      <stop offset=".64" stop-color="#663717"/>
+      <stop offset=".88" stop-color="#45210c"/>
+      <stop offset="1" stop-color="#281106"/>
+    </linearGradient>
+    <linearGradient id="braceWood" x2="0" y2="1">
+      <stop stop-color="#aa6636"/>
+      <stop offset=".48" stop-color="#6e3c1b"/>
+      <stop offset="1" stop-color="#3a1b0b"/>
+    </linearGradient>
+    <linearGradient id="ropeStrand" x2="0" y2="1">
+      <stop stop-color="#fce5a6"/>
+      <stop offset=".45" stop-color="#cc9047"/>
+      <stop offset=".85" stop-color="#875220"/>
+      <stop offset="1" stop-color="#542e10"/>
+    </linearGradient>
+
+    <!-- Warm cozy apothecary stall interior bathed in golden lantern ambiance -->
+    <linearGradient id="stallInterior" x2="0" y2="1">
+      <stop stop-color="#301a0e"/>
+      <stop offset=".34" stop-color="#4c2e1b"/>
+      <stop offset=".75" stop-color="#382012"/>
+      <stop offset="1" stop-color="#221209"/>
+    </linearGradient>
+    <radialGradient id="warmInteriorLight" cx=".5" cy=".42" r=".62">
+      <stop stop-color="#b87b3e" stop-opacity=".34"/>
+      <stop offset=".55" stop-color="#59341a" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#0d0602" stop-opacity=".62"/>
+    </radialGradient>
+    <!-- Soft warm amber spill cast by left & right lanterns onto shelves and beam -->
+    <radialGradient id="lanternSpill" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#ffde80" stop-opacity=".46"/>
+      <stop offset=".45" stop-color="#e3942b" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#c46b14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lanternAura" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#fff8cc" stop-opacity=".95"/>
+      <stop offset=".24" stop-color="#f7b93e" stop-opacity=".54"/>
+      <stop offset=".58" stop-color="#d67c1c" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#c96814" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lanternGlass" cx=".5" cy=".52" r=".56">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".3" stop-color="#fff4b0"/>
+      <stop offset=".72" stop-color="#f2a935"/>
+      <stop offset="1" stop-color="#b55b14"/>
+    </radialGradient>
+    <linearGradient id="ironMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#876d56"/>
+      <stop offset=".45" stop-color="#4e3a2c"/>
+      <stop offset="1" stop-color="#241710"/>
+    </linearGradient>
+
+    <!-- Thick braided X-lashing rope knot on outer timber posts -->
+    <g id="twistedLashing">
+      <path d="M-34 -24L34 38M-22 -34L40 26M-37 -12L24 41M34 -24L-34 38M40 -12L-22 41M22 -34L-37 26" stroke="#160803" stroke-width="12.5" stroke-linecap="round" opacity=".52"/>
+      <g stroke-linecap="round">
+        <path d="M-34 -29C-15 -13 8 8 32 31" stroke="#241106" stroke-width="12"/>
+        <path d="M-34 -29C-15 -13 8 8 32 31" stroke="url('#ropeStrand')" stroke-width="7.8"/>
+        <path d="M-23 -36C-4 -19 16 1 38 22" stroke="#241106" stroke-width="11.2"/>
+        <path d="M-23 -36C-4 -19 16 1 38 22" stroke="url('#ropeStrand')" stroke-width="7.2"/>
+        <path d="M-37 -17C-19 -1 2 19 22 37" stroke="#241106" stroke-width="11.2"/>
+        <path d="M-37 -17C-19 -1 2 19 22 37" stroke="url('#ropeStrand')" stroke-width="7.2"/>
+        <path d="M-26 -22l6-6M-14 -11l6-6M-2 0l6-6M10 11l6-6M21 22l6-6" stroke="#5b3312" stroke-width="2.2"/>
+        <path d="M-15 -28l6-6M-3 -17l6-6M9 -5l6-6M20 6l6-6M28 14l6-6" stroke="#5b3312" stroke-width="2"/>
+        <path d="M-28 -10l6-6M-16 1l6-6M-4 13l6-6M7 23l6-6M16 32l6-6" stroke="#5b3312" stroke-width="2"/>
+      </g>
+      <path d="M32 -26C12 -8 -9 13 -32 34" stroke="#1b0a04" stroke-width="15.5" stroke-linecap="round" opacity=".54"/>
+      <g stroke-linecap="round">
+        <path d="M33 -30C13 -12 -10 10 -33 30" stroke="#241106" stroke-width="12.2"/>
+        <path d="M33 -30C13 -12 -10 10 -33 30" stroke="url('#ropeStrand')" stroke-width="8"/>
+        <path d="M22 -37C4 -19 -16 1 -38 21" stroke="#241106" stroke-width="11.2"/>
+        <path d="M22 -37C4 -19 -16 1 -38 21" stroke="url('#ropeStrand')" stroke-width="7.2"/>
+        <path d="M38 -18C19 -1 -1 19 -22 36" stroke="#241106" stroke-width="11.2"/>
+        <path d="M38 -18C19 -1 -1 19 -22 36" stroke="url('#ropeStrand')" stroke-width="7.2"/>
+        <path d="M25 -22l-6-6M13 -11l-6-6M1 0l-6-6M-10 11l-6-6M-21 22l-6-6" stroke="#573011" stroke-width="2.2"/>
+        <path d="M15 -29l-6-6M3 -17l-6-6M-8 -5l-6-6M-19 6l-6-6M-29 15l-6-6" stroke="#573011" stroke-width="2"/>
+        <path d="M30 -11l-6-6M18 0l-6-6M7 11l-6-6M-5 23l-6-6M-15 32l-6-6" stroke="#573011" stroke-width="2"/>
+        <path d="M28 -27l-4.5 3.5M16 -16l-4.5 3.5M4 -5l-4.5 3.5M-7 6l-4.5 3.5M-18 17l-4.5 3.5" stroke="#fff2c2" stroke-width="1.8" opacity=".84"/>
+      </g>
+      <!-- Lower horizontal collar rope tie & dangling braided knot end -->
+      <path d="M-26 40Q0 46 26 40" fill="none" stroke="#241106" stroke-width="11" stroke-linecap="round"/>
+      <path d="M-26 40Q0 46 26 40" fill="none" stroke="url('#ropeStrand')" stroke-width="6.8" stroke-linecap="round"/>
+      <path d="M-15 39l4 6M-4 41l4 6M8 41l4 6M18 39l4 6" stroke="#573011" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+
+    <!-- Rustic Medieval Hanging Lantern with thick rope coil & warm amber candle -->
+    <g id="lantern">
+      <ellipse cx="0" cy="64" rx="124" ry="96" fill="url('#lanternAura')"/>
+      <path d="M-11 -24C-16 -12 -15 4 -10 14H10C15 4 16 -12 11 -24Z" fill="#231006" opacity=".45" transform="translate(2 2.5)"/>
+      <path d="M-10 -24C-14 -11 -13 3 -9 13H9C13 3 14 -11 10 -24Z" fill="url('#ropeStrand')" stroke="#261207" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M-11 -15Q0 -12 11 -16M-11 -7Q0 -4 11 -8M-10 1Q0 4 10 0M-9 8Q0 11 9 7" fill="none" stroke="#5c3313" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-8 -18Q0 -15 8 -19M-8 -10Q0 -7 8 -11M-7 -2Q0 1 7 -3" fill="none" stroke="#fae4a6" stroke-width="1.2" opacity=".75"/>
+      <path d="M0 13v11" stroke="#261207" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M0 13v11" stroke="#c88d44" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="0" cy="29" r="5.8" fill="none" stroke="#1e1109" stroke-width="4"/>
+      <circle cx="0" cy="29" r="5.8" fill="none" stroke="#7c624d" stroke-width="1.8"/>
+      <path d="M-20.5 45C-19.5 31 -11 25 0 25C11 25 19.5 31 20.5 45" fill="none" stroke="#1e1109" stroke-width="3.6"/>
+      <path d="M-20.5 45C-19.5 31 -11 25 0 25C11 25 19.5 31 20.5 45" fill="none" stroke="#7a614b" stroke-width="1.5"/>
+      <path d="M-7 34h14l2.2 6.8H-9.2z" fill="url('#ironMetal')" stroke="#1c0e07" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-20 46Q0 33 20 46Z" fill="url('#ironMetal')" stroke="#1c0e07" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M-11 41.5Q0 36 11 41.5" fill="none" stroke="#a68a6e" stroke-width="1.4" opacity=".68"/>
+      <rect x="-22" y="45" width="44" height="6" rx="2.6" fill="url('#ironMetal')" stroke="#1c0e07" stroke-width="2.4"/>
+      <path d="M-17 51h34l-3.8 33c-1.1 5.6-6 8.8-13.2 8.8s-12.1-3.2-13.2-8.8z" fill="url('#lanternGlass')" stroke="#1c0e07" stroke-width="2.6" stroke-linejoin="round"/>
+      <rect x="-3.2" y="76.5" width="6.4" height="9.2" rx="1.4" fill="#e6be7e" stroke="#633312" stroke-width="1.1"/>
+      <path d="M0 55c5.2 6.4 5.2 15 0 20.5c-5.2-5.5-5.2-14.1 0-20.5z" fill="#fffde0"/>
+      <path d="M0 59.8c2.8 3.8 2.8 8.8 0 12.6c-2.8-3.8-2.8-8.8 0-12.6z" fill="#ffffff"/>
+      <path d="M-7.8 51l-1.5 38.5M7.8 51l1.5 38.5M-15.8 68h31.6" stroke="#2c1b12" stroke-width="2.5"/>
+      <path d="M-13 55.5l1 26" stroke="#fffbe0" stroke-width="1.6" opacity=".64" stroke-linecap="round"/>
+      <rect x="-17" y="88.5" width="34" height="7" rx="2.6" fill="url('#ironMetal')" stroke="#1c0e07" stroke-width="2.4"/>
+      <path d="M-9.5 95.5h19l-4.2 6.5h-10.6z" fill="#3a281d" stroke="#1c0e07" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="0" cy="103.5" r="2.6" fill="#5e4635" stroke="#1c0e07" stroke-width="1.6"/>
+    </g>
+  </defs>
+
+  <!-- CENTRAL STALL BACK WALL ONLY (x=244..1196) — keeps outer bays OPEN AIR for live sunlit Hunter Village! -->
+  <rect x="244" y="114" width="952" height="306" fill="url('#stallInterior')" stroke="#1c0d06" stroke-width="4"/>
+  <!-- Weathered oak vertical paneling with warm tone variation -->
+  <g stroke="#1b0c05" stroke-width="2.4" opacity=".48">
+    <path d="M318 114v306M394 114v306M470 114v306M546 114v306M622 114v306M720 114v306M818 114v306M894 114v306M970 114v306M1046 114v306M1122 114v306"/>
+  </g>
+  <!-- Warm lantern ambiance pooling across the apothecary shelves -->
+  <ellipse cx="362" cy="202" rx="220" ry="130" fill="url('#lanternSpill')"/>
+  <ellipse cx="1078" cy="202" rx="220" ry="130" fill="url('#lanternSpill')"/>
+
+  <!-- Inner carved timber support posts & iron-pegged shelf brackets -->
+  <rect x="236" y="114" width="24" height="306" fill="url('#timberV')" stroke="#210f06" stroke-width="3.2"/>
+  <rect x="1180" y="114" width="24" height="306" fill="url('#timberV')" stroke="#210f06" stroke-width="3.2"/>
+
+  <!-- RICH MERCHANT STALL SHELVES: Colorful Potion Bottles, Oak Barrels, Crates, Baskets & Hunter Gear -->
+  <g>
+    <!-- Upper Shelf Plank with corbel brackets -->
+    <rect x="260" y="228" width="920" height="13" fill="#6b3e20" stroke="#1c0d06" stroke-width="2.4"/>
+    <path d="M262 231h916" stroke="#b07543" stroke-width="1.8" opacity=".55"/>
+    <path d="M342 241l18 18v-18zM640 241l18 18v-18zM800 241l-18 18v-18zM1098 241l-18 18v-18z" fill="#4d2a14" stroke="#1c0d06" stroke-width="2"/>
+
+    <!-- Middle Shelf Plank -->
+    <rect x="260" y="308" width="920" height="13" fill="#59331a" stroke="#1c0d06" stroke-width="2.4"/>
+    <path d="M262 311h916" stroke="#996338" stroke-width="1.5" opacity=".46"/>
+    <!-- Lower Shelf Plank -->
+    <rect x="260" y="384" width="920" height="12" fill="#472713" stroke="#1c0d06" stroke-width="2.4"/>
+
+    <!-- LEFT SHELF CLUSTER: Emerald/Amber Potion Flasks, Ceramic Jars & Small Banded Oak Barrel -->
+    <!-- Small banded wooden merchant barrel -->
+    <path d="M356 176h36c6 12 6 38 0 52h-36c-6-14-6-40 0-52z" fill="#7c4723" stroke="#1d0d06" stroke-width="2.2"/>
+    <path d="M366 177v50M374 177v50M382 177v50" stroke="#47230d" stroke-width="1.5"/>
+    <path d="M352 190q22 3 44 0v6q-22 3-44 0zM352 210q22 3 44 0v6q-22 3-44 0z" fill="#4f565c" stroke="#1b0d06" stroke-width="1.8"/>
+
+    <!-- Glowing green apothecary bottle -->
+    <circle cx="422" cy="208" r="19" fill="#3a7d44" stroke="#1d0d06" stroke-width="2.2"/>
+    <path d="M410 206q12-4 24 0c0 10-5 16-12 16s-12-6-12-16z" fill="#57b85f" opacity=".68"/>
+    <rect x="415" y="180" width="14" height="12" rx="2" fill="#759e78" stroke="#1d0d06" stroke-width="1.8"/>
+    <rect x="417" y="173" width="10" height="8" rx="1.5" fill="#b57d44" stroke="#1d0d06" stroke-width="1.6"/>
+    <path d="M414 198c-3 5-3 10-1 14" stroke="#d9ffd6" stroke-width="1.8" opacity=".62" stroke-linecap="round"/>
+
+    <!-- Tall amber elixir bottle + small ruby vial -->
+    <rect x="448" y="186" width="22" height="42" rx="6" fill="#a66224" stroke="#1d0d06" stroke-width="2"/>
+    <rect x="453" y="177" width="12" height="10" rx="2" fill="#c98f4d" stroke="#1d0d06" stroke-width="1.6"/>
+    <path d="M453 196v24" stroke="#ffe19e" stroke-width="2" opacity=".46" stroke-linecap="round"/>
+    <circle cx="486" cy="214" r="13" fill="#9c2c24" stroke="#1d0d06" stroke-width="2"/>
+    <rect x="481" y="196" width="10" height="8" rx="2" fill="#bf8549" stroke="#1d0d06" stroke-width="1.6"/>
+
+    <!-- Stacked wooden supply crate & coiled rope -->
+    <rect x="508" y="184" width="44" height="44" rx="4" fill="#784826" stroke="#1d0d06" stroke-width="2.2"/>
+    <path d="M510 198h40M510 214h40M512 188l36 36" stroke="#4a2811" stroke-width="2"/>
+
+    <!-- CENTER SHELF CLUSTER (softly visible between BUY & SELL tabs): Apothecary Jars, Blue Flask, Mortar & Books -->
+    <rect x="652" y="190" width="24" height="38" rx="5" fill="#406980" stroke="#1d0d06" stroke-width="2"/>
+    <rect x="658" y="182" width="12" height="9" rx="2" fill="#bf8a4e" stroke="#1d0d06" stroke-width="1.6"/>
+    <path d="M658 198v22" stroke="#b8ebff" stroke-width="1.8" opacity=".45" stroke-linecap="round"/>
+    <circle cx="700" cy="208" r="19" fill="#7d4f2d" stroke="#1d0d06" stroke-width="2.2"/>
+    <rect x="692" y="182" width="16" height="10" rx="2" fill="#a67242" stroke="#1d0d06" stroke-width="1.8"/>
+    <rect x="726" y="192" width="26" height="36" rx="6" fill="#4f753d" stroke="#1d0d06" stroke-width="2"/>
+    <rect x="733" y="184" width="12" height="9" rx="2" fill="#b88148" stroke="#1d0d06" stroke-width="1.6"/>
+    <rect x="758" y="186" width="32" height="42" rx="7" fill="#6b4225" stroke="#1d0d06" stroke-width="2"/>
+
+    <!-- RIGHT SHELF CLUSTER: Hunter Quiver & Arrows, Ceramic Pots, Amber/Violet Bottles & Small Barrel -->
+    <rect x="890" y="188" width="42" height="40" rx="4" fill="#754726" stroke="#1d0d06" stroke-width="2.2"/>
+    <path d="M892 202h38M892 216h38" stroke="#4a2912" stroke-width="2"/>
+    <!-- Cobalt & amber glass potion bottles -->
+    <circle cx="954" cy="210" r="17" fill="#3a6b8a" stroke="#1d0d06" stroke-width="2"/>
+    <rect x="948" y="186" width="12" height="10" rx="2" fill="#bd894d" stroke="#1d0d06" stroke-width="1.6"/>
+    <path d="M947 202c-2 5-2 10 0 13" stroke="#ccf2ff" stroke-width="1.8" opacity=".5" stroke-linecap="round"/>
+    <rect x="980" y="184" width="22" height="44" rx="6" fill="#b06b23" stroke="#1d0d06" stroke-width="2"/>
+    <rect x="985" y="176" width="12" height="9" rx="2" fill="#d49b57" stroke="#1d0d06" stroke-width="1.6"/>
+    <!-- Small hunter quiver with fletched arrows leaning on shelf -->
+    <g transform="rotate(14 1026 204)">
+      <path d="M1018 184h16l-3 44h-10z" fill="#6e3c1b" stroke="#1d0d06" stroke-width="2"/>
+      <path d="M1022 184v-16M1026 184v-19M1030 184v-15" stroke="#d9b273" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M1019 170l3-4 3 4M1023 167l3-4 3 4M1027 171l3-4 3 4" fill="#e8d8b0" stroke="#2e180a" stroke-width="1.1"/>
+    </g>
+    <!-- Small oak supply barrel on right shelf -->
+    <path d="M1048 178h34c5 12 5 36 0 50h-34c-5-14-5-38 0-50z" fill="#7c4723" stroke="#1d0d06" stroke-width="2.2"/>
+    <path d="M1044 191q21 3 42 0v5.5q-21 3-42 0zM1044 210q21 3 42 0v5.5q-21 3-42 0z" fill="#4f565c" stroke="#1b0d06" stroke-width="1.8"/>
+
+    <!-- MIDDLE SHELF: Wicker Herb & Berry Baskets, Coiled Rope & Earthenware Urns -->
+    <path d="M276 266h68l-8 42h-52z" fill="#8f6239" stroke="#1c0d06" stroke-width="2.2"/>
+    <path d="M280 278h60M282 292h56" stroke="#4f2f16" stroke-width="1.8"/>
+    <ellipse cx="310" cy="266" rx="28" ry="8" fill="#577d3b" stroke="#1c0d06" stroke-width="1.8"/>
+    <circle cx="300" cy="264" r="3.5" fill="#9bd65c"/><circle cx="316" cy="263" r="3.8" fill="#84c44b"/>
+    <path d="M1094 266h68l-8 42h-52z" fill="#8f6239" stroke="#1c0d06" stroke-width="2.2"/>
+    <path d="M1098 278h60M1100 292h56" stroke="#4f2f16" stroke-width="1.8"/>
+    <ellipse cx="1128" cy="266" rx="27" ry="8" fill="#9c422c" stroke="#1c0d06" stroke-width="1.8"/>
+    <circle cx="1120" cy="264" r="3.6" fill="#d96838"/><circle cx="1136" cy="263" r="3.5" fill="#c9522e"/>
+  </g>
+
+  <!-- Soft Interior Vignette & Eave Shadow -->
+  <rect x="244" y="114" width="952" height="306" fill="url('#warmInteriorLight')"/>
+  <rect x="244" y="122" width="952" height="66" fill="url('#eaveShadow')"/>
+
+  <!-- OPEN-AIR HANGING MERCHANT & HUNTER DECORATIONS silhouetted against the live sunlit village! -->
+  <!-- Left open bay: Detailed Woven Capture/Fishing Net with small wooden cork floats -->
+  <g opacity=".94">
+    <path d="M150 130l-52 114c28 20 74 20 102 0z" fill="#d9c29828" stroke="#422a15" stroke-width="2.8" stroke-linejoin="round"/>
+    <g stroke="#7d5c38" stroke-width="1.8" fill="none">
+      <path d="M132 170l42 12M118 202l68 15M106 230l86 12"/>
+      <path d="M140 150l-20 100M160 150l18 100M150 134v118"/>
+    </g>
+    <!-- Small cork net floats -->
+    <ellipse cx="104" cy="244" rx="5.5" ry="3.2" fill="#c78b4a" stroke="#361d0c" stroke-width="1.4"/>
+    <ellipse cx="150" cy="254" rx="5.5" ry="3.2" fill="#c78b4a" stroke="#361d0c" stroke-width="1.4"/>
+    <ellipse cx="196" cy="244" rx="5.5" ry="3.2" fill="#c78b4a" stroke="#361d0c" stroke-width="1.4"/>
+  </g>
+
+  <!-- Left Hanging Botanical & Herb Bundles tied with hemp twine -->
+  <g>
+    <!-- Primary lush sage & medicinal herb cluster -->
+    <path d="M260 124v30" stroke="#cf954a" stroke-width="3.4"/>
+    <path d="M260 152c-22 18-30 48-22 76 10-8 17-3 22 9 8-13 15-13 24-5 5-28-6-60-24-80z" fill="#4f7536" stroke="#1b1108" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M250 166l9 52M270 168l-9 50M260 160v60" stroke="#8cb858" stroke-width="2" opacity=".86" stroke-linecap="round"/>
+    <!-- Tiny golden chamomile blossoms tucked into herb bundle -->
+    <circle cx="246" cy="196" r="3" fill="#ffe985" stroke="#523710" stroke-width="1"/>
+    <circle cx="272" cy="204" r="2.8" fill="#ffe985" stroke="#523710" stroke-width="1"/>
+    <circle cx="258" cy="214" r="2.6" fill="#ffd970" stroke="#523710" stroke-width="1"/>
+    <path d="M250 154h20" stroke="#dfa75c" stroke-width="4" stroke-linecap="round"/>
+    <path d="M254 154l-5 15M266 154l5 13" stroke="#c48a42" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Secondary smaller dried lavender/mint sprig beside it -->
+    <path d="M294 124v22" stroke="#c78d44" stroke-width="2.6"/>
+    <path d="M294 146c-11 12-15 30-10 46 6-4 10-1 13 5 4-8 8-7 13-3 2-17-4-36-16-48z" fill="#6b8040" stroke="#1b1108" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M288 148h12" stroke="#d9a156" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Right open bay: Hanging Leather Hunter Pouches, Belt Flask & Rolled Map Scroll -->
+  <g>
+    <path d="M1156 124v32M1204 124v24M1248 124v28" stroke="#cf954a" stroke-width="3.2"/>
+    <!-- Large cinched leather hunter satchel -->
+    <path d="M1144 156h24l10 56c0 11-10 16-22 16s-22-5-22-16z" fill="#87532d" stroke="#1c0d06" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M1144 164h24" stroke="#e6ae60" stroke-width="3.2"/>
+    <path d="M1156 164l-6 14M1156 164l5 13" stroke="#d4994c" stroke-width="2" stroke-linecap="round"/>
+    <path d="M1149 174c-4 14-4 28 0 38" stroke="#b37442" stroke-width="1.8" opacity=".56" stroke-linecap="round"/>
+    <!-- Smaller tanned canvas supply pouch -->
+    <path d="M1194 148h20l7 42c0 8-7 12-17 12s-17-4-17-12z" fill="#9c653b" stroke="#1c0d06" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M1194 155h20" stroke="#e6ae60" stroke-width="2.8"/>
+    <!-- Small hanging glass canteen/potion flask in leather harness -->
+    <circle cx="1248" cy="174" r="14" fill="#4f8252" stroke="#1c0d06" stroke-width="2.2"/>
+    <path d="M1236 174h24M1248 160v28" stroke="#9e6734" stroke-width="2.6"/>
+    <rect x="1243" y="152" width="10" height="8" rx="2" fill="#c78e4a" stroke="#1c0d06" stroke-width="1.8"/>
+  </g>
+
+  <!-- Diagonal Sturdy Corner Timber Braces with Carved Wood Grain & Iron Bolts -->
+  <g stroke="#210f06" stroke-width="4" stroke-linejoin="round">
+    <path d="M68 258L216 116L252 116L68 294Z" fill="url('#braceWood')"/>
+    <path d="M80 266L226 126" stroke="#db9b5e" stroke-width="2.2" opacity=".52"/>
+    <path d="M1372 258L1224 116L1188 116L1372 294Z" fill="url('#braceWood')"/>
+    <path d="M1360 266L1214 126" stroke="#db9b5e" stroke-width="2.2" opacity=".52"/>
+    <!-- Pegged timber bolts securing braces -->
+    <circle cx="94" cy="250" r="4" fill="#5e4736" stroke="#1f0e06" stroke-width="1.8"/>
+    <circle cx="218" cy="130" r="4" fill="#5e4736" stroke="#1f0e06" stroke-width="1.8"/>
+    <circle cx="1346" cy="250" r="4" fill="#5e4736" stroke="#1f0e06" stroke-width="1.8"/>
+    <circle cx="1222" cy="130" r="4" fill="#5e4736" stroke="#1f0e06" stroke-width="1.8"/>
+  </g>
+
+  <!-- TWO TALL RUSTIC VERTICAL TIMBER POSTS AT FAR EDGES -->
+  <g stroke="#210f06" stroke-width="4.2" stroke-linejoin="round">
+    <path d="M28 58C28 34 76 34 76 58V420H28Z" fill="url('#timberV')"/>
+    <path d="M1364 58C1364 34 1412 34 1412 58V420H1364Z" fill="url('#timberV')"/>
+    <path d="M42 62v350M56 126v286M66 78v152M1378 62v350M1392 126v286M1402 78v152" stroke="#281106" stroke-width="2.2" opacity=".46" stroke-linecap="round"/>
+    <path d="M47 66v344M1383 66v344" stroke="#e5a76a" stroke-width="2" opacity=".46" stroke-linecap="round"/>
+  </g>
+
+  <!-- HEAVY HORIZONTAL CROSSBEAM with iron strap bands & wood grain -->
+  <g stroke="#210f06" stroke-width="4.2" stroke-linejoin="round">
+    <path d="M10 88H1430Q1438 88 1438 106Q1438 124 1430 124H10Q2 124 2 106Q2 88 10 88Z" fill="url('#timberH')"/>
+    <path d="M22 95H1418" stroke="#f0b776" stroke-width="2.5" opacity=".58" stroke-linecap="round"/>
+    <path d="M24 117H1416" stroke="#241006" stroke-width="2.8" opacity=".62" stroke-linecap="round"/>
+    <path d="M140 106h114M410 109h142M888 106h126M1180 109h112" stroke="#36180a" stroke-width="1.9" opacity=".44" stroke-linecap="round"/>
+  </g>
+
+  <!-- Shadow Cast Beneath Draped Canopy Overhang -->
+  <path d="M74 104H1366V134H74Z" fill="#0d0602" opacity=".36"/>
+
+  <!-- FULL-SPAN FOREST-GREEN & SAGE-OLIVE STRIPED CANOPY WITH WOVEN FABRIC FOLDS & SCALLOPED HEM -->
+  <g stroke="#162b14" stroke-width="3" stroke-linejoin="round">
+    <!-- Far Left Soft Side Drape -->
+    <path d="M158 0H186Q126 48 80 94C76 112 75 126 64 130C54 126 52 108 56 90Q106 44 158 0Z" fill="#214a25"/>
+    <!-- 12 Continuous Perspective Striped Canopy Panels with Deep Organic Scallops -->
+    <path d="M186 0H276Q230 48 184 94C184 136 80 136 80 94Q126 48 186 0Z" fill="url('#forestStripe')"/>
+    <path d="M276 0H368Q332 48 292 94C292 138 184 138 184 94Q230 48 276 0Z" fill="url('#sageStripe')"/>
+    <path d="M368 0H458Q432 48 400 94C400 138 292 138 292 94Q332 48 368 0Z" fill="url('#forestStripe')"/>
+    <path d="M458 0H546Q530 48 508 94C508 138 400 138 400 94Q432 48 458 0Z" fill="url('#sageStripe')"/>
+    <path d="M546 0H634Q626 48 614 94C614 138 508 138 508 94Q530 48 546 0Z" fill="url('#forestStripe')"/>
+    <path d="M634 0H720V94C720 138 614 138 614 94Q626 48 634 0Z" fill="url('#sageStripe')"/>
+    <path d="M720 0H806Q814 48 826 94C826 138 720 138 720 94Z" fill="url('#forestStripe')"/>
+    <path d="M806 0H894Q910 48 932 94C932 138 826 138 826 94Q814 48 806 0Z" fill="url('#sageStripe')"/>
+    <path d="M894 0H982Q1008 48 1040 94C1040 138 932 138 932 94Q910 48 894 0Z" fill="url('#forestStripe')"/>
+    <path d="M982 0H1072Q1108 48 1148 94C1148 138 1040 138 1040 94Q1008 48 982 0Z" fill="url('#sageStripe')"/>
+    <path d="M1072 0H1164Q1210 48 1256 94C1256 138 1148 138 1148 94Q1108 48 1072 0Z" fill="url('#forestStripe')"/>
+    <path d="M1164 0H1254Q1314 48 1360 94C1360 136 1256 136 1256 94Q1210 48 1164 0Z" fill="url('#sageStripe')"/>
+    <!-- Far Right Soft Side Drape -->
+    <path d="M1254 0H1282Q1334 44 1384 90C1388 108 1386 126 1376 130C1365 126 1364 112 1360 94Q1314 48 1254 0Z" fill="#214a25"/>
+
+    <!-- Woven cloth texture overlay + soft curved drape lighting -->
+    <path d="M158 0H1282Q1334 44 1384 90C1388 110 1380 130 1358 128C1306 140 1256 126 1202 132C1148 140 1094 126 1040 132C986 140 932 126 878 132C826 140 772 126 720 132C668 140 614 126 562 132C508 140 454 126 400 132C346 140 292 126 238 132C184 140 130 126 80 128C58 130 52 110 56 90Q106 44 158 0Z" fill="url('#canvasWeave')" stroke="none"/>
+    <path d="M158 0H1282Q1334 44 1384 90C1388 110 1380 130 1358 128C1306 140 1256 126 1202 132C1148 140 1094 126 1040 132C986 140 932 126 878 132C826 140 772 126 720 132C668 140 614 126 562 132C508 140 454 126 400 132C346 140 292 126 238 132C184 140 130 126 80 128C58 130 52 110 56 90Q106 44 158 0Z" fill="url('#canopyLight')" stroke="none"/>
+
+    <!-- Natural soft cloth fold shadows + sunlit ridge highlights -->
+    <path d="M88 94H1352" fill="none" stroke="#fff9d6" stroke-width="2.4" opacity=".28" stroke-linecap="round"/>
+    <g fill="none" stroke="#132914" stroke-width="3.2" opacity=".18" stroke-linecap="round">
+      <path d="M214 10Q166 52 114 90"/><path d="M304 10Q268 52 224 90"/>
+      <path d="M396 10Q368 52 332 90"/><path d="M486 10Q468 52 440 90"/>
+      <path d="M574 10Q562 52 546 90"/><path d="M780 10Q790 52 802 90"/>
+      <path d="M868 10Q886 52 910 90"/><path d="M956 10Q984 52 1016 90"/>
+      <path d="M1046 10Q1084 52 1126 90"/><path d="M1136 10Q1184 52 1232 90"/>
+    </g>
+    <g fill="none" stroke="#fffad6" stroke-width="2.2" opacity=".24" stroke-linecap="round">
+      <path d="M234 12Q186 52 136 88"/><path d="M324 12Q288 52 244 88"/>
+      <path d="M416 12Q388 52 352 88"/><path d="M506 12Q488 52 460 88"/>
+      <path d="M594 12Q582 52 566 88"/><path d="M760 12Q770 52 782 88"/>
+      <path d="M848 12Q866 52 890 88"/><path d="M936 12Q964 52 996 88"/>
+      <path d="M1026 12Q1064 52 1106 88"/><path d="M1116 12Q1164 52 1212 88"/>
+    </g>
+    <!-- Delicate stitched trim + subtle fold shadow between each scalloped tab -->
+    <g fill="none" stroke="#eaf5c6" stroke-width="1.6" stroke-dasharray="5 4" opacity=".46" stroke-linecap="round">
+      <path d="M92 108q40 20 80 0"/><path d="M196 109q42 20 84 0"/><path d="M304 109q42 20 84 0"/>
+      <path d="M412 109q42 20 84 0"/><path d="M520 109q41 20 82 0"/><path d="M626 109q41 20 82 0"/>
+      <path d="M732 109q41 20 82 0"/><path d="M838 109q41 20 82 0"/><path d="M944 109q42 20 84 0"/>
+      <path d="M1052 109q42 20 84 0"/><path d="M1160 109q42 20 84 0"/><path d="M1268 108q40 20 80 0"/>
+    </g>
+    <!-- Rope loops lashing the canopy outer corners to the timber posts -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M78 96Q62 84 52 98" stroke="#241106" stroke-width="7.5"/>
+      <path d="M78 96Q62 84 52 98" stroke="url('#ropeStrand')" stroke-width="4.4"/>
+      <path d="M1362 96Q1378 84 1388 98" stroke="#241106" stroke-width="7.5"/>
+      <path d="M1362 96Q1378 84 1388 98" stroke="url('#ropeStrand')" stroke-width="4.4"/>
+    </g>
+  </g>
+
+  <!-- Thick Braided X-Lashed Rope Knots Binding Outer Timber Posts to Crossbeam -->
+  <use href="#twistedLashing" transform="translate(52 106)"/>
+  <use href="#twistedLashing" transform="translate(1388 106)"/>
+
+  <!-- Two Warm Glowing Hanging Oil Lanterns Flanking BUY / SELL Tabs cleanly unobstructed -->
+  <use href="#lantern" transform="translate(342 120)"/>
+  <use href="#lantern" transform="translate(1098 120)"/>
+</svg>

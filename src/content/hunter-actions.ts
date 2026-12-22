@@ -1,0 +1,17 @@
+// Shared action IDs for player transitions and monster decisions.
+export const hunterAction = Object.freeze({rest: 'rest',
+hone: 'hone',
+drink: 'drink',
+hurt: 'hurt',
+stunned: 'stunned',
+faint: 'faint',
+set: 'set',
+draw: 'draw',
+mount: 'mount',
+hook: 'hook',
+guard: 'guard',
+charge: 'charge',
+equip: 'equip',
+roll: 'roll',
+helm: 'helm',
+plunge: 'plunge'} as const);

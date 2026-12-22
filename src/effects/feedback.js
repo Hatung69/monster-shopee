@@ -1,4 +1,5 @@
 import { activeEncounter, feedback, session } from '../game/state.js';
+import { hammer } from '../content/weapons.ts';
 import { PI, TAU, abs, clamp, cos, easeTo, floor, max, min, rnd, sin, smooth } from '../core/math.ts';
 
 function focusShot(t, r) {
@@ -13,14 +14,66 @@ function tell(str, t = 1.35) {
   feedback.hint = str;
   feedback.hintTime = t;
 }
-function slam(x, size) {
+export function terrainImpact(move, x, size, rage = false) {
+  const life = move === 'fireRain' ? 0.64 : 0.47;
+  feedback.fx.push({ type: 'terrainImpact', move, x, y: 0, size, rage, life, max: life });
+}
+function slam(x, size, mark = scar) {
   gust(x);
-  scar(x, size, false);
+  mark(x, size, false);
   dust(x, 47);
   burst(x, -5, 31, '#8a6152', 596, 'shard');
   ring(x, 0, size * 1.65, '#ffc12d', 0.41, 0.23);
   juice(x, -18, 19, 0.084, 1, true);
   feedback.flash = 0.26;
+}
+
+function mountImpact(x, y, dir, beat) {
+  const life = beat === 3 ? 0.51 : beat === 0 ? 0.29 : 0.26;
+  feedback.fx.push({ type: 'mount', x, y, dir, beat, life, max: life });
+}
+
+function hammerImpact(x, y, dir, move, level, counter) {
+  const meteor = move === 'meteor';
+  const lift = move === 'lift';
+  const clash = move === 'clash';
+  const air = move === 'plungeAir';
+  const land = move === 'plungeLand';
+  const life = meteor
+    ? hammer.meteor.rocks.lifetime
+    : clash
+      ? 0.32
+      : lift
+        ? 0.39
+        : air
+          ? 0.36
+          : land
+            ? 0.54
+            : 0.23 + 0.06 * level;
+  if (meteor) slam(x, 205, weaponScar);
+  else if (clash) {
+    juice(x, y, 16, hammer.golf.clashStop, dir, false);
+    burst(x, y, 19, '#8ceeff', 570);
+  } else if (!lift && !air && !land) {
+    weaponScar(x, 28 + level * 32);
+    dust(x, 2 + level * 5);
+    juice(x, -12, 2 + level * 3.2, 0.012 * level, dir, false);
+    if (level === 3) burst(x, -8, 14, '#956148', 425, 'shard');
+  }
+  const tint = move === 'slam' ? hammer.combo[level - 1].color : counter ? '#ffe499' : '#df94ff';
+  burst(x, y - 6, meteor ? 35 : 5 + level * 5, tint, meteor ? 580 : 210 + level * 82);
+  feedback.fx.push({ type: 'hammer', x, y, dir, level, move, counter, life, max: life });
+}
+
+function greatSwordImpact(x, dir, ribbon) {
+  gust(x);
+  weaponScar(x, 187);
+  dust(x, 27);
+  burst(x, -6, 27, '#875454', 535, 'shard');
+  ring(x, -2, 319, '#ff2649', 0.46, 0.18);
+  const life = 0.65;
+  feedback.fx.push({ type: 'greatImpact', x, y: 0, dir, size: 192, life, max: life, ribbon });
+  juice(x, -17, 17, 0.095, dir, false);
 }
 
 function gust(x) {
@@ -29,8 +82,11 @@ function gust(x) {
   feedback.windX = x;
 }
 
-function scar(x, size, burn) {
-  feedback.scars.push({ x, size, burn, t: 0, seed: floor(x * 11) });
+function weaponScar(x, size) {
+  scar(x, size, false, 1.5);
+}
+function scar(x, size, burn, lifetime = undefined) {
+  feedback.scars.push({ x, size, burn, lifetime, t: 0, seed: floor(x * 11) });
   if (feedback.scars.length > 90) feedback.scars.shift();
 }
 
@@ -131,10 +187,61 @@ function crescent(x, y, dir, r, color, angle, heavy) {
   });
 }
 
+const spiritEffectLife = { round: 0.42, iai: 0.87, dive: 0.36, helm: 0.92, plunge: 0.52, plungeAir: 0.36 };
+
+/** @param {keyof typeof spiritEffectLife} move */
+function spiritEffect(move, x, y, dir, level, detail = {}) {
+  const life = spiritEffectLife[move];
+  feedback.fx.push({ type: 'longSword', move, x, y, dir, level, life, max: life, ...detail });
+}
+
+const dualEffectLife = {
+  slash: 0.28,
+  counter: 0.44,
+  spinCut: 0.34,
+  demonStart: 0.48,
+  flurry: 0.32,
+  xFinisher: 0.58,
+  plungeAir: 0.4,
+  plungeLand: 0.44,
+};
+
+/** @param {keyof typeof dualEffectLife} move */
+function dualEffect(move, x, y, dir, detail = {}) {
+  const life = detail.heavy && move === 'slash' ? 0.42 : dualEffectLife[move];
+  feedback.fx.push({ type: 'dualBlades', move, x, y, dir, life, max: life, ...detail });
+}
+
+const greatPlungeLife = { plungeAir: 0.38, plungeLand: 0.56 };
+
+/** @param {keyof typeof greatPlungeLife} move */
+function greatSwordPlunge(move, x, y, dir) {
+  const life = greatPlungeLife[move];
+  feedback.fx.push({ type: 'greatPlunge', move, x, y, dir, life, max: life });
+}
+
+const chargeBladeEffectLife = {
+  slash1: 0.34,
+  slash2: 0.38,
+  thrust: 0.42,
+  perfectCounter: 0.58,
+  plungeAir: 0.38,
+  plungeLand: 0.68,
+  morph: 0.36,
+  saedSlam: 0.72,
+  saedPhial: 0.84,
+};
+
+/** @param {keyof typeof chargeBladeEffectLife} move */
+function chargeBladeEffect(move, x, y, dir, detail = {}) {
+  const life = chargeBladeEffectLife[move];
+  feedback.fx.push({ type: 'chargeBlade', move, x, y, dir, life, max: life, ...detail });
+}
+
 // Freeze simulation on contact while shake, punch-in and impact rays continue in real time.
-function juice(x, y, power, stop, dir, big) {
+function juice(x, y, power, stop, dir, big, shakeScale = 1) {
   feedback.hitstop = max(feedback.hitstop, stop);
-  feedback.shake = max(feedback.shake, power);
+  feedback.shake = max(feedback.shake, power * shakeScale);
   feedback.impact = { x, y, power, dir };
   feedback.punch = max(feedback.punch, power * 0.0024);
   if (big) feedback.flare = 0.22;
@@ -158,14 +265,21 @@ function updateEffects(dt) {
   }
   feedback.fx = feedback.fx.filter((f) => f.life > 0).slice(-500);
   if (feedback.wave && (feedback.wave.t += dt) > 0.95) feedback.wave = null;
-  for (let a of feedback.scars) a.t += dt;
+  feedback.scars = feedback.scars.filter((mark) => {
+    mark.t += dt;
+    return mark.lifetime == null || mark.t < mark.lifetime;
+  });
   feedback.numbers = feedback.numbers.filter((v) => (v.t += dt) < 0.9);
   feedback.notices = feedback.notices.filter((v) => (v.t += dt) < v.d);
   for (const q of session.partDebris) {
     if (q.landed) continue;
     const wing = q.kind === 'wing';
     const tail = q.kind === 'tail';
-    const ground = wing ? -43 : tail ? -17 : (q.kind === 'headScale' ? -18 : -39) * q.scale;
+    const ground = wing
+      ? -43
+      : tail
+        ? -17
+        : (q.kind === 'headScale' ? -18 : q.kind === 'noseHorn' ? -17 : -39) * q.scale;
     const padding = wing ? 177 : 29;
     q.vy += dt * 1010;
     const x = q.x + q.vx * dt;
@@ -219,11 +333,19 @@ export {
   ring,
   juice,
   crescent,
+  spiritEffect,
+  dualEffect,
+  chargeBladeEffect,
   number,
   slam,
+  greatSwordImpact,
+  greatSwordPlunge,
+  mountImpact,
+  hammerImpact,
   flutterLeaves,
   dust,
   scar,
+  weaponScar,
   updateEffects,
   weatherStep,
 };

@@ -1,0 +1,1322 @@
+/* Handcrafted Fantasy RPG Hunter Shop UI — Leather, Brushed Wood, Torn Stitched Parchment */
+
+#shopDialog {
+  padding: 0;
+  margin: 0 auto auto;
+  border: none;
+  background: transparent;
+  color: #361b0c;
+  width: min(95vw, 192dvh);
+  max-width: 97vw;
+  height: min(96dvh, 55.5vw);
+  max-height: 97dvh;
+  overflow: visible;
+  font-family: var(--ui-font);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(10px, min(1.01vw, 1.8dvh), 21px);
+}
+
+#shopDialog::backdrop {
+  background: radial-gradient(ellipse at 50% 48%, #1a120a18 0%, #0d090548 72%, #0504037c 100%);
+  backdrop-filter: blur(1.5px);
+}
+
+.shop-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 1.25em 0.9em;
+  overflow: visible;
+  filter: drop-shadow(0 20px 36px #0000008c);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #shopDialog[open] .shop-stage {
+    animation: shop-stage-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes shop-stage-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.982);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+/* Full-Span Illustrated Wooden Market Stall Backdrop (Forest-Sage Canopy + Open Timber Gables + Rich Shelves + Lanterns) */
+.shop-stall-bg {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 24.5em;
+  background: url(../assets/shop/stall-backdrop.svg) center top / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Lower continuous outer timber posts + warmly lit recessed wooden stall shelving behind the 3 panels */
+.shop-stage::before {
+  content: '';
+  position: absolute;
+  inset: 22.8em 1.9% 0.85em;
+  z-index: 0;
+  background:
+    linear-gradient(90deg, #210f06 0%, #76421f 0.65%, #b06e3e 1.65%, #7d4721 2.85%, #220f06 3.55%, transparent 3.65%),
+    linear-gradient(270deg, #210f06 0%, #76421f 0.65%, #b06e3e 1.65%, #7d4721 2.85%, #220f06 3.55%, transparent 3.65%),
+    linear-gradient(90deg, transparent 0 15.8%, #1a0c05 15.8% 16.2%, transparent 16.2% 83.8%, #1a0c05 83.8% 84.2%, transparent 84.2%),
+    repeating-linear-gradient(180deg, transparent 0 4.8em, #1a0c05aa 4.8em 5.05em, #5c351c99 5.05em 5.45em, #16090388 5.45em 5.6em),
+    url(../assets/shop/tex-wood.svg) 0 0 / 220px 220px repeat,
+    radial-gradient(ellipse at 50% 30%, #4d2e19 0%, #301a0d 62%, #1a0c06 100%);
+  background-clip: border-box, border-box, border-box, content-box, content-box, content-box;
+  padding: 0 15.8%;
+  box-shadow: inset 0 22px 34px #090401cc;
+  border-radius: 0 0 10px 10px;
+  pointer-events: none;
+}
+
+/* Warm restrained amber lantern glow halos flanking BUY / SELL tabs */
+.shop-lantern-glow {
+  position: absolute;
+  top: 6.4em;
+  width: 9.8em;
+  height: 9.8em;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6bf99 0%, #f5b43c44 42%, #cf741914 68%, transparent 78%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.shop-lantern-glow--left {
+  left: 18.7%;
+}
+
+.shop-lantern-glow--right {
+  right: 18.7%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shop-lantern-glow {
+    animation: shop-lantern-pulse 3.8s ease-in-out infinite alternate;
+  }
+  .shop-lantern-glow--right {
+    animation-delay: 1.5s;
+  }
+  @keyframes shop-lantern-pulse {
+    from {
+      opacity: 0.68;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 0.96;
+      transform: scale(1.05);
+    }
+  }
+}
+
+/* Top Header Row: Hanging Gold Tag | Grand Carved SHOP Sign | Hanging Esc Close Tag */
+.shop-topbar {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.8em;
+  padding: 2.05em 1.2% 0;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.shop-topbar > * {
+  pointer-events: auto;
+}
+
+/* Wide Stitched Leather Gold Tag physically hung from the wooden crossbeam (fits up to 1,000,000 G cleanly!) */
+.shop-gold {
+  position: absolute;
+  top: 5.55em;
+  left: 5.8%;
+  z-index: 4;
+  min-width: 12.6em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.52em;
+  padding: 2.72em 1.45em 0.72em 1.25em;
+  background: url(../assets/shop/gold-tag.svg) center top / 100% 100% no-repeat;
+  color: #fff3d1;
+  white-space: nowrap;
+  filter: drop-shadow(0 5px 8px #0000007a);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.shop-gold svg {
+  width: 1.55em;
+  height: 1.55em;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 2px #240f05aa);
+}
+
+.shop-gold strong {
+  font: 700 1.22em/1 var(--ui-font);
+  letter-spacing: 0.025em;
+  text-shadow: 0 2px 2px #200c04;
+}
+
+.shop-sign {
+  grid-column: 2;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 27.4em;
+  height: 7.45em;
+  margin-top: -1.15em;
+  padding: 0.88em 4.8em 0.56em;
+  background: url(../assets/shop/sign-shop.svg) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 10px 14px #00000094);
+}
+
+.shop-sign h2 {
+  margin: 0;
+  font: 400 2.95em/1 var(--pop);
+  letter-spacing: 0.08em;
+  color: transparent;
+  background: linear-gradient(180deg, #fffdf0 12%, #fce4a6 56%, #dfa148 96%);
+  background-clip: text;
+  -webkit-text-stroke: 0.035em #2b1005;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0.055em 0.085em #1e0a03cc);
+}
+
+/* Symmetrical Hanging Stitched Leather Close Tag — hitbox matches ONLY the leather patch pixel-for-pixel! */
+.shop-close-group {
+  position: absolute;
+  top: 7.45em;
+  right: 5.8%;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.shop-close-btn {
+  position: relative;
+  isolation: isolate;
+  pointer-events: auto;
+  min-width: 11.4em;
+  height: 3.1em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.52em;
+  padding: 0 1.35em;
+  border: none;
+  background: none;
+  color: #fff3d1;
+  font: 700 1.08em/1 var(--ui-font);
+  letter-spacing: 0.025em;
+  text-shadow: 0 2px 2px #220e05;
+  white-space: nowrap;
+  filter: drop-shadow(0 5px 8px #0000007a);
+  cursor: pointer;
+  transition: filter 0.16s ease, transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Visual leather plaque + 2 hanging ropes extending upward onto the wooden crossbeam without inflating button hitbox */
+.shop-close-btn::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 162%;
+  z-index: -1;
+  background: url(../assets/shop/gold-tag.svg) center bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.shop-close-btn kbd {
+  padding: 0.18em 0.5em;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3c1e0e, #241007);
+  border: 1.5px solid #dba55c;
+  color: #fce6ad;
+  font: 700 0.84em/1 var(--ui-font);
+  box-shadow:
+    inset 0 1px 0 #7a4b2566,
+    0 1.5px 2px #160803aa;
+}
+
+.shop-close-btn:hover,
+.shop-close-btn:focus-visible {
+  filter: drop-shadow(0 7px 11px #0000008c) brightness(1.15);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.shop-close-btn:focus-visible {
+  filter: drop-shadow(0 0 7px #f5d882) drop-shadow(0 7px 11px #0000008c) brightness(1.15);
+}
+
+.shop-close-btn:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* BUY / SELL Medieval Carved Banner Tabs — empty flanks pass clicks through to hanging header tags */
+.shop-tabs-bar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.42em 0 1.45em;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.shop-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  pointer-events: auto;
+}
+
+.shop-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.46em;
+  min-width: 10.6em;
+  height: 2.35em;
+  padding: 0 1.85em;
+  border: none;
+  background: url(../assets/shop/tab-idle.svg) center / 100% 100% no-repeat;
+  color: #f2dab0;
+  font: 400 1.74em/1 var(--pop);
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 3px #230e04;
+  filter: drop-shadow(0 5px 8px #00000084);
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease, color 0.18s ease;
+}
+
+.shop-tab svg {
+  width: 0.98em;
+  height: 0.98em;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 2px #240f0588);
+}
+
+.shop-tab:hover,
+.shop-tab:focus-visible {
+  transform: translateY(-2.5px) scale(1.02);
+  filter: drop-shadow(0 8px 12px #00000088) brightness(1.1);
+  outline: none;
+}
+
+.shop-tab:focus-visible {
+  filter: drop-shadow(0 0 8px #f5d882) brightness(1.12);
+}
+
+.shop-tab:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.shop-tab.active {
+  background-image: url(../assets/shop/tab-active.svg);
+  color: #fffbe6;
+  text-shadow:
+    0 2px 0 #572406,
+    0 3px 6px #290f03;
+  filter:
+    drop-shadow(0 0 13px #f5bc4272)
+    drop-shadow(0 6px 10px #00000086);
+}
+
+/* Main 3-Column Body — Preserved Proportions (~23% Categories | ~48% Supplies | ~29% Item Details) */
+.shop-body {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 23fr 47.8fr 29.2fr;
+  gap: 1.05em;
+  padding: 0.15em 0.9% 0;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.shop-panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  filter: drop-shadow(0 13px 22px #0000008c);
+}
+
+/* Raised Carved Panel Header Plaques */
+.shop-panel-header {
+  position: relative;
+  z-index: 5;
+  align-self: center;
+  margin: -1.18em 0 0;
+  min-width: 12.6em;
+  height: 2.68em;
+  padding: 0 2.2em;
+  display: inline-grid;
+  place-items: center;
+  background: url(../assets/shop/panel-header.svg) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 4px 6px #0000008c);
+  white-space: nowrap;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.shop-panel-header span {
+  font: 400 1.14em/1 var(--pop);
+  letter-spacing: 0.07em;
+  color: #fff2cc;
+  text-shadow: 0 2px 2px #240e04;
+}
+
+/* LEFT PANEL — CATEGORIES: Burnished Stitched Saddle-Leather Board with 4 Round Brass Rivets */
+.shop-categories {
+  padding: 0 1.48em 1.25em;
+  gap: 0.5em;
+  border-radius: 13px;
+  background:
+    url(../assets/shop/tex-leather.svg) 0 0 / 220px 220px repeat,
+    radial-gradient(ellipse at 50% 24%, #ad6f4066, transparent 62%),
+    linear-gradient(180deg, #8c522a 0%, #6f3d1c 55%, #522911 100%);
+  box-shadow:
+    inset 0 16px 26px #220d04b4,
+    inset 0 -16px 26px #1c0a03bc,
+    inset 10px 0 18px #240e056e,
+    inset -10px 0 18px #240e056e;
+}
+
+.shop-categories::after {
+  content: '';
+  position: absolute;
+  inset: -0.15em;
+  z-index: 2;
+  border-image: url(../assets/shop/panel-leather.svg) 46 / 1.9em stretch;
+  pointer-events: none;
+}
+
+.shop-categories .shop-panel-header {
+  margin: -0.78em 0 0;
+  min-width: 13.6em;
+  height: 3.15em;
+  padding: 0 2.2em 0.16em;
+  background-image: url(../assets/shop/header-leather.svg);
+  filter: drop-shadow(0 4px 6px #0000006c);
+}
+
+.shop-categories .shop-panel-header span {
+  font-size: 1.18em;
+  letter-spacing: 0.065em;
+  color: #fff5d8;
+  text-shadow: 0 2px 2px #261005;
+}
+
+#shopCategories {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85em;
+  margin-top: 0.95em;
+  padding-inline: 0.1em;
+  overflow: visible;
+}
+
+#shopDialog[data-tab='sell'] #shopCategories {
+  gap: 0.62em;
+  margin-top: 0.72em;
+}
+
+#shopDialog[data-tab='sell'] .shop-cat-btn {
+  height: 3.18em;
+  font-size: 1.24em;
+  padding-inline: 2.05em 1.15em;
+  border-image-width: 0 1.59em;
+}
+
+#shopDialog[data-tab='sell'] .shop-cat-icon {
+  width: 1.88em;
+  height: 1.88em;
+}
+
+/* Official Project Secondary Button for Category List — generous lush sizing filling the leather board cleanly */
+.shop-cat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.82em;
+  width: 100%;
+  height: 3.32em;
+  padding-inline: 2.15em 1.2em;
+  border-image-width: 0 1.66em;
+  color: #faedd0;
+  font: 700 1.38em/1.1 var(--ui-font);
+  letter-spacing: 0.015em;
+  text-align: left;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+}
+
+.shop-cat-btn:enabled:hover,
+.shop-cat-btn:focus-visible {
+  transform: translateY(-1.5px);
+  filter: var(--button-shadow) brightness(1.18);
+  outline: none;
+}
+
+.shop-cat-btn:focus-visible {
+  filter: var(--button-shadow) brightness(1.18) drop-shadow(0 0 6px #f5d882);
+}
+
+.shop-cat-btn:enabled:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* Active Category: Golden-lit Secondary button matching exact notched leather + brass stud silhouette */
+.shop-cat-btn.active {
+  border-image-source: url(../assets/shop/cat-active.svg);
+  color: #fffce8;
+  text-shadow:
+    0 2px 2px #4d1e04,
+    0 0 8px #ffe48a66;
+  filter: var(--button-shadow) drop-shadow(0 0 10px #ffe07a78);
+}
+
+.shop-cat-icon {
+  display: grid;
+  place-items: center;
+  width: 2.02em;
+  height: 2.02em;
+  flex-shrink: 0;
+  filter: brightness(1.07) saturate(1.08) drop-shadow(0 2px 3px #1a0a03a8);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.shop-cat-btn:hover .shop-cat-icon,
+.shop-cat-btn.active .shop-cat-icon {
+  transform: scale(1.06);
+  filter: brightness(1.13) saturate(1.12) drop-shadow(0 2px 5px #1a0a03bb);
+}
+
+.shop-cat-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Bottom Pouch Capacity Carved Plaque */
+.shop-capacity-wrap {
+  position: relative;
+  z-index: 3;
+  margin-top: auto;
+  padding-top: 0.9em;
+  flex-shrink: 0;
+}
+
+.shop-capacity-wrap::before {
+  content: '';
+  position: absolute;
+  top: 0.28em;
+  left: 0.5em;
+  right: 0.5em;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #240f05bb 15%, #240f05bb 85%, transparent);
+  box-shadow: 0 1px 0 #e0a5693c;
+}
+
+.shop-capacity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.58em;
+  min-height: 3.48em;
+  padding: 0.52em 1.02em;
+  background: url(../assets/shop/pouch-plaque.svg) center / 100% 100% no-repeat;
+  color: #f7e6c0;
+  font: 700 1em/1 var(--ui-font);
+  letter-spacing: 0.04em;
+  text-shadow: 0 1.5px 2px #1c0b04;
+  filter: drop-shadow(0 3px 5px #00000048);
+}
+
+.shop-capacity svg {
+  width: 1.95em;
+  height: 1.95em;
+  flex-shrink: 0;
+  filter: brightness(1.08) drop-shadow(0 2px 3px #1a0a03a8);
+}
+
+.shop-capacity strong {
+  color: #ffe7a3;
+}
+
+/* CENTER PANEL — SUPPLIES / ITEM INVENTORY: Rugged Rope-Lashed Timber Frame + Exact 3×3 Viewport */
+.shop-grid-panel {
+  padding: 0 1.5em 1.4em;
+  border-radius: 10px;
+  background:
+    url(../assets/shop/tex-wood.svg) 0 0 / 240px 240px repeat,
+    radial-gradient(ellipse at 50% 42%, #422413 0%, #281409 72%, #190b04 100%);
+  box-shadow:
+    inset 0 16px 30px #0a0401e0,
+    inset 0 -14px 26px #0a0401d4;
+}
+
+.shop-grid-panel::after {
+  content: '';
+  position: absolute;
+  inset: -0.45em;
+  z-index: 4;
+  border-image: url(../assets/shop/panel-rope.svg) 64 / 2.65em stretch;
+  pointer-events: none;
+}
+
+/* Container-query scroll viewport guarantees EXACTLY 3 complete visible rows with ZERO peeking/clipped Row 4! */
+.shop-grid-viewport {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 0.8em;
+  container-type: size;
+}
+
+#shopGrid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: calc((100cqh - 2em) / 3);
+  align-content: start;
+  gap: 0.72em;
+  padding: 0.28em 0.45em;
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
+  scrollbar-color: #c9924d #1c0d06;
+  scrollbar-width: thin;
+}
+
+.shop-empty {
+  grid-column: 1 / -1;
+  padding: 4.5em 1.5em;
+  text-align: center;
+  color: #f0d9b1;
+  font: 600 1.05em/1.4 var(--ui-font);
+  background: #211007cc;
+  border-radius: 8px;
+  border: 1.5px dashed #a8733d;
+}
+
+/* Torn-Edge Stitched Parchment Item Card — Rock-steady on hover (no card zoom -> zero scroll bounce!) */
+.shop-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.04em;
+  height: 100%;
+  min-height: 0;
+  padding: 0.72em 0.94em 1.22em;
+  border: none;
+  border-radius: 8px;
+  scroll-snap-align: start;
+  background:
+    url(../assets/shop/tex-parchment.svg) 0 0 / 220px 220px repeat,
+    radial-gradient(ellipse at 50% 42%, #fdf5de 0%, #eedab0 62%, #cfa86b 100%);
+  box-shadow:
+    inset 0 0 26px #78481d66,
+    inset 0 2px 3px #fff8e399,
+    0 6px 12px #00000084;
+  color: #321809;
+  cursor: pointer;
+  transition: filter 0.16s ease, box-shadow 0.18s ease;
+}
+
+/* Bold Chunky Hand-Sewn Stitching Inset Around Torn Parchment Face (đường chỉ may bản to!) */
+.shop-card::before {
+  content: '';
+  position: absolute;
+  inset: 0.82em;
+  z-index: 1;
+  border: 2.8px dashed #704019d9;
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.shop-card.selected::before {
+  border-color: #b57c1de6;
+}
+
+/* Torn-Edge Parchment Border + 4 Round Hammered Brass Corner Rivets */
+.shop-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-image: url(../assets/shop/card-parchment.svg) 52 / 2.05em stretch;
+  pointer-events: none;
+}
+
+/* Keep card bounds fixed on hover/focus/select so #shopGrid scrollbar NEVER jumps! */
+.shop-card:hover,
+.shop-card:focus-visible {
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 0 20px #fff4cc66,
+    0 0 12px #fff2ba44,
+    0 6px 12px #00000084;
+  outline: none;
+}
+
+.shop-card:active {
+  filter: brightness(0.98);
+}
+
+/* Selected Card: Glowing Emerald-Green Frame + Torn Gold-Edged Parchment + 4 Glowing Corner Rivets */
+.shop-card.selected {
+  background:
+    url(../assets/shop/tex-parchment.svg) 0 0 / 220px 220px repeat,
+    radial-gradient(ellipse at 50% 42%, #fffce8 0%, #f7e6b7 62%, #dbb672 100%);
+  box-shadow:
+    inset 0 0 22px #7ce07058,
+    inset 0 0 12px #fae0824a,
+    0 0 16px #5ed96c7a,
+    0 0 7px #c2ffa66c,
+    0 6px 12px #00000084;
+}
+
+.shop-card.selected::after {
+  inset: -1px;
+  border-image: url(../assets/shop/card-selected.svg) 52 / 2.12em stretch;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shop-card.selected {
+    animation: shop-selected-glow 2.9s ease-in-out infinite alternate;
+  }
+  @keyframes shop-selected-glow {
+    from {
+      box-shadow:
+        inset 0 0 18px #7ce07048,
+        inset 0 0 10px #fae0823d,
+        0 0 14px #54d16268,
+        0 0 6px #baff9e52,
+        0 8px 15px #0000007c;
+    }
+    to {
+      box-shadow:
+        inset 0 0 24px #7ce07066,
+        inset 0 0 13px #fae0825a,
+        0 0 22px #6ce87a96,
+        0 0 10px #ccffb378,
+        0 8px 16px #00000084;
+    }
+  }
+}
+
+/* Stock pill (Sell tab) */
+.shop-card__stock {
+  position: absolute;
+  z-index: 3;
+  top: 0.88em;
+  left: 0.94em;
+  padding: 0.14em 0.5em;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #5e331a, #3c1e0c);
+  border: 1.5px solid #d4a056;
+  color: #fce9b5;
+  font: 700 0.78em/1.1 var(--ui-font);
+  box-shadow: 0 2px 4px #00000054;
+}
+
+/* Large Centered Hand-Drawn Item Illustration — scales up smoothly with bright white halo glow on hover! */
+.shop-card__art {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 6.1em;
+  max-height: 6.1em;
+  margin-top: 0.06em;
+}
+
+/* Compact, ultra-soft feathered warm-white glow behind item icon on hover / selection */
+.shop-card__art::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffffd8 0%, #fffbe67a 32%, #fff8d426 58%, transparent 82%);
+  filter: blur(8px);
+  opacity: 0;
+  transform: scale(0.82);
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.shop-card.selected .shop-card__art::before {
+  opacity: 0.45;
+  transform: scale(0.92);
+}
+
+.shop-card:hover .shop-card__art::before,
+.shop-card:focus-visible .shop-card__art::before {
+  opacity: 0.92;
+  transform: scale(1.04);
+}
+
+.shop-card__art svg {
+  position: relative;
+  z-index: 1;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  filter: drop-shadow(0 4px 5px #3c200d42);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+}
+
+.shop-card.selected .shop-card__art svg {
+  transform: scale(1.05);
+}
+
+.shop-card:hover .shop-card__art svg,
+.shop-card:focus-visible .shop-card__art svg {
+  transform: scale(1.16);
+  filter: drop-shadow(0 0 6px #ffffff88) drop-shadow(0 4px 5px #3c200d38);
+}
+
+/* Simple Dusty Pasted Yellow Paper Price Tag (tem giấy vàng dán lên bụi bặm!) */
+.shop-card__price {
+  position: absolute;
+  z-index: 3;
+  right: 1.08em;
+  bottom: 2.86em;
+  padding: 0.16em 0.58em;
+  border-radius: 2px;
+  background:
+    url(../assets/shop/tex-parchment.svg) 0 0 / 120px 120px repeat,
+    linear-gradient(172deg, #f2d985 0%, #dfc063 58%, #c7a044 100%);
+  border: 1.4px solid #78521f;
+  color: #301707;
+  font: 700 0.8em/1.15 var(--ui-font);
+  letter-spacing: 0.015em;
+  transform: rotate(-2.4deg);
+  box-shadow:
+    inset 0 1px 0 #fff7d199,
+    inset 0 -1px 2px #78521f44,
+    1px 2.5px 3.5px #381e0c54;
+}
+
+/* Tiny dusty translucent tape strip pasting the paper price tag onto the card */
+.shop-card__price::before {
+  content: '';
+  position: absolute;
+  top: -0.26em;
+  left: 50%;
+  width: 1.4em;
+  height: 0.42em;
+  transform: translateX(-50%) rotate(3.5deg);
+  background: #fff6d4a8;
+  border: 0.8px solid #9e783855;
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+/* Raised Item Name with Comfortable Breathing Room Above Bottom Stitch/Border */
+.shop-card__name {
+  position: relative;
+  z-index: 3;
+  width: 88%;
+  margin-bottom: 0.06em;
+  text-align: center;
+  font: 700 0.98em/1.15 var(--ui-font);
+  color: #301608;
+  text-shadow: 0 1px 0 #fdf4dc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* RIGHT PANEL — ITEM DETAILS: Torn-Edge Parchment Board with Bold Heavy Stitching & 4 Rope-Lashed Corners */
+.shop-detail {
+  padding: 2.15em 2.15em 1.85em;
+  border-radius: 10px;
+  background:
+    url(../assets/shop/tex-parchment.svg) 0 0 / 240px 240px repeat,
+    radial-gradient(ellipse at 50% 28%, #fdf5de 0%, #ecd6a7 62%, #c99e60 100%);
+  box-shadow:
+    inset 0 0 42px #78481d68,
+    inset 0 2px 4px #fff8e38c,
+    0 12px 22px #00000084;
+  color: #34190a;
+}
+
+/* Bold Chunky Hand-Sewn Stitching Inset Around Detail Parchment (đường chỉ may bản to!) */
+.shop-detail::before {
+  content: '';
+  position: absolute;
+  inset: 1.48em;
+  z-index: 1;
+  border: 3px dashed #704019d2;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+/* Hand-hewn wooden frame + TORN parchment edge cutouts + 4 braided hemp rope corner bindings */
+.shop-detail::after {
+  content: '';
+  position: absolute;
+  inset: -0.45em;
+  z-index: 4;
+  border-image: url(../assets/shop/panel-parchment.svg) 72 / 2.85em stretch;
+  pointer-events: none;
+}
+
+#shopDetailContent {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.48em;
+  height: 100%;
+  min-height: 0;
+}
+
+#shopDetailEmpty {
+  position: relative;
+  z-index: 2;
+  margin: auto;
+  color: #6b4628;
+  font-weight: 700;
+  text-align: center;
+}
+
+.shop-detail__title {
+  margin: 0.06em 0 0;
+  font: 400 1.85em/1.05 var(--pop);
+  letter-spacing: 0.04em;
+  color: #301407;
+  text-shadow: 0 1px 0 #fdf4dc;
+}
+
+.shop-detail__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  font: 700 0.92em/1.1 var(--ui-font);
+  color: #522e16;
+}
+
+.shop-detail__cat-icon {
+  display: inline-grid;
+  place-items: center;
+}
+
+.shop-detail__cat-icon svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+/* Square Carved Wooden & Antique-Bronze Showcase Frame for Selected Item Art */
+.shop-detail__art-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 12.6em;
+  height: 12.6em;
+  margin: 0.2em 0;
+  border-radius: 6px;
+  background:
+    url(../assets/shop/tex-parchment.svg) 0 0 / 180px 180px repeat,
+    radial-gradient(circle at 50% 45%, #fffbe8 0%, #ecd29e 66%, #c79a58 100%);
+  box-shadow:
+    inset 0 9px 24px #45220b62,
+    inset 0 -3px 8px #fff5d958,
+    0 7px 16px #00000042;
+  flex-shrink: 0;
+}
+
+.shop-detail__art-box::after {
+  content: '';
+  position: absolute;
+  inset: -0.22em;
+  border-image: url(../assets/shop/portrait-frame.svg) 68 / 3.05em stretch;
+  pointer-events: none;
+}
+
+.shop-detail__art-box svg {
+  width: 9em;
+  height: 9em;
+  filter: drop-shadow(0 6px 6px #3b200e48);
+}
+
+/* Handcrafted Miniature Parchment & Bronze Pill Labels for Price & Pouch Capacity */
+.shop-detail__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em 0.55em;
+  width: 100%;
+  margin-top: 0.08em;
+}
+
+.shop-detail__stats span {
+  padding: 0.34em 0.8em;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ecd5a6d9 0%, #d4b074d9 100%);
+  border: 1.6px solid #966a35;
+  box-shadow:
+    inset 0 1px 0 #fff8de99,
+    inset 0 -1px 2px #6b431b33,
+    0 2px 4px #3d200b26;
+  font: 700 0.88em/1.15 var(--ui-font);
+  color: #3a1d0c;
+  white-space: nowrap;
+}
+
+.shop-detail__desc {
+  margin: 0.18em 0 0;
+  min-height: 2.8em;
+  padding: 0 0.35em;
+  font: 600 0.91em/1.44 var(--ui-font);
+  color: #472711;
+}
+
+/* Unified, Balanced Carved Wood & Antique-Bronze Quantity Control (- [qty] + | MAX) */
+.shop-qty-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 0.28em;
+}
+
+.shop-qty-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  height: 2.55em;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #2b1408;
+  border: 2px solid #220e05;
+  box-shadow:
+    0 0 0 1.5px #d49d5299,
+    0 4px 8px #00000044;
+}
+
+.shop-qty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border: none;
+  background:
+    url(../assets/shop/tex-wood.svg) 0 0 / 120px 120px repeat,
+    linear-gradient(180deg, #9c6134 0%, #70401e 56%, #4e2811 100%);
+  color: #fff3d1;
+  font: 700 0.92em/1 var(--ui-font);
+  text-shadow: 0 1px 2px #210d05;
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.14s ease;
+}
+
+.shop-qty-btn--step {
+  width: 2.55em;
+  padding: 0;
+  box-shadow:
+    inset 0 1.5px 0 #f7cf8860,
+    inset 0 -2px 3px #210d0577;
+}
+
+.shop-qty-btn--step svg {
+  width: 0.92em;
+  height: 0.92em;
+  filter: drop-shadow(0 1px 1px #1f0c04);
+}
+
+#shopQty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.6em;
+  height: 100%;
+  padding: 0 0.65em;
+  border-inline: 1.5px solid #220e05;
+  background:
+    url(../assets/shop/tex-wood.svg) 0 0 / 120px 120px repeat,
+    linear-gradient(180deg, #341a0c 0%, #4d2915 100%);
+  box-shadow:
+    inset 0 3px 6px #00000088,
+    inset 0 -1px 0 #d49a5244;
+  color: #fff7dd;
+  font: 700 1.08em/1 var(--ui-font);
+  text-align: center;
+}
+
+.shop-qty-btn--max {
+  height: 2.55em;
+  padding: 0 1.05em;
+  border-radius: 8px;
+  border: 2px solid #220e05;
+  background:
+    url(../assets/shop/tex-wood.svg) 0 0 / 120px 120px repeat,
+    linear-gradient(180deg, #b87a38 0%, #875020 55%, #5c3111 100%);
+  box-shadow:
+    0 0 0 1.5px #e0ad5e99,
+    inset 0 1.5px 0 #ffebb066,
+    inset 0 -2px 3px #26100588,
+    0 4px 8px #00000044;
+  color: #fff6d9;
+  font: 700 0.88em/1 var(--ui-font);
+  letter-spacing: 0.06em;
+}
+
+.shop-qty-btn:disabled {
+  opacity: 0.48;
+  filter: saturate(0.55);
+  cursor: default;
+}
+
+.shop-qty-btn:not(:disabled):hover,
+.shop-qty-btn:not(:disabled):focus-visible {
+  filter: brightness(1.16);
+  outline: none;
+}
+
+.shop-qty-btn--max:not(:disabled):hover,
+.shop-qty-btn--max:not(:disabled):focus-visible {
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 0 0 1.5px #f5d182,
+    inset 0 1.5px 0 #fff2c488,
+    0 6px 10px #00000050;
+}
+
+.shop-qty-btn:not(:disabled):focus-visible {
+  outline: 2px solid #f0d791;
+  outline-offset: 2px;
+}
+
+.shop-qty-btn:not(:disabled):active {
+  filter: brightness(0.95);
+  transform: scale(0.96);
+}
+
+/* Total Gold Price Line */
+.shop-total {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42em;
+  font: 700 1.02em/1 var(--ui-font);
+  letter-spacing: 0.03em;
+  color: #3f1f0c;
+  margin: 0.24em 0 0.18em;
+}
+
+.shop-total svg {
+  width: 1.3em;
+  height: 1.3em;
+  filter: drop-shadow(0 1.5px 2px #3b1e0c44);
+}
+
+.shop-total strong {
+  color: #6b3208;
+  font-size: 1.18em;
+  text-shadow: 0 1px 0 #fdf4dc;
+}
+
+/* Official Project Primary Button for BUY NOW / SELL NOW (clearly gray when disabled / insufficient gold) */
+.shop-cta-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.shop-cta {
+  width: 100%;
+  font-size: 1.38em;
+  height: 2.45em;
+  padding-inline: 1.55em;
+  letter-spacing: 0.04em;
+}
+
+/* Emerald-green edition of the Primary button for BUY NOW */
+.shop-cta--buy {
+  border-image: url(../assets/shop/cta-buy.svg) 0 160 fill / 0 2.3em stretch;
+}
+
+.shop-cta--buy > span {
+  -webkit-text-stroke: 0.045em #133b1a;
+  filter: drop-shadow(0 0.045em 0 #0f3015) drop-shadow(0 0.04em 0.05em #091f0d);
+}
+
+.shop-cta--compact {
+  font-size: 1.04em;
+  height: 3.1em;
+  padding-inline: 1.35em;
+  letter-spacing: 0.02em;
+}
+
+.shop-cta:disabled {
+  filter: var(--button-shadow) grayscale(1) brightness(0.76) contrast(0.92);
+  opacity: 0.92;
+  cursor: default;
+}
+
+.shop-cta:disabled > span {
+  background: linear-gradient(#e6e6e6 20%, #bdbdbd 65%, #9a9a9a);
+  background-clip: text;
+  -webkit-text-stroke: 0.045em #2e2e2e;
+  filter: drop-shadow(0 0.04em 0 #262626);
+}
+
+.shop-feedback {
+  width: 100%;
+  padding: 0.3em 0.55em;
+  border-radius: 6px;
+  background: #2b592bd9;
+  border: 1.2px solid #96dc8488;
+  color: #f4fce8;
+  font: 700 0.8em/1.25 var(--ui-font);
+}
+
+/* Tactile Game-Feel Pop Feedback */
+@media (prefers-reduced-motion: no-preference) {
+  .shop-pop {
+    animation: shop-pop-kf 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .shop-gold-pop {
+    animation: shop-gold-kf 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes shop-pop-kf {
+    0% {
+      transform: scale(0.92);
+      filter: brightness(1.18);
+    }
+    55% {
+      transform: scale(1.045);
+      filter: brightness(1.06);
+    }
+    100% {
+      transform: scale(1);
+      filter: brightness(1);
+    }
+  }
+  @keyframes shop-gold-kf {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.08);
+      filter: brightness(1.18);
+    }
+    100% {
+      transform: scale(1);
+      filter: brightness(1);
+    }
+  }
+}
+
+/* Responsive Scaling for Narrow / Compact Screens */
+@media (max-width: 1080px) {
+  #shopDialog {
+    width: 97vw;
+    height: min(96dvh, 72vw);
+    font-size: clamp(9.5px, 1.22vw, 14px);
+  }
+  .shop-body {
+    grid-template-columns: 22fr 47fr 31fr;
+    gap: 0.8em;
+  }
+  #shopGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shop-sign {
+    min-width: 19.5em;
+  }
+}
+
+@media (max-width: 720px) {
+  #shopDialog {
+    width: 98vw;
+    height: 96dvh;
+    font-size: 12px;
+  }
+  .shop-stage {
+    padding: 0 0.6em 0.8em;
+  }
+  .shop-stage::before {
+    inset: 10em 0.4em 0.4em;
+    padding: 0;
+  }
+  .shop-topbar {
+    grid-template-columns: 1fr auto;
+    padding-top: 1.5em;
+  }
+  .shop-gold,
+  .shop-close-group {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+  }
+  .shop-gold,
+  .shop-close-btn {
+    min-width: 0;
+    height: auto;
+    padding: 0.6em 1em;
+  }
+  .shop-close-btn::before {
+    height: 100%;
+  }
+  .shop-sign,
+  .shop-lantern-glow {
+    display: none;
+  }
+  .shop-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .shop-grid-viewport {
+    container-type: normal;
+  }
+  #shopGrid {
+    grid-auto-rows: 11.5em;
+  }
+  #shopCategories {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .shop-cat-btn {
+    width: auto;
+    flex: 1 1 auto;
+  }
+}

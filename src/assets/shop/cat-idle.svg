@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="82" viewBox="0 0 280 82" preserveAspectRatio="none">
+  <defs>
+    <!-- Thin brushed/scratched wooden slat (thanh gỗ mỏng xước phay có viền nhỏ) -->
+    <linearGradient id="slatBorder" x2="0" y2="1">
+      <stop stop-color="#c98e52"/>
+      <stop offset=".45" stop-color="#875026"/>
+      <stop offset="1" stop-color="#42200b"/>
+    </linearGradient>
+    <linearGradient id="slatFace" x2="0" y2="1">
+      <stop stop-color="#875029"/>
+      <stop offset=".2" stop-color="#6e3e1d"/>
+      <stop offset=".75" stop-color="#522b12"/>
+      <stop offset="1" stop-color="#3b1d0a"/>
+    </linearGradient>
+  </defs>
+  <!-- Soft recessed shadow on leather backing -->
+  <rect x="6" y="7" width="268" height="71" rx="8" fill="#180802" opacity=".4"/>
+  <!-- Slim crisp wooden outer border (viền nhỏ) -->
+  <rect x="4" y="4" width="272" height="72" rx="8" fill="url('#slatBorder')" stroke="#210e05" stroke-width="3"/>
+  <!-- Thin brushed oak slat body -->
+  <rect x="8.5" y="8.5" width="263" height="63" rx="5" fill="url('#slatFace')" stroke="#291206" stroke-width="1.6"/>
+  <!-- Subtle top bevel highlight -->
+  <path d="M16 11.5H264" stroke="#e0a86a" stroke-width="1.3" opacity=".45" stroke-linecap="round"/>
+  <!-- Prominent fine brushed/scratched horizontal wood grain streaks (vân xước phay) -->
+  <g fill="none" stroke="#240e04" stroke-linecap="round">
+    <path d="M14 20h62M98 21h94M212 19h52" stroke-width="1.2" opacity=".46"/>
+    <path d="M16 31q58-2 116 1t132-1" stroke-width="1.35" opacity=".42"/>
+    <path d="M14 42h84M116 43h72M206 41h58" stroke-width="1.15" opacity=".48"/>
+    <path d="M18 53q64 2 128-1.5t116 1.5" stroke-width="1.3" opacity=".4"/>
+    <path d="M16 63h76M114 62h96M224 64h40" stroke-width="1.2" opacity=".44"/>
+    <!-- Fine diagonal planing scratches & nicks -->
+    <path d="M52 16l18 4M154 27l24-3M228 48l19 4M86 58l22-3M194 17l15 3" stroke-width="1.05" opacity=".42"/>
+  </g>
+  <!-- Fine pale warm brushed highlight streaks (xước phay sáng) -->
+  <g fill="none" stroke="#ebba7c" stroke-linecap="round">
+    <path d="M22 21.5h48M112 22.5h68M218 20.5h36" stroke-width=".9" opacity=".24"/>
+    <path d="M24 43.5h66M126 44.5h56M214 42.5h44" stroke-width=".9" opacity=".22"/>
+    <path d="M28 64.5h58M132 63.5h68M54 17.5l16 3.5M156 28.5l22-2.5" stroke-width=".85" opacity=".22"/>
+  </g>
+  <path d="M14 68.5H266" stroke="#1e0b04" stroke-width="1.6" opacity=".52" stroke-linecap="round"/>
+</svg>

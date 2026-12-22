@@ -5,30 +5,9 @@
   top: 2.5vh;
   width: 18.6em;
   font: 600 var(--actions-unit) / 1.12 var(--ui-font);
-  filter: drop-shadow(0 3px 5px #021a1a9c);
   color: #fff9e8;
   white-space: nowrap;
   text-shadow: 0 2px 2px #061510;
-}
-#actions::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, #06171147, #081d1ce0 14%, #061711e8 84%, #061711b3);
-  clip-path: polygon(
-    4% 0,
-    97% 0,
-    100% 5%,
-    100% 95%,
-    97% 100%,
-    4% 100%,
-    0 94%,
-    3% 66%,
-    0 48%,
-    3% 30%,
-    1% 12%
-  );
-  z-index: -1;
 }
 .attacks,
 .tools {
@@ -233,4 +212,73 @@
   to {
     opacity: 1;
   }
+}
+
+#practiceStats {
+  position: absolute;
+  left: 50%;
+  top: 2.2%;
+  translate: -50% 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.65em;
+  color: #ffe7bd;
+  font: 700 clamp(13px, 1.25vw, 22px) var(--ui-font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.52em 1.55em;
+  text-shadow: 0 2px 3px #071814;
+  text-align: center;
+}
+#practiceStats[hidden] {
+  display: none;
+}
+#practiceStats .damage-label {
+  color: #f3d7a8;
+  font-size: 0.86em;
+}
+#practiceDamage {
+  color: #ff4545;
+  font-size: 1.32em;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 10px #ff2e2ecc,
+    0 0 20px #ff5a1f88,
+    0 2px 3px #160406;
+  transition:
+    transform 0.14s ease-out,
+    color 0.14s ease-out,
+    text-shadow 0.14s ease-out;
+}
+#practiceStats[data-blink='true'] #practiceDamage {
+  color: #ff8e7a;
+  transform: scale(1.16);
+  text-shadow:
+    0 0 14px #ff3b3b,
+    0 0 28px #ff7b29e0,
+    0 0 40px #ffd27a99,
+    0 2px 3px #160406;
+  animation: damageBlink 0.24s ease-out;
+}
+@keyframes damageBlink {
+  0% {
+    color: #fff2cc;
+    transform: scale(1.28);
+  }
+  55% {
+    color: #ff5b5b;
+    transform: scale(1.14);
+  }
+  100% {
+    color: #ff7a66;
+    transform: scale(1.16);
+  }
+}
+
+#actions .tools:has(#weaponKey[hidden]) #itemKey {
+  grid-column: 1 / -1;
+}
+.tools:has(#weaponKey[hidden])::before {
+  bottom: 50%;
 }

@@ -6,11 +6,18 @@ import { abs, clamp, max, min, mix } from './math.ts';
 function resize() {
   let w = innerWidth,
     h = innerHeight;
-  viewport.dpr = Math.min(
-    viewport.lowFX ? 1.18 : 2,
-    devicePixelRatio || 1,
-    (viewport.lowFX ? 1330 : 2350) / Math.max(w, h),
-  );
+  const street = session.mode === 'village';
+  viewport.dpr = street
+    ? Math.min(
+        viewport.lowFX ? 1 : 2,
+        devicePixelRatio || 1,
+        (viewport.lowFX ? 1600 : 3200) / Math.max(w, h),
+      )
+    : Math.min(
+        viewport.lowFX ? 1 : 2,
+        devicePixelRatio || 1,
+        (viewport.lowFX ? 1280 : 2350) / Math.max(w, h),
+      );
   canvas.width = Math.round(w * viewport.dpr);
   canvas.height = Math.round(h * viewport.dpr);
   viewport.unit = min(w / 1600, h / 850);
@@ -30,10 +37,16 @@ function cameraStep(dt) {
   if (p.action === 'mount' || p.action === 'hook') target = mix(target, b.x - 42 * b.f, 0.72);
   if (p.action === 'charge' && p.level > 1) target = mix(target, p.x, 0.16);
   if (session.mode === 'ending' && b.hp <= 0) target = mix(target, b.x - 96 * b.f, 0.76);
-  let z = 1 + 0.12 * clamp((980 - d) / 690 + (p.action === 'charge' ? 0.39 : 0)) * (1 - session.rig.air);
+  let z =
+    1 +
+    0.12 * clamp((980 - d) / 690 + (p.action === 'charge' ? 0.39 : 0)) * (1 - (session.rig.air ?? 0));
+  if (session.training) {
+    target = clamp(913 + (p.x - 775) * 0.55, cameraLeft, cameraRight);
+    z = 0.9;
+  }
   viewport.cam.x = mix(viewport.cam.x, target, 1 - Math.exp(-dt * 5.4));
   viewport.cam.z = mix(viewport.cam.z, z, 1 - Math.exp(-dt * 4.5));
-  let gy = viewport.H * 0.752;
+  const gy = viewport.H * 0.72;
   let span = max(abs(viewport.cam.x - b.x) + 515, abs(viewport.cam.x - p.x) + 162);
   let fit = min(
     viewport.W / 1410,
@@ -46,4 +59,16 @@ function cameraStep(dt) {
   viewport.cam.gy = gy + min(26, 70 * feedback.focus.time);
 }
 
-export { resize, cameraStep };
+// Rendering and pointer input must use the same zoom, recoil and camera shake.
+function battleTransform() {
+  const { cam, W } = viewport;
+  const z = cam.base * (cam.z + feedback.punch);
+  const sx =
+    W * 0.5 -
+    cam.x * z +
+    feedback.shake * (0.75 * Math.sin(session.time * 134) + 0.32 * feedback.impact.dir);
+  const sy = cam.gy + feedback.shake * 0.49 * Math.cos(session.time * 183);
+  return { sx, sy, z };
+}
+
+export { resize, cameraStep, battleTransform };

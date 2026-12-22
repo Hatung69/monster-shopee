@@ -5,7 +5,7 @@ import { tickBrowser as tick } from '../src/game/browser-step.js';
 import { controls, feedback, session } from '../src/game/state.js';
 import { setMove } from '../src/wyvern/brain.js';
 import { skeleton } from '../src/wyvern/skeleton.js';
-import { makeWorld } from '../src/world/forest.js';
+import { makeWorld } from '../src/world/arenas/verdant/forest.js';
 import { syncMenu } from '../src/ui/menus.js';
 import { titleScene } from '../src/scenes/title.js';
 import { start } from '../src/game/encounter.js';
@@ -76,7 +76,7 @@ test('Every weapon, art, wall slam and trap works in either direction', () => {
       if (i === 5) {
         hurt(33, session.boss.x);
         assert.equal(session.player.hp, MAX_HP);
-        assert.equal(session.player.action, 'riposte');
+        assert.equal(session.player.action, 'perfectCounter');
       }
       controls.keys.secondary = false;
       advance(121);

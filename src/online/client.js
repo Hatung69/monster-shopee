@@ -3,7 +3,7 @@ import { mix } from '../core/math.ts';
 import { feedback, session, viewport, withHunter } from '../game/state.js';
 import { clearInput } from '../input/buffer.js';
 import { motionState, animateHunter } from '../hunter/motion.js';
-import { skeleton } from '../wyvern/skeleton.js';
+import { bossModel } from '../bosses/registry.js';
 import { panels } from '../ui/panels.js';
 import { updatePartyHud } from '../ui/party-hud.js';
 import { result } from '../ui/results.js';
@@ -310,10 +310,16 @@ function applyOnlineView(dt) {
   session.stats = view.stats;
   session.bolts = view.bolts;
   session.partDebris = view.partDebris;
+  session.hazards = view.hazards ?? view.boss.hazards ?? [];
   session.snare = view.snare;
   session.boss = { ...view.boss, x: mix(a.boss.x, b.boss.x, blend), y: mix(a.boss.y, b.boss.y, blend) };
+  // Unwrapped stride cycles follow the same interpolation as world position.
+  for (const key of ['stride', 'gaitWeight', 'gallop']) {
+    if (a.boss[key] != null && b.boss[key] != null)
+      session.boss[key] = mix(a.boss[key], b.boss[key], blend);
+  }
   if (a.boss.move === b.boss.move) session.boss.t = mix(a.boss.t, b.boss.t, blend);
-  session.rig = skeleton(session.boss, session.time, false, view.aimY);
+  session.rig = bossModel().skeleton(session.boss, session.time, false, view.aimY);
   Object.assign(feedback, view.effects);
   // The local motion pass may emit footstep particles on top of the received effects.
   feedback.fx = view.effects.fx.slice();
@@ -368,7 +374,7 @@ function bindOnline() {
   $('coopJoin').addEventListener('click', () => join('join'));
   $('coopStart').addEventListener('click', () => {
     snapshotAt = performance.now();
-    send({ type: 'begin' });
+    send({ type: 'begin', encounterId: session.encounterId });
   });
   $('coopCancel').addEventListener('click', () => {
     if (!joinedSocket || socket?.readyState !== WebSocket.OPEN) {

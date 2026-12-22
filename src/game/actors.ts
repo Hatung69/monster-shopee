@@ -1,11 +1,18 @@
-import { MAX_HP, encounter, supplies, weaponEdge } from '../content/balance.ts';
+import { hunterAction } from '../content/hunter-actions.ts';
+import { MAX_HP, supplies, weaponEdge } from '../content/balance.ts';
 import { ARMS } from '../content/weapons.ts';
 import { getEncounter } from '../content/encounters.ts';
-import type { Attack, Fireball, FireRainTarget } from '../wyvern/patterns.ts';
+import type { Provisions } from './profile.ts';
+export { createBossState } from './boss-state.ts';
+export { createWyvern } from '../wyvern/actor.ts';
 
 // Return a new object graph for each hunt. No timer, broken part, or status
 // may be carried over from the previous encounter.
-export function createHunter(weapon: number, x: number = getEncounter().hunterSpawn) {
+export function createHunter(
+  weapon: number,
+  x: number = getEncounter().hunterSpawn,
+  issued: Provisions = supplies,
+) {
   if (!Number.isInteger(weapon) || !ARMS[weapon]) throw new RangeError('Unknown weapon slot');
   return {
     x,
@@ -13,24 +20,31 @@ export function createHunter(weapon: number, x: number = getEncounter().hunterSp
     vy: 0,
     vx: 0,
     f: 1,
+    aimAngle: null as number | null,
     hp: MAX_HP,
     trail: MAX_HP,
     drain: 0,
     st: 100,
     inv: 0,
+    invSpan: 0,
     spirit: 0,
     spiritHits: 0,
     at: 0,
-    action: 'rest',
+    action: hunterAction.rest as string,
+    items: {} as Record<string, number>,
+    itemCooldowns: {} as Record<string, number>,
+    buffs: {} as Record<string, { amount: number; seconds: number; duration: number }>,
+    debuffs: {} as Record<string, { amount: number; seconds: number; duration: number }>,
+    bomb: null as null | { x: number; y: number; f: number; age: number; power: number; radius: number },
     duration: 1,
     charge: 0,
     level: 0,
     combo: 0,
     chain: 0,
-    potions: supplies.potions,
+    potions: issued.potions,
     potCD: 0,
     podCD: 0,
-    pods: supplies.flashPods,
+    pods: issued.flashPods,
     regen: 0,
     boost: 0,
     boostT: 0,
@@ -38,6 +52,8 @@ export function createHunter(weapon: number, x: number = getEncounter().hunterSp
     glint: 0,
     rollF: 1,
     heal: 0,
+    recovery: 0,
+    recoveryClock: 0,
     weapon,
     ls: weapon === 1,
     sharps: Array<number>(ARMS.length).fill(weaponEdge.max),
@@ -47,12 +63,15 @@ export function createHunter(weapon: number, x: number = getEncounter().hunterSp
     demon: false,
     run: 0,
     skid: 0,
-    traps: supplies.traps,
+    traps: issued.traps,
     perfect: false,
     poison: 0,
     burn: 0,
+    burnClock: 0,
+    poisonClock: 0,
     dizzy: 0,
     ward: 0,
+    wardSpan: 0,
     wounds: 0,
     evades: 0,
     rides: 0,
@@ -65,57 +84,5 @@ export function createHunter(weapon: number, x: number = getEncounter().hunterSp
     static: 0,
     trace: [] as { x: number; dir: number; age: number; step: number }[],
     intent: 0,
-  };
-}
-export function createWyvern(x: number = getEncounter().bossSpawn) {
-  const life = encounter.hp;
-  return {
-    x,
-    y: 0,
-    f: 1,
-    max: life,
-    hp: life,
-    trail: life,
-    move: 'wait',
-    t: 0,
-    d: 1.25,
-    turn: 0,
-    part: '',
-    blink: 0,
-    broken: { head: false, wings: false, tail: false },
-    partHP: { head: 1, wings: 1, tail: 1 },
-    rage: false,
-    trapX: 0,
-    caught: 0,
-    rainTargets: [] as FireRainTarget[],
-    fireballs: [] as Fireball[],
-    roarCD: 0,
-    step: 0,
-    chain: 0,
-    done: false,
-    land: false,
-    hazards: [
-      { x: 388, sign: 1, t: -1 },
-      { x: 1752, sign: -1, t: -1 },
-    ],
-    walls: { '1': 0, '-1': 0 },
-    energy: encounter.energy,
-    ko: 0,
-    wound: { head: 0, tail: 0, body: 0, wings: 0 },
-    cut: { head: 0, tail: 0, body: 0, wings: 0 },
-    stain: { head: 0, tail: 0, body: 0, wings: 0 },
-    history: [] as Attack[],
-    tired: 0,
-    slip: 0,
-    stride: 0,
-    lunge: 171,
-    finalRush: false,
-    venom: 0,
-    shock: 0,
-    recent: 0,
-    aimDir: 0,
-    wingCD: 0,
-    sway: 0,
-    limp: 0,
   };
 }

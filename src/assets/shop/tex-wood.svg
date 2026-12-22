@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <!-- Rich hand-painted walnut & warm oak fiber grain -->
+    <filter id="woodFiber" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.24" numOctaves="4" seed="14"/>
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 0.12
+        0 0 0 0 0.05
+        0 0 0 0 0.015
+        0 0 0 0.38 0"/>
+    </filter>
+    <filter id="woodWarmth" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.11" numOctaves="3" seed="29"/>
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 0.88
+        0 0 0 0 0.56
+        0 0 0 0 0.25
+        0 0 0 0.16 0"/>
+    </filter>
+  </defs>
+  <rect width="256" height="256" filter="url('#woodFiber')"/>
+  <rect width="256" height="256" filter="url('#woodWarmth')"/>
+  <!-- Subtle plank tone variation bands -->
+  <rect x="0" y="0" width="256" height="64" fill="#a86632" opacity=".06"/>
+  <rect x="0" y="64" width="256" height="64" fill="#2c1306" opacity=".07"/>
+  <rect x="0" y="128" width="256" height="64" fill="#c47d42" opacity=".05"/>
+  <rect x="0" y="192" width="256" height="64" fill="#220e04" opacity=".08"/>
+  <!-- Hand-carved horizontal plank seams with deep umber grooves & warm top catchlights -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M0 64Q72 62.5 144 64.5T256 63.5" stroke="#180903" stroke-width="2" opacity=".46"/>
+    <path d="M0 66Q72 64.5 144 66.5T256 65.5" stroke="#eba968" stroke-width="1.1" opacity=".2"/>
+    <path d="M0 128Q84 129.5 168 127.5T256 128.5" stroke="#180903" stroke-width="2" opacity=".44"/>
+    <path d="M0 130Q84 131.5 168 129.5T256 130.5" stroke="#eba968" stroke-width="1.1" opacity=".18"/>
+    <path d="M0 192Q66 190.5 148 193T256 191.5" stroke="#180903" stroke-width="2" opacity=".46"/>
+    <path d="M0 194Q66 192.5 148 195T256 193.5" stroke="#eba968" stroke-width="1.1" opacity=".2"/>
+  </g>
+  <!-- Flowing organic wood grain waves, swirling knots & aged chisel nicks -->
+  <g fill="none" stroke="#1c0b04" stroke-linecap="round">
+    <path d="M0 24Q56 18 118 27T256 22" stroke-width="1.5" opacity=".34"/>
+    <path d="M0 44Q78 49 156 41T256 46" stroke-width="1.2" opacity=".28"/>
+    <path d="M0 86Q64 79 138 90T256 84" stroke-width="1.5" opacity=".32"/>
+    <path d="M0 108Q82 114 166 104T256 110" stroke-width="1.2" opacity=".26"/>
+    <path d="M0 152Q68 145 142 156T256 149" stroke-width="1.5" opacity=".34"/>
+    <path d="M0 174Q80 179 160 170T256 176" stroke-width="1.2" opacity=".26"/>
+    <path d="M0 214Q62 208 134 218T256 212" stroke-width="1.5" opacity=".34"/>
+    <path d="M0 238Q88 242 172 234T256 239" stroke-width="1.2" opacity=".28"/>
+    <!-- Wood knots with concentric grain rings -->
+    <ellipse cx="186" cy="94" rx="16" ry="5" stroke-width="1.4" opacity=".26"/>
+    <ellipse cx="186" cy="94" rx="8" ry="2.4" stroke-width="1.2" opacity=".32"/>
+    <ellipse cx="64" cy="222" rx="14" ry="4.4" stroke-width="1.4" opacity=".25"/>
+    <ellipse cx="64" cy="222" rx="6.5" ry="2" stroke-width="1.2" opacity=".3"/>
+    <ellipse cx="132" cy="34" rx="11" ry="3.4" stroke-width="1.2" opacity=".2"/>
+    <!-- Fine rustic tool marks & small timber pegs -->
+    <path d="M34 50l20-3M204 164l24-3M84 140l18 2M152 244l22-2" stroke-width="1.1" opacity=".28"/>
+  </g>
+  <!-- Warm sunlit oak grain edge glints -->
+  <g fill="none" stroke="#f0b572" stroke-linecap="round">
+    <path d="M0 26Q56 20 118 29T256 24" stroke-width="1" opacity=".17"/>
+    <path d="M0 88Q64 81 138 92T256 86" stroke-width="1" opacity=".16"/>
+    <path d="M0 154Q68 147 142 158T256 151" stroke-width="1" opacity=".17"/>
+    <path d="M0 216Q62 210 134 220T256 214" stroke-width="1" opacity=".16"/>
+  </g>
+</svg>

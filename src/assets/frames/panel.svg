@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2=".8" y2=".7">
+      <stop stop-color="#ffe8ac"/><stop offset=".25" stop-color="#be925d"/>
+      <stop offset=".58" stop-color="#885b34"/><stop offset=".83" stop-color="#d5ac6a"/>
+      <stop offset="1" stop-color="#714823"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#fff4b9"/><stop offset=".32" stop-color="#d0a970"/>
+      <stop offset=".7" stop-color="#997044"/><stop offset="1" stop-color="#614123"/>
+    </linearGradient>
+    <radialGradient id="stud" cx=".37" cy=".28" r=".72">
+      <stop stop-color="#ffe3a1"/><stop offset=".48" stop-color="#bd8c54"/>
+      <stop offset=".8" stop-color="#82502a"/><stop offset="1" stop-color="#58391c"/>
+    </radialGradient>
+    <g id="side">
+      <path d="M20 1H180V11H20Z" fill="#24160d"/>
+      <path d="M20 3H180V9H20Z" fill="url('#edge')"/>
+      <path d="M20 12H180" stroke="#e6cb9b" stroke-opacity=".57" stroke-width="1.6"/>
+    </g>
+    <g id="corner">
+      <path d="M2 57V8Q2 2 8 2H57L47 13H38L33 18Q19 19 18 33L13 38V47Z" fill="url('#gold')" stroke="#2f1d11" stroke-width="3"/>
+      <path d="M4 50V8Q4 4 8 4H52L48 8H9V45Z" fill="#ffe4a8"/>
+      <path d="M4 51 11 45V37L16 32Q17 17 32 16L37 11H47L51 7H35L29 12Q12 13 12 29L7 35Z" fill="#644221"/>
+      <path d="M12 42V36L16 32Q18 17 32 16L37 12H44L39 14L34 19Q20 19 19 34Z" fill="#e7b773"/>
+      <circle cx="15" cy="15" r="6.8" fill="#ecc78b"/>
+      <circle cx="15" cy="14" r="5.4" stroke="#4a2f1c" stroke-width="1.7" fill="url('#stud')"/>
+    </g>
+  </defs>
+  <use href="#side"/>
+  <use href="#side" transform="rotate(90 100 100)"/>
+  <use href="#side" transform="rotate(180 100 100)"/>
+  <use href="#side" transform="rotate(270 100 100)"/>
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(200) scale(-1 1)"/>
+  <use href="#corner" transform="translate(0 200) scale(1 -1)"/>
+  <use href="#corner" transform="translate(200 200) scale(-1)"/>
+</svg>

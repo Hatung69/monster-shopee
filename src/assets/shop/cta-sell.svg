@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="88" viewBox="0 0 380 88" preserveAspectRatio="none">
+  <defs>
+    <!-- Rich layered amber-terracotta handcrafted wooden plaque for SELL NOW -->
+    <linearGradient id="amberWood" x2="0" y2="1">
+      <stop stop-color="#f2aa49"/>
+      <stop offset=".18" stop-color="#cf7620"/>
+      <stop offset=".68" stop-color="#9c4b12"/>
+      <stop offset=".94" stop-color="#6e2e0a"/>
+      <stop offset="1" stop-color="#4f1e06"/>
+    </linearGradient>
+    <linearGradient id="goldFrame" x2="0" y2="1">
+      <stop stop-color="#fff4b8"/>
+      <stop offset=".34" stop-color="#dea243"/>
+      <stop offset=".78" stop-color="#945b1d"/>
+      <stop offset="1" stop-color="#59310d"/>
+    </linearGradient>
+    <radialGradient id="sellRivet" cx=".3" cy=".28" r=".72">
+      <stop stop-color="#fff9db"/>
+      <stop offset=".48" stop-color="#e3a649"/>
+      <stop offset="1" stop-color="#4e260c"/>
+    </radialGradient>
+    <g id="arrowWing">
+      <path d="M4 44L38 9H64L36 44L64 79H38Z" fill="url('#goldFrame')" stroke="#200d05" stroke-width="4.2" stroke-linejoin="round"/>
+      <path d="M13 44L39 16H51L29 44L51 72H39Z" fill="none" stroke="#fff4c4" stroke-width="1.6" opacity=".7"/>
+      <path d="M22 44L39 26L51 44L39 62Z" fill="#ffd66b" stroke="#542808" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="39.8" cy="44.9" r="4.1" fill="#1b0b04" opacity=".48"/>
+      <circle cx="39" cy="44" r="4" fill="url('#sellRivet')" stroke="#381a08" stroke-width="1.6"/>
+      <circle cx="37.8" cy="42.8" r="1.2" fill="#fffce8"/>
+    </g>
+  </defs>
+  <path d="M16 44L46 9H334L364 44L334 79H46Z" fill="url('#goldFrame')" stroke="#200d05" stroke-width="4.8" stroke-linejoin="round"/>
+  <path d="M32 44L55 16H325L348 44L325 72H55Z" fill="url('#amberWood')" stroke="#471d06" stroke-width="2.6" stroke-linejoin="round"/>
+  <g fill="none" stroke="#5c2306" stroke-linecap="round" opacity=".26">
+    <path d="M68 31q88-2 176 1M92 56q82 2 164-1" stroke-width="1.4"/>
+  </g>
+  <path d="M58 19.5H322" stroke="#fff5cc" stroke-width="2.4" opacity=".62" stroke-linecap="round"/>
+  <path d="M56 23.5H324M56 64.5H324" stroke="#ffe9ab" stroke-width="1.6" stroke-dasharray="6.5 3.5" opacity=".74"/>
+  <use href="#arrowWing"/>
+  <use href="#arrowWing" transform="translate(380) scale(-1 1)"/>
+</svg>

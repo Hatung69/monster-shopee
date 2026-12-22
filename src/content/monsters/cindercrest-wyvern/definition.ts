@@ -1,0 +1,63 @@
+import { monsterConditions } from '../conditions.ts';
+import { multipliers, breakThreshold, toppleDuration } from './parts.ts';
+import type { BossProfile } from '../../encounter-types.ts';
+export const encounter = {
+  ...monsterConditions,
+  hp: 23700,
+  resistance: 1.22,
+  attackSpeed: 1.86,
+  energy: 240,
+  agitatedAt: 0.75,
+  enrageAt: 0.5,
+  finalRushAt: 0.2,
+  roarInterval: 29,
+};
+
+export const cindercrest = {
+  id: 'cindercrest-wyvern',
+  name: 'Cindercrest Wyvern',
+  stars: 4,
+  species: 'wyvern',
+  resistances: { fire: 0.8, water: -0.25, ice: -0.2 },
+  partResistances: { head: { ice: -0.35 }, wings: { water: -0.4 } },
+  element: 'fire',
+  attackElements: {
+    fire: 'fire',
+    fireRain: 'fire',
+    infernalTail: 'fire',
+    magmaEruption: 'fire',
+    cinderNova: 'fire',
+  },
+  stagger: { threshold: 1350, decay: 80, duration: 0.45, cooldown: 6, moves: ['bite', 'tail', 'fire'] },
+  model: 'wyvern',
+  behavior: 'cindercrest',
+  ...encounter,
+  multipliers,
+  breakThreshold,
+  toppleDuration,
+  roles: { head: 'head', high: 'wings', rear: 'tail', sever: 'tail' },
+  attacks: [
+    'bite',
+    'tail',
+    'dive',
+    'fire',
+    'fireRain',
+    'stomp',
+    'charge',
+    'roar',
+    'wingBlast',
+    'infernalTail',
+    'magmaEruption',
+    'cinderNova',
+  ],
+  ailments: {
+    fire: 'burn',
+    fireRain: 'burn',
+    infernalTail: 'burn',
+    magmaEruption: 'burn',
+    cinderNova: 'burn',
+    tail: 'venom',
+    roar: 'dizzy',
+    stomp: 'static',
+  } as const,
+} satisfies BossProfile;

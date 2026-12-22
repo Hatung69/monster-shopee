@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="118" viewBox="0 0 280 118" preserveAspectRatio="none">
+  <defs>
+    <!-- Wide burnished stitched saddle-leather hanging tag (fits up to 1,000,000 G cleanly without stretching ropes!) -->
+    <linearGradient id="leatherPatch" x2="0" y2="1">
+      <stop stop-color="#a86736"/>
+      <stop offset=".24" stop-color="#874e25"/>
+      <stop offset=".76" stop-color="#613316"/>
+      <stop offset="1" stop-color="#45210c"/>
+    </linearGradient>
+    <linearGradient id="ropeCord" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#7d4a1d"/>
+      <stop offset=".32" stop-color="#e3a852"/>
+      <stop offset=".55" stop-color="#fff0b3"/>
+      <stop offset=".8" stop-color="#c4863c"/>
+      <stop offset="1" stop-color="#693b14"/>
+    </linearGradient>
+    <linearGradient id="beamWrap" x2="0" y2="1">
+      <stop stop-color="#fce5a6"/>
+      <stop offset=".48" stop-color="#cc9047"/>
+      <stop offset="1" stop-color="#6e3e16"/>
+    </linearGradient>
+    <radialGradient id="eyeletRing" cx=".34" cy=".3" r=".72">
+      <stop stop-color="#fff7cc"/>
+      <stop offset=".48" stop-color="#d49644"/>
+      <stop offset="1" stop-color="#4a220a"/>
+    </radialGradient>
+    <g id="hangRope">
+      <!-- Top braided rope loop collar gripping the wooden crossbeam -->
+      <rect x="-8.5" y="2" width="17" height="18" rx="5.5" fill="url('#beamWrap')" stroke="#220e05" stroke-width="2.6"/>
+      <path d="M-8 8Q0 11 8 7M-8 14Q0 17 8 13" fill="none" stroke="#572e10" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M-5.5 6Q0 8.5 5.5 5" fill="none" stroke="#fff4c4" stroke-width="1.1" opacity=".75" stroke-linecap="round"/>
+      <!-- Vertical braided rope cord -->
+      <path d="M0 19V51" stroke="#220e05" stroke-width="10.5" stroke-linecap="round"/>
+      <path d="M0 19V51" stroke="url('#ropeCord')" stroke-width="6.4" stroke-linecap="round"/>
+      <path d="M-3 25l6 4M-3 33l6 4M-3 41l6 4" stroke="#572e10" stroke-width="1.7" stroke-linecap="round"/>
+      <!-- Brass grommet ring punched into top of leather patch -->
+      <circle cx="0" cy="56" r="7.2" fill="url('#eyeletRing')" stroke="#241005" stroke-width="2"/>
+      <circle cx="0" cy="56" r="3.4" fill="#210d05"/>
+      <!-- Rope knot wrapping into grommet -->
+      <ellipse cx="0" cy="48" rx="5.8" ry="3.8" fill="url('#ropeCord')" stroke="#220e05" stroke-width="2"/>
+      <path d="M-3 47l6 2" stroke="#572e10" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- Soft cast drop shadow beneath hanging leather patch -->
+  <path d="M16 47Q140 44 264 47Q274 48 274 59L271 102Q270 113 259 113Q140 116 21 113Q10 113 9 102L6 59Q6 48 16 47Z" fill="#170802" opacity=".48" transform="translate(2 3)"/>
+
+  <!-- Hand-cut wide burnished saddle-leather swatch -->
+  <path
+    d="M15 46Q140 43 265 46Q274 47 274 58L271 101Q270 111 259 112Q140 115 21 112Q10 111 9 101L6 58Q6 47 15 46Z"
+    fill="url('#leatherPatch')"
+    stroke="#220e05"
+    stroke-width="3.8"
+    stroke-linejoin="round"
+  />
+  <path d="M22 50Q140 47.5 258 50" fill="none" stroke="#e8b074" stroke-width="1.6" opacity=".52" stroke-linecap="round"/>
+  <path d="M18 107Q140 109.5 262 107" fill="none" stroke="#240f05" stroke-width="1.8" opacity=".52" stroke-linecap="round"/>
+  <path d="M28 69q44-3 86 2M174 89q36 2 68-3" fill="none" stroke="#361708" stroke-width="1.2" opacity=".28" stroke-linecap="round"/>
+
+  <!-- Bold hand-sewn dashed perimeter stitching -->
+  <path
+    d="M20 54Q140 51.5 260 54Q266 55 266 61L263.5 98Q263 104.5 256 105Q140 107.5 24 105Q17 104.5 16.5 98L14 61Q14 55 20 54Z"
+    fill="none"
+    stroke="#261005"
+    stroke-width="2.6"
+    stroke-dasharray="7.5 5"
+    stroke-linecap="round"
+    opacity=".82"
+  />
+  <path
+    d="M20 55.2Q140 52.7 260 55.2Q266 56.2 266 62.2L263.5 99.2Q263 105.7 256 106.2Q140 108.7 24 106.2Q17 105.7 16.5 99.2L14 62.2Q14 56.2 20 55.2Z"
+    fill="none"
+    stroke="#f5c689"
+    stroke-width="1.4"
+    stroke-dasharray="7.5 5"
+    stroke-linecap="round"
+    opacity=".68"
+  />
+
+  <!-- 2 Braided Hemp Ropes Wrapped Around Crossbeam & Tied Into Top Grommets -->
+  <use href="#hangRope" transform="translate(46 0)"/>
+  <use href="#hangRope" transform="translate(234 0)"/>
+</svg>

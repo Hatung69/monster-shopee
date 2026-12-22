@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="160" viewBox="0 0 784 160" preserveAspectRatio="none">
+  <defs>
+    <!-- Official Primary button oak frame, rope coils, brass diamond studs — with lush emerald-green leather center for BUY NOW -->
+    <linearGradient id="oak" x2="0" y2="1">
+      <stop stop-color="#ffe191"/><stop offset=".06" stop-color="#dc8535"/>
+      <stop offset=".21" stop-color="#934521"/><stop offset=".47" stop-color="#b76427"/>
+      <stop offset=".52" stop-color="#6c321d"/><stop offset=".87" stop-color="#9e4e20"/>
+      <stop offset=".94" stop-color="#ef9d47"/><stop offset="1" stop-color="#5b2919"/>
+    </linearGradient>
+    <linearGradient id="emeraldHide" x2="0" y2="1">
+      <stop stop-color="#194220"/><stop offset=".065" stop-color="#76d46c"/>
+      <stop offset=".16" stop-color="#459e48"/><stop offset=".52" stop-color="#2c7536"/>
+      <stop offset=".86" stop-color="#1d5426"/><stop offset=".96" stop-color="#357d3b"/>
+      <stop offset="1" stop-color="#143b1c"/>
+    </linearGradient>
+    <linearGradient id="binding">
+      <stop stop-color="#351815"/><stop offset=".16" stop-color="#a95728"/>
+      <stop offset=".48" stop-color="#703017"/><stop offset=".86" stop-color="#512019"/>
+      <stop offset="1" stop-color="#ca7b35"/>
+    </linearGradient>
+    <linearGradient id="fiber">
+      <stop stop-color="#85401d"/><stop offset=".23" stop-color="#e4a849"/>
+      <stop offset=".46" stop-color="#fff0a0"/><stop offset=".68" stop-color="#e4a34c"/>
+      <stop offset="1" stop-color="#843a19"/>
+    </linearGradient>
+    <radialGradient id="brass" cx=".35" cy=".24" r=".76">
+      <stop stop-color="#fffbd0"/><stop offset=".28" stop-color="#ffdb76"/>
+      <stop offset=".59" stop-color="#dc8a32"/><stop offset=".86" stop-color="#874021"/>
+      <stop offset="1" stop-color="#ffc061"/>
+    </radialGradient>
+    <g id="stud">
+      <circle cy="2" r="12" fill="#2b1010" stroke="#d18a44" stroke-width="1.5"/>
+      <circle r="9.5" fill="url('#brass')" stroke="#4c210e" stroke-width="2"/>
+      <path d="M-6 -2Q-3 -9 4 -6Q-1 -6 -6 -2" fill="#fffad0"/>
+    </g>
+    <pattern id="grain" width="53" height="21" patternUnits="userSpaceOnUse">
+      <path d="M0 7l7 -2 8 3 5 -1m6 6 4 -3 10 2 8 -2M12 16l6 1 5 -2M32 4l4 -1m9 14 5 1" stroke="#0c2610" stroke-opacity=".26" stroke-width="1.4" fill="none"/>
+      <path d="M0 9l7 -2 8 3m21 4 5 1 8 -3M14 19l4 1M29 5l3 -1" stroke="#c8ffa8" stroke-opacity=".18" fill="none"/>
+    </pattern>
+    <g id="plait">
+      <path d="M-10 -2Q-7 -9 8 -12Q14 -5 9 2Q6 7 -9 11Q-13 6 -10 -2Z" fill="url('#fiber')" stroke="#603014" stroke-width="2.6"/>
+      <path d="M-8 1L6 -7" stroke="#ffe9a0" stroke-width="2"/>
+    </g>
+    <g id="coil">
+      <rect x="-12" y="5" width="24" height="148" rx="10" fill="#5c2811" stroke="#32150e" stroke-width="5"/>
+      <use href="#plait" y="143"/>
+      <use href="#plait" y="129"/>
+      <use href="#plait" y="115"/>
+      <use href="#plait" y="101"/>
+      <use href="#plait" y="87"/>
+      <use href="#plait" y="73"/>
+      <use href="#plait" y="59"/>
+      <use href="#plait" y="45"/>
+      <use href="#plait" y="31"/>
+      <use href="#plait" y="17"/>
+    </g>
+    <g id="cap">
+      <path d="M13 53Q31 39 78 46L97 32M13 119L49 112L92 121M24 27L56 26L83 20M7 76L39 72L65 65M25 132L69 126" stroke="#562718" stroke-width="4" fill="none"/>
+      <path d="M15 56Q37 45 65 50M25 31L62 29M19 122L44 117M12 79L40 75" fill="none" stroke="#f7b452" stroke-width="2"/>
+      <path d="M29 13L73 9L95 12L99 147L45 151L26 142L34 109L21 80L34 52Z" fill="url('#binding')" stroke="#321410" stroke-width="5"/>
+      <path d="M40 18L78 15M41 141L81 140" stroke="#f3b465" stroke-width="3" stroke-dasharray="7 4"/>
+      <path d="M14 79L47 46L80 79L47 112Z" fill="#4f2316" stroke="#24100e" stroke-width="5"/>
+      <path d="M21 79L47 53L73 79L47 105Z" fill="url('#oak')" stroke="#ffbf5d" stroke-width="3"/>
+      <use href="#stud" transform="translate(47 78) scale(1.46)"/>
+      <use href="#coil" transform="translate(82 0) rotate(-4 0 80)"/>
+      <use href="#coil" transform="translate(105 0) rotate(3 0 80)"/>
+      <path d="M114 19H147L128 41V116L148 138H114Z" fill="url('#binding')" stroke="#38160e" stroke-width="3"/>
+      <use href="#stud" transform="translate(132 31) scale(.71)"/>
+      <use href="#stud" transform="translate(132 126) scale(.71)"/>
+    </g>
+  </defs>
+  <g stroke-linejoin="round">
+    <path d="M8 25L20 12H764L776 25L779 65L771 80L778 92L774 139L758 152H25L8 141L5 98L13 83L5 70Z" fill="#482015" stroke="#210f0d" stroke-width="8"/>
+    <path d="M9 25L21 7H763L775 25L777 64L763 72L778 80L773 133L760 148H24L10 134L7 91L21 80L6 68Z" fill="url('#oak')" stroke="#4a1e10" stroke-width="5"/>
+    <path d="M14 25L23 14H761L771 25M29 140H754" fill="none" stroke="#ffce69" stroke-width="3"/>
+    <!-- Emerald-green leather center panel -->
+    <path d="M116 22H668V134H116Z" fill="url('#emeraldHide')" stroke="#143819" stroke-width="5"/>
+    <path d="M122 25H662V131H122Z" fill="url('#grain')"/>
+    <!-- Hand-sewn golden-cream stitching along emerald leather -->
+    <path d="M145 34H639M145 125H639" stroke="#133818" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 8"/>
+    <path d="M145 32H639M145 123H639" stroke="#e4ffb8" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 8"/>
+    <path d="M119 18Q182 12 220 17T308 16M352 16L405 18L484 15M515 17Q584 12 617 17L673 16M124 140L194 138L272 142L330 139M396 139Q476 144 511 139L562 140M590 139L672 141" fill="none" stroke="#733217" stroke-width="2.8"/>
+    <path d="M124 16L203 13M249 16L284 15M466 14H504M536 14L593 13M131 142L206 141M380 143L448 144M545 142L651 143" stroke="#ffdc82" stroke-width="2"/>
+    <use href="#cap"/>
+    <use href="#cap" transform="translate(784 0) scale(-1 1)"/>
+  </g>
+</svg>

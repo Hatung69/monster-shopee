@@ -12,6 +12,7 @@ import {
   partWear,
 } from '../src/combat/rules.ts';
 import { createHunter, createWyvern } from '../src/game/actors.ts';
+import { modifyHit, tiers } from '../src/combat/status.js';
 import { pickAttack, attackDuration } from '../src/wyvern/patterns.ts';
 
 test('Each weapon has its own action and independent inventory', () => {
@@ -31,6 +32,26 @@ test('Each weapon has its own action and independent inventory', () => {
   wyvern.broken.wings = true;
   assert(!createWyvern().broken.wings);
   assert.equal(wyvern.max, 23700);
+});
+
+test('Every weapon and bow coating lose a smaller share of their durability on contact', () => {
+  for (const [i, weapon] of ARMS.entries()) {
+    const hunter = createHunter(i);
+    const wyvern = createWyvern();
+    const attack = weapon.id === 'bow' ? 'shot' : 'slash';
+    const hit = { key: 'head', x: 0, y: 0 };
+    modifyHit(hunter, wyvern, hit, 1, attack);
+    const loss = 100 - hunter.sharps[i];
+    assert(Math.abs(loss - weapon.wear / 3) < 1e-9, weapon.name);
+    assert(hunter.sharps.every((sharpness, id) => id === i || sharpness === 100));
+
+    modifyHit(hunter, wyvern, { ...hit, key: 'body' }, 1, attack);
+    assert(Math.abs(100 - hunter.sharps[i] - loss * 2.35) < 1e-9, weapon.name);
+    assert.equal(tiers(hunter), 3);
+    hunter.sharps[i] = 0.05;
+    modifyHit(hunter, wyvern, hit, 1, attack);
+    assert.equal(hunter.sharps[i], 0);
+  }
 });
 
 test('Charge boundaries include full charge and late release', () => {

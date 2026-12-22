@@ -9,7 +9,8 @@
     <link rel="stylesheet" href="./src/styles/main.css" />
   </head>
   <body>
-    <canvas id="scene" aria-label="Monster Shopee · Verdant Hollow"></canvas>
+    <div id="saveWarning" role="alert" hidden></div>
+    <canvas id="scene" aria-label="Monster Shopee"></canvas>
     <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
       <defs>
         <symbol id="pic-hook" viewBox="0 0 48 48">
@@ -98,55 +99,364 @@
         </symbol>
       </defs>
     </svg>
-    <main id="title">
+    <main id="title" data-page="home">
       <div class="brand">
         <canvas id="crest" width="960" height="322" aria-hidden="true"></canvas>
         <h1 aria-label="Monster Shopee">
           <span data-text="MONSTER">MONSTER</span><span data-text="SHOPEE">SHOPEE</span>
         </h1>
       </div>
-      <div class="loadout">
-        <div class="choices" role="group" aria-label="Weapon">
-          <button type="button" class="pick" id="great" aria-label="Great Sword">
-            <canvas width="204" height="204"></canvas></button
-          ><button type="button" class="pick" id="long" aria-label="Long Sword">
-            <canvas width="204" height="204"></canvas></button
-          ><button type="button" class="pick" id="dual" aria-label="Dual Blades">
-            <canvas width="204" height="204"></canvas></button
-          ><button type="button" class="pick" id="hammer" aria-label="Hammer">
-            <canvas width="204" height="204"></canvas></button
-          ><button type="button" class="pick" id="bow" aria-label="Bow">
-            <canvas width="204" height="204"></canvas></button
-          ><button type="button" class="pick" id="shield" aria-label="Sword & Shield">
-            <canvas width="204" height="204"></canvas>
+
+      <section id="home" aria-label="Main menu">
+        <button type="button" id="startGame" class="game-button game-button--primary">
+          <span>START GAME</span>
+        </button>
+        <div id="help">
+          <button type="button" id="controls" class="game-button game-button--secondary"><span>Controls</span></button>
+          <button type="button" id="settings" class="game-button game-button--secondary">
+            <span>Graphic</span>
           </button>
         </div>
-        <div id="chosen">
-          <button type="button" id="prev" aria-label="Previous weapon"><kbd>A</kbd></button
-          ><b id="weaponName">Great Sword</b
-          ><button type="button" id="next" aria-label="Next weapon"><kbd>D</kbd></button>
-        </div>
-        <div class="hunt-rank" id="arch">
-          <canvas width="90" height="90" aria-hidden="true"></canvas><span>Arch-Tempered</span>
-        </div>
-        <div class="glow">
-          <button type="button" id="start" class="start">
-            <i></i><b>HUNT START</b><kbd>Enter</kbd><i></i>
-          </button>
-        </div>
-        <div id="coopPanel" class="coop-panel" hidden>
-          <button type="button" id="coopCreate">Host Co-op</button>
-          <input id="coopCode" aria-label="Room code" placeholder="Room code" maxlength="6" autocomplete="off" spellcheck="false" />
-          <button type="button" id="coopJoin">Join</button>
-          <button type="button" id="coopStart" hidden>Start Hunt</button>
-          <button type="button" id="coopCancel" hidden>Leave Room</button>
-          <output id="coopStatus" aria-live="polite"></output>
-        </div>
+      </section>
+      <section id="lobby" hidden aria-label="Hunt preparation">
+        <header>
+          <nav aria-label="Preparation" role="tablist">
+            <button id="boardTab" role="tab" aria-controls="board" class="game-button game-button--primary"><span>Hunter Board</span></button>
+            <button id="armoryTab" role="tab" aria-controls="armory" class="game-button game-button--primary"><span>Armory</span></button>
+            <button id="coopTab" role="tab" aria-controls="coop" class="game-button game-button--primary"><span>Co-op</span></button>
+          </nav>
+          <button id="back" class="game-button game-button--secondary"><span><kbd>Esc</kbd> Back</span></button>
+        </header>
+        <section id="board" role="tabpanel" aria-labelledby="boardTab" class="columns" tabindex="-1" hidden>
+          <section class="frame game-frame maps">
+            <h2 class="frame-heading">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17M5 11l1 1m6-2 1-1m4 4 3 3m0-3-3 3"
+                /></svg
+              >Maps
+            </h2>
+            <div id="mapList" class="board-list" role="group" aria-label="Select map"></div>
+          </section>
+          <section class="frame game-frame targets">
+            <h2 class="frame-heading">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M2 2l20 20M22 2L2 22M1 17l6 6m10 0 6-6" />
+                <path fill="#142324" d="M8 16l-3-3V8l3-4h8l3 4v5l-3 3v3H8z" />
+                <path d="M8 10l2 1m4 0 2-1m-4 6v3" /></svg
+              >Hunt Targets
+            </h2>
+            <div id="bossList" class="board-list" role="group" aria-label="Select boss"></div>
+            <div id="questList" role="group" aria-label="Select quest" hidden></div>
+          </section>
+          <aside class="frame game-frame dossier" aria-labelledby="targetName">
+            <div class="dossier-title" aria-live="polite">
+              <h3 id="targetName"></h3>
+              <strong id="placeName"></strong>
+              <small id="questLoot" hidden></small>
+            </div>
+            <div class="game-frame portrait">
+              <canvas id="bossArt" width="900" height="756" aria-hidden="true"></canvas>
+              <i class="frame-gem"></i>
+            </div>
+            <div class="target-stats">
+              <strong id="targetHP"></strong>
+              <div id="targetStars"></div>
+            </div>
+            <div class="game-frame equipped">
+              <canvas id="equippedIcon" width="176" height="176" aria-hidden="true"></canvas>
+              <div>Equipped<strong id="weaponName"></strong></div>
+              <button id="change" class="game-button game-button--secondary"><span>Change</span></button>
+            </div>
+            <div class="hunt-action">
+              <button type="button" id="start" class="game-button game-button--primary"><span>HUNT START</span></button>
+              <canvas id="huntFire" width="960" height="320" aria-hidden="true"></canvas>
+            </div>
+          </aside>
+        </section>
+        <section id="armory" tabindex="-1" role="tabpanel" aria-labelledby="armoryTab" class="columns" hidden>
+          <section class="frame game-frame categories">
+            <h2 class="frame-heading">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 2 3 6v9h4V6zM1 16h8m-4 0v6m12-11v11M11 5l2-2h8l2 2v4l-2 2h-8l-2-2zm3-2v8m6-8v8"/>
+              </svg>Categories
+            </h2>
+            <div id="filters" role="group" aria-label="Weapon category"></div>
+            <button id="gearBox" class="game-button game-button--quaternary">Armor &amp; Loadouts</button>
+            <button id="itemBox" class="game-button game-button--quaternary">Item Box &amp; Pouch</button>
+          </section>
+          <section class="frame game-frame arsenal">
+            <h2 class="frame-heading">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M3 2l4 1 14 18M2 3l1 4 18 14M14 20l6-6M21 2l-4 1L3 21M22 3l-1 4L3 21m7-1-6-6"
+                /></svg
+              >Weapons
+            </h2>
+            <div id="weapons" role="group" aria-label="Weapons"></div>
+          </section>
+          <aside class="frame game-frame equipment" aria-labelledby="armName">
+            <div class="game-frame portrait"><canvas id="hunterArt" width="850" height="700" aria-hidden="true"></canvas></div>
+            <h3 id="armName" aria-live="polite"></h3>
+            <div class="moveset">
+              <div>
+                <svg role="img" aria-label="Left click"><use href="#pic-left" /></svg><span id="primaryMove"></span>
+              </div>
+              <div>
+                <svg role="img" aria-label="Right click"><use href="#pic-right" /></svg><span id="secondaryMove"></span>
+              </div>
+              <div><kbd>R</kbd><span id="artMove"></span></div>
+            </div>
+            <button id="equip" class="game-button game-button--primary"><span>EQUIP</span></button>
+          </aside>
+        </section>
+        <section id="coop" role="tabpanel" aria-labelledby="coopTab" hidden>
+          <p class="frame">This feature is currently under development.</p>
+        </section>
+      </section>
+      <div id="coopPanel" class="coop-panel" hidden>
+        <button type="button" id="coopCreate">Host Co-op</button>
+        <input
+          id="coopCode"
+          aria-label="Room code"
+          placeholder="Room code"
+          maxlength="6"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="button" id="coopJoin">Join</button>
+        <button type="button" id="coopStart" hidden>Start Hunt</button>
+        <button type="button" id="coopCancel" hidden>Leave Room</button>
+        <output id="coopStatus" aria-live="polite"></output>
       </div>
     </main>
+    <section id="village" aria-label="Hunter Village" hidden tabindex="-1">
+      <div class="village-name" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M3 9 14 17 24 4 34 17 45 9 41 25 35 31 34 36 24 44 14 36 13 31 7 25Z" fill="#a43b19" stroke="#ffcd69" stroke-width="3"/>
+          <path d="M9 19 20 23 23 30 14 26ZM39 19 28 23 25 30 34 26ZM24 10 28 17 24 22 20 17Z" fill="#fff3a6"/>
+        </svg>
+        <span>Hunter Village</span>
+      </div>
+      <nav aria-label="Village shortcuts" hidden>
+        <button id="vBoard" class="game-button game-button--secondary"><span>Hunt Board</span></button>
+        <button id="vArmory" class="game-button game-button--secondary"><span>Equipment</span></button>
+        <button id="vMenu" class="game-button game-button--secondary"><span><kbd>Esc</kbd> Menu</span></button>
+      </nav>
+      <div id="vSpeech" class="ink-panel ink-panel--speech" hidden></div>
+      <button id="vInteract" class="game-button game-button--tertiary" aria-keyshortcuts="F" hidden><kbd>F</kbd><span id="vAction"></span></button>
+      <div id="vHint" class="ink-panel ink-panel--strip"><kbd>A</kbd> <kbd>D</kbd> Move <kbd>Shift</kbd> Run <kbd>F</kbd> Interact · Click any landmark to walk</div>
+      <output id="vDirection" class="ink-panel ink-panel--strip" hidden></output>
+    </section>
+    <dialog id="vDialog" class="ink-panel ink-panel--frame" aria-labelledby="vHeading">
+      <header class="ink-frame-header">
+        <h2 id="vHeading" class="ink-frame-title">Settings</h2>
+        <button id="vDismiss" type="button" aria-label="Close" class="game-button game-button--quaternary ink-close">×</button>
+      </header>
+      <div class="ink-frame-body">
+        <p id="vDescription" hidden></p>
+        <section id="vTrade" hidden></section>
+        <button id="vResume" class="game-button game-button--quaternary ink-confirm" autofocus>Resume</button>
+        <div id="vOptions">
+          <button id="vBook" class="game-button game-button--quaternary">Hunter Book</button>
+          <button id="vControls" class="game-button game-button--quaternary">Controls</button>
+          <button id="vSettings" class="game-button game-button--quaternary">Graphic</button>
+          <div id="dummyMode" role="group" aria-label="Dummy Attack" hidden>
+            <strong>Dummy Attack</strong>
+            <button id="dummy-club" type="button" aria-label="Club" title="Club" aria-pressed="false">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <g transform="rotate(39 24 24)" stroke="#351b18" stroke-width="2" stroke-linejoin="round">
+                  <path fill="#c57936" d="M20 45L21 30Q7 2 24 2Q41 2 27 30L28 45Z"/>
+                  <path fill="#ffcb74" stroke="none" d="M19 7Q23 3 22 10L23 27Z"/>
+                  <path fill="#fff3cc" d="M16 10L8 7L16 17M32 10L40 7L32 17M18 21L11 22L20 26M30 21L37 22L28 26"/>
+                  <path fill="#c5c5b7" d="M15 12H33V18H15ZM20 29H28V33H20ZM19 42H29V46H19Z"/>
+                </g>
+              </svg>
+            </button>
+            <button id="dummy-fire" type="button" aria-label="Fireball" title="Fireball" aria-pressed="false">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#ff5e17" stroke="#632216" stroke-width="2" d="M45 3Q29 4 21 14L23 7Q4 16 4 30A14 14 0 0 0 18 44Q35 44 41 22L33 26Q42 15 45 3Z"/>
+                <path fill="#ffbf24" d="M36 11L24 29L34 24Q26 45 13 39Q-1 31 17 17L15 25Z"/>
+                <circle cx="17" cy="31" r="7" fill="#fff8ba"/>
+              </svg>
+            </button>
+          </div>
+          <button id="vExit" class="game-button game-button--quaternary">Title Screen</button>
+          <button type="button" id="leave" class="game-button game-button--quaternary" hidden>End Hunt</button>
+        </div>
+        <button id="vClose" class="game-button game-button--quaternary ink-confirm" hidden>Back</button>
+      </div>
+    </dialog>
+    <dialog id="shopDialog" aria-labelledby="shopTitle">
+      <div class="shop-stage">
+        <div class="shop-stall-bg" aria-hidden="true">
+          <span class="shop-lantern-glow shop-lantern-glow--left"></span>
+          <span class="shop-lantern-glow shop-lantern-glow--right"></span>
+        </div>
+        <header class="shop-topbar">
+          <div class="shop-gold" id="shopGoldWrap" aria-live="polite">
+            <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+              <defs>
+                <radialGradient id="topCoinGrad" cx=".34" cy=".28" r=".72">
+                  <stop stop-color="#fff8bf" />
+                  <stop offset=".4" stop-color="#ffd247" />
+                  <stop offset=".85" stop-color="#d4891e" />
+                  <stop offset="1" stop-color="#8c4f0e" />
+                </radialGradient>
+              </defs>
+              <circle cx="16" cy="16" r="11.8" fill="url(#topCoinGrad)" stroke="#2a1509" stroke-width="2" />
+              <circle cx="16" cy="16" r="8" fill="none" stroke="#b36814" stroke-width="1.5" />
+              <path d="M16 10.5v11M13.5 13h5M13.5 19h5" stroke="#99520e" stroke-width="1.9" stroke-linecap="round" />
+              <circle cx="12" cy="11.5" r="1.7" fill="#ffffff" opacity=".72" />
+            </svg>
+            <strong id="shopGold">0 G</strong>
+          </div>
+          <div class="shop-sign"><h2 id="shopTitle">SHOP</h2></div>
+          <div class="shop-close-group">
+            <button type="button" id="shopCloseEsc" class="shop-close-btn"><kbd>Esc</kbd><span>Close</span></button>
+          </div>
+        </header>
+        <div class="shop-tabs-bar">
+          <div class="shop-tabs" role="tablist" aria-label="Shop mode">
+            <button type="button" id="shopTabBuy" class="shop-tab active" role="tab" aria-selected="true">
+              <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+                <defs>
+                  <radialGradient id="tabCoinGrad" cx=".34" cy=".28" r=".72">
+                    <stop stop-color="#fff8bf" />
+                    <stop offset=".4" stop-color="#ffd247" />
+                    <stop offset=".85" stop-color="#d4891e" />
+                    <stop offset="1" stop-color="#8c4f0e" />
+                  </radialGradient>
+                </defs>
+                <circle cx="16" cy="16" r="11.8" fill="url(#tabCoinGrad)" stroke="#2a1509" stroke-width="2" />
+                <circle cx="16" cy="16" r="8" fill="none" stroke="#b36814" stroke-width="1.5" />
+                <path d="M16 10.5v11M13.5 13h5M13.5 19h5" stroke="#99520e" stroke-width="1.9" stroke-linecap="round" />
+                <circle cx="12" cy="11.5" r="1.7" fill="#ffffff" opacity=".72" />
+              </svg>
+              <span>BUY</span>
+            </button>
+            <button type="button" id="shopTabSell" class="shop-tab" role="tab" aria-selected="false">
+              <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+                <path d="M5.5 15L15 5.5h10.5V16L16 25.5z" fill="#edd198" stroke="#2a1509" stroke-width="2" stroke-linejoin="round" />
+                <path d="M8.5 15L16 7.5h7" fill="none" stroke="#fff4d4" stroke-width="1.3" opacity=".7" />
+                <circle cx="20.5" cy="11" r="2.2" fill="#593218" stroke="#2a1509" stroke-width="1" />
+              </svg>
+              <span>SELL</span>
+            </button>
+          </div>
+        </div>
+        <div class="shop-body">
+          <aside class="shop-panel shop-categories" aria-label="Categories">
+            <h3 class="shop-panel-header"><span>CATEGORIES</span></h3>
+            <div id="shopCategories" role="group" aria-label="Item categories"></div>
+            <div class="shop-capacity-wrap">
+              <div id="shopCapacity" class="shop-capacity"></div>
+            </div>
+          </aside>
+          <section class="shop-panel shop-grid-panel" aria-labelledby="shopGridHeading">
+            <h3 class="shop-panel-header"><span id="shopGridHeading">SUPPLIES</span></h3>
+            <div class="shop-grid-viewport">
+              <div id="shopGrid" role="group" aria-label="Shop items"></div>
+            </div>
+          </section>
+          <aside class="shop-panel shop-detail" aria-live="polite">
+            <div id="shopDetailEmpty" hidden>Select an item to view details.</div>
+            <div id="shopDetailContent">
+              <h3 id="shopDetailName" class="shop-detail__title"></h3>
+              <div id="shopDetailMeta" class="shop-detail__meta"></div>
+              <div id="shopDetailArt" class="shop-detail__art-box"></div>
+              <div class="shop-detail__stats">
+                <span id="shopDetailPrice"></span>
+                <span id="shopDetailStock"></span>
+              </div>
+              <p id="shopDetailDesc" class="shop-detail__desc"></p>
+              <div class="shop-qty-row">
+                <div class="shop-qty-stepper">
+                  <button type="button" id="shopQtyMinus" class="shop-qty-btn shop-qty-btn--step" aria-label="Decrease quantity">
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                      <path d="M3 8h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                  <output id="shopQty" aria-label="Quantity">1</output>
+                  <button type="button" id="shopQtyPlus" class="shop-qty-btn shop-qty-btn--step" aria-label="Increase quantity">
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                      <path d="M3 8h10M8 3v10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                </div>
+                <button type="button" id="shopQtyMax" class="shop-qty-btn shop-qty-btn--max">MAX</button>
+              </div>
+              <div class="shop-total">
+                <span>TOTAL:</span>
+                <svg viewBox="0 0 32 32" width="21" height="21" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="totalCoinGrad" cx=".34" cy=".28" r=".72">
+                      <stop stop-color="#fff8bf" />
+                      <stop offset=".4" stop-color="#ffd247" />
+                      <stop offset=".85" stop-color="#d4891e" />
+                      <stop offset="1" stop-color="#8c4f0e" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="16" cy="16" r="11.8" fill="url(#totalCoinGrad)" stroke="#2a1509" stroke-width="2" />
+                  <circle cx="16" cy="16" r="8" fill="none" stroke="#b36814" stroke-width="1.5" />
+                  <path d="M16 10.5v11M13.5 13h5M13.5 19h5" stroke="#99520e" stroke-width="1.9" stroke-linecap="round" />
+                  <circle cx="12" cy="11.5" r="1.7" fill="#ffffff" opacity=".72" />
+                </svg>
+                <strong id="shopTotal">0 G</strong>
+              </div>
+              <div class="shop-cta-wrap">
+                <button type="button" id="shopConfirm" class="game-button game-button--primary shop-cta shop-cta--buy"><span>BUY NOW</span></button>
+              </div>
+              <output id="shopFeedback" class="shop-feedback" hidden></output>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </dialog>
+    <div id="vCurtain" hidden aria-hidden="true"></div>
+    <output id="vError" class="ink-panel ink-panel--strip" hidden>Village artwork unavailable. Select Start Game to retry.</output>
+    <div id="huntIntro" hidden aria-hidden="true">
+      <div class="hunt-shutter"></div>
+      <div class="hunt-shutter"></div>
+      <div id="huntBanner">
+        <div id="huntPortrait"></div>
+        <div id="huntCaption"></div>
+      </div>
+    </div>
+    <dialog id="preferences" class="ink-panel ink-panel--frame" aria-labelledby="settingsTitle">
+      <header class="ink-frame-header">
+        <h2 id="settingsTitle" class="ink-frame-title">Graphic</h2>
+        <button type="submit" form="settingsBody" aria-label="Close Graphic" class="game-button game-button--quaternary ink-close">×</button>
+      </header>
+      <form method="dialog" id="settingsBody" class="ink-frame-body">
+        <h3 id="effectsTitle" class="ink-frame-label">Effects quality</h3>
+        <div class="ink-options" role="group" aria-labelledby="effectsTitle">
+          <button type="button" id="auto" class="game-button game-button--quaternary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3Q10 11 18 12Q10 13 9 21Q8 13 1 12Q8 11 9 3ZM19 1V8M15.5 4.5H22.5M19 16V22M16 19H22"/></svg>
+            Auto
+          </button>
+          <button type="button" id="full" class="game-button game-button--quaternary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6.5 6.5M17.5 17.5L20 20M4 20L6.5 17.5M17.5 6.5L20 4"/></svg>
+            Full
+          </button>
+          <button type="button" id="reduced" class="game-button game-button--quaternary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3C19 11 23 22 9 20C2 19 1 9 9 7Q17 6 21 3ZM3 22L15 11"/></svg>
+            Reduced
+          </button>
+        </div>
+        <p id="effectsStatus" class="ink-frame-status" aria-live="polite">Auto active: Full</p>
+        <button type="submit" class="game-button game-button--quaternary ink-confirm">Done</button>
+      </form>
+    </dialog>
     <output id="coopLive" class="coop-live" aria-live="polite" hidden></output>
     <div id="hud" class="hud" hidden>
-      <div id="gear" aria-label="Weapon wheel (X)"><canvas width="920" height="324"></canvas></div>
+      <div id="gear" class="ink-panel ink-panel--hunter" aria-label="Weapon wheel (X)"><canvas width="920" height="324"></canvas></div>
+      <div class="statuses" id="hunterStates" role="img" hidden>
+        <canvas width="84" height="84"></canvas>
+      </div>
+      <div class="statuses" id="bossStates" role="img" hidden>
+        <canvas width="84" height="84"></canvas>
+      </div>
       <div id="partyHud" role="img" aria-label="Party health" hidden>
         <canvas aria-hidden="true" width="760" height="254"></canvas>
       </div>
@@ -160,13 +470,15 @@
         </svg>
         <span>00:00</span>
       </div>
-      <div id="sensor" aria-label="Wyvern health and parts">
+      <button id="trainingLeave" type="button" class="game-button game-button--tertiary" aria-keyshortcuts="F" hidden><kbd>F</kbd><span>Leave</span></button>
+      <div id="practiceStats" class="ink-panel ink-panel--strip" hidden><span class="damage-label">Damage</span><strong id="practiceDamage">0</strong><span class="damage-label">DPS</span><strong id="practiceDps">0</strong><span class="damage-label">Hits</span><strong id="practiceHits">0</strong><span class="damage-label">Last</span><strong id="practiceLast">0</strong></div>
+      <div id="sensor" class="ink-panel ink-panel--boss" aria-label="Wyvern health and parts">
         <canvas width="1144" height="352"></canvas>
       </div>
       <div id="items" aria-label="Use Mega Potion (Q) or Flash Pod (E)">
         <canvas width="512" height="264"></canvas>
       </div>
-      <div id="actions" aria-label="Hunting controls">
+      <div id="actions" class="ink-panel ink-panel--controls" aria-label="Hunting controls">
         <div class="attacks">
           <div id="mainHit" data-key="primary">
             <svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pic-left" /></svg><kbd>LMB</kbd
@@ -198,8 +510,8 @@
             <kbd>X</kbd><span>Weapons</span><small>HOLD</small>
           </div>
         </div>
+        <div id="tip" hidden></div>
       </div>
-      <div id="tip"></div>
       <div id="shade" hidden>
         <div id="wheel" role="group" aria-label="Item wheel">
           <div id="dial"></div>
@@ -238,7 +550,7 @@
               <canvas width="204" height="204"></canvas><span>Bow</span>
             </div>
             <div class="slot" data-weapon="5">
-              <canvas width="204" height="204"></canvas><span>Sword &amp; Shield</span>
+              <canvas width="204" height="204"></canvas><span>Charge Blade</span>
             </div>
           </div>
           <div id="wheelCenter" aria-label="Current selection">
@@ -247,45 +559,24 @@
         </div>
       </div>
     </div>
-    <div id="edges">
-      <div id="help">
-        <button id="controls" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1zM12 5v16M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"
-            /></svg
-          ><kbd>Esc</kbd>Controls
-        </button>
-      </div>
-
-      <div id="place"><canvas width="90" height="108"></canvas><span>Verdant Hollow</span></div>
-    </div>
-
-    <section class="overlay" id="manual" hidden>
-      <div class="panel">
-        <button id="closeGuide" aria-label="Close guide" type="button">
-          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></svg>
-        </button>
-        <div class="smallcap" id="guideTop">Hunter's field guide</div>
-        <h2>Controls</h2>
-        <div id="guideTabs">
-          <button id="prevPage" type="button" aria-label="Previous page"><kbd>A</kbd></button>
-          <button type="button" data-page="basics" aria-current="true">Controls</button>
-          <button type="button" data-page="moves">Weapons</button>
-          <button type="button" data-page="tips">Hunting</button>
-          <button id="nextPage" type="button" aria-label="Next page"><kbd>D</kbd></button>
-        </div>
-        <div id="basics" class="page">
+    <dialog id="controlPanel" class="ink-panel ink-panel--frame" aria-labelledby="controlTitle">
+      <header class="ink-frame-header">
+        <h2 class="ink-frame-title" id="controlTitle">Controls</h2>
+        <button type="submit" form="controlBody" aria-label="Close Controls" class="game-button game-button--quaternary ink-close">×</button>
+      </header>
+      <form method="dialog" id="controlBody" class="ink-frame-body">
+        <div id="basics" class="guide-content">
+          <p id="vGuide">Hunter Village · A / D to move, Shift to run, F to interact, click landmarks to walk, Esc for the menu.</p>
           <div class="combatRow">
-            <div>
+            <div class="ink-card">
               <svg viewBox="0 0 48 48"><use href="#pic-left" /></svg><kbd>Left click</kbd
               ><b>Attack / Charge</b>
             </div>
-            <div>
+            <div class="ink-card">
               <svg viewBox="0 0 48 48"><use href="#pic-right" /></svg><kbd>Right click</kbd
               ><b>Special / Counter</b>
             </div>
-            <div>
+            <div class="ink-card">
               <svg viewBox="0 0 48 48"><use href="#pic-art" /></svg><kbd>R</kbd><b>Weapon Art</b>
             </div>
           </div>
@@ -312,41 +603,59 @@
               <div><kbd>Tab</kbd></div>
               <div>Hold for item wheel</div>
               <div><kbd>X</kbd></div>
-              <div>Hold for weapon wheel</div>
+              <div>Weapon wheel · Training only</div>
             </div>
           </div>
           <p class="wheelHelp">
-            Hold Tab or X, aim with the mouse and release the key to select. Return to the center to
+            Hold Tab (or X in Training), aim with the mouse and release the key to select. Return to the center to
             cancel.
           </p>
         </div>
 
-        <div id="moves" class="page" hidden></div>
-        <div id="tips" class="page" hidden>
-          <p>
-            <b>Ride the wyvern</b> · Press F within range. Jump close to its back for a quicker mount
-            with less stamina. Hold left click for three strikes or right-click for a wall slam. Steer
-            with A or D. Press Space to drop. Check the wall distance before committing.
-          </p>
-          <p>
-            <b>Make an opening</b> · Drop a trap in its path. Lure a charge toward the hanging boulder or
-            log at the edges of the glade. Flash a charging or flying wyvern. Break the horns to delay
-            its breath, break wings to stop dives, or sever its tail to remove the sweep. When it spits
-            fire skyward, clear the marked landing zones.
-          </p>
-          <p>
-            <b>Timing</b> · Roll just as an attack connects to slow time and briefly boost damage. Roll
-            twice to put out fire. A potion cleanses poison. Sharpen during a stagger. A dull weapon
-            deals less damage.
-          </p>
-          <p>
-            <b>Read its posture</b> · Target glowing scars for bonus damage. Watch for a low head and
-            drooping wings when it needs to rest. A red pulse signals rage. Be ready for its final rush.
-          </p>
-        </div>
-        <div class="manualFoot">
-          <button type="button" id="resumeHunt"><kbd>Esc</kbd><span id="resume">Return</span></button>
-          <button type="button" id="leave"><kbd>Backspace</kbd>End hunt</button>
+        <button type="submit" class="game-button game-button--quaternary ink-confirm">Done</button>
+      </form>
+    </dialog>
+
+    <section class="overlay" id="manual" hidden aria-labelledby="bookTitle">
+      <div class="ink-panel ink-panel--frame">
+        <header class="ink-frame-header">
+          <h2 class="ink-frame-title" id="bookTitle">Hunter Book</h2>
+          <button id="closeGuide" aria-label="Close Hunter Book" type="button" class="game-button game-button--quaternary ink-close">×</button>
+        </header>
+        <div class="ink-frame-body" id="bookBody">
+          <div id="huntPaused" class="ink-frame-label">Hunt paused</div>
+          <div id="guideTabs" role="group" aria-label="Book pages">
+            <button id="prevPage" type="button" aria-label="Previous page"><kbd>A</kbd></button>
+            <button type="button" data-page="moves" aria-current="true" class="game-button game-button--quaternary">Weapon</button>
+            <button type="button" data-page="tips" class="game-button game-button--quaternary">Hunting</button>
+            <button id="nextPage" type="button" aria-label="Next page"><kbd>D</kbd></button>
+          </div>
+          <div id="moves" class="page" hidden></div>
+          <div id="tips" class="page" hidden>
+            <p class="ink-card">
+              <b>Ride the wyvern</b> · Press F within range. Jump close to its back for a quicker mount
+              with less stamina. Hold left click for three strikes or right-click for a wall slam. Steer
+              with A or D. Press Space to drop. Check the wall distance before committing.
+            </p>
+            <p class="ink-card">
+              <b>Make an opening</b> · Drop a trap in its path. Lure a charge toward the hanging boulder or
+              log at the edges of the glade. Flash a charging or flying wyvern. Break the horns to delay
+              its breath, break wings to stop dives, or sever its tail to remove the sweep. When it spits
+              fire skyward, clear the marked landing zones.
+            </p>
+            <p class="ink-card">
+              <b>Timing</b> · Roll just as an attack connects to slow time and briefly boost damage. Roll
+              twice to put out fire. Use an Antidote to cleanse poison. Sharpen during a stagger. A dull weapon
+              deals less damage.
+            </p>
+            <p class="ink-card">
+              <b>Read its posture</b> · Target glowing scars for bonus damage. Watch for a low head and
+              drooping wings when it needs to rest. A red pulse signals rage. Be ready for its final rush.
+            </p>
+          </div>
+          <div class="manualFoot">
+            <button type="button" id="resumeHunt" class="game-button game-button--quaternary ink-confirm">Done</button>
+          </div>
         </div>
       </div>
     </section>
@@ -363,7 +672,8 @@
           <div class="ledger">
             <header class="trophyHead">
               <h2 id="verdict"></h2>
-              <div class="targetLine"><b id="rank"></b><i></i>Cindercrest Wyvern</div>
+              <div class="targetLine" id="resultTarget"></div>
+              <div id="huntLoot" hidden></div>
             </header>
             <div class="record">
               <div id="stats">
@@ -405,13 +715,14 @@
                 Damage by part<span><b id="damageTotal"></b> total</span>
               </div>
               <div id="breakdown"></div>
+              <div id="combatMetrics" class="combat-metrics" hidden></div>
               <div class="technique">
                 <span>Perfect dodges<b id="dodges"></b></span><i></i
                 ><span>Mounts<b id="mounts"></b></span>
               </div>
               <footer>
                 <button type="button" id="menu" aria-keyshortcuts="Escape">
-                  <kbd>Esc</kbd>Title screen
+                  <kbd>Esc</kbd><span id="resultExit">Return to Village</span>
                 </button>
                 <button type="button" id="again" aria-keyshortcuts="r Enter">
                   Hunt again<kbd>R</kbd>

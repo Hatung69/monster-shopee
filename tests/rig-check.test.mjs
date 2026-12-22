@@ -1,7 +1,7 @@
 import { prepareGame, stack } from './support/setup.mjs';
 import test from 'node:test';
 import { resize } from '../src/core/viewport.js';
-import { makeWorld } from '../src/world/forest.js';
+import { makeWorld } from '../src/world/arenas/verdant/forest.js';
 import { session } from '../src/game/state.js';
 import { start } from '../src/game/encounter.js';
 import { hunter } from '../src/hunter/draw.js';
@@ -46,13 +46,17 @@ test('Joint transforms stay finite across poses', () => {
         'slash',
         'cut',
         'pound',
-        'spin',
+        'golf',
         'twin',
         'helm',
         'rush',
         'hook',
         'mount',
         'counter',
+        'dbCounter',
+        'spine',
+        'iai',
+        'spirit',
         'set',
         'roll',
         'plunge',

@@ -50,7 +50,7 @@ test('A seeded hunt reaches results without a DOM and conserves damage', () => {
   assert.equal(replay.snapshot().mode, 'result');
 });
 
-test('A headless hunt confirms the selected weapon on key release', () => {
+test('A headless hunt keeps its starting weapon even on X release', () => {
   const encounter = getEncounter('verdant-hollow');
   const match = createMatch({ encounterId: encounter.id });
   assert.equal(match.snapshot().hunter.x, encounter.hunterSpawn);
@@ -58,10 +58,10 @@ test('A headless hunt confirms the selected weapon on key release', () => {
   assert.throws(() => createMatch({ encounterId: 'missing' }), /Unknown encounter/);
   match.press('x');
   for (let i = 0; i < 9; i++) match.step();
-  assert.equal(match.snapshot().wheel, 'x');
+  assert.equal(match.snapshot().wheel, '');
   match.selectWheelSlot(3);
   assert.equal(match.snapshot().hunter.weapon, 0);
   match.release('x');
   assert.equal(match.snapshot().wheel, '');
-  assert.equal(match.snapshot().hunter.weapon, 3);
+  assert.equal(match.snapshot().hunter.weapon, 0);
 });

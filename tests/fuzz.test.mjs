@@ -4,7 +4,7 @@ import { resize } from '../src/core/viewport.js';
 import { tickBrowser as tick } from '../src/game/browser-step.js';
 import { controls, session, viewport } from '../src/game/state.js';
 import { floor, seeded } from '../src/core/math.ts';
-import { makeWorld } from '../src/world/forest.js';
+import { makeWorld } from '../src/world/arenas/verdant/forest.js';
 import { start } from '../src/game/encounter.js';
 import { MAX_HP } from '../src/content/balance.ts';
 import { press } from '../src/input/commands.js';

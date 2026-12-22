@@ -101,16 +101,16 @@ test('Weak points, flash crash, sever, enrage and hunt results', () => {
     advance(72);
     controls.keys.primary = false;
     advance(33);
-    damage(zones()[0], 1770, 'true');
+    damage(zones()[0], 3400, 'true');
     assert(session.boss.broken.head);
     assert.equal(session.boss.move, 'down');
     assert.deepEqual(
       session.partDebris.map((piece) => piece.kind),
-      ['horn', 'horn', 'headScale'],
+      ['horn', 'horn', 'noseHorn', 'headScale'],
     );
     assert(session.partDebris.every((piece) => !piece.landed));
     damage(zones()[0], 150, 'slash');
-    assert.equal(session.partDebris.length, 3);
+    assert.equal(session.partDebris.length, 4);
     advance(100);
     assert(session.partDebris.every((piece) => piece.landed));
     start();
@@ -118,7 +118,7 @@ test('Weak points, flash crash, sever, enrage and hunt results', () => {
     session.player.f = -face;
     assert(strike(360, 159, 'true'));
     assert(session.stats.tail);
-    strike(1720, 159, 'true');
+    strike(3450, 159, 'true');
     assert(session.boss.broken.tail);
     assert.deepEqual(
       session.partDebris.map((piece) => piece.kind),
@@ -142,7 +142,7 @@ test('Weak points, flash crash, sever, enrage and hunt results', () => {
     assert(session.stats.wings > 0);
     session.player.y = -134;
     const wingZones = zones().filter((zone) => zone.key === 'wings').length;
-    for (let i = 0; i < 11; i++) strike(195, 144, 'plunge');
+    for (let i = 0; i < 20; i++) strike(195, 144, 'plunge');
     assert(session.boss.broken.wings);
     assert.deepEqual(
       session.partDebris.map((piece) => piece.kind),

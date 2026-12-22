@@ -4,7 +4,7 @@ import { drawSprite, getSprite } from '../effects/sprite-art.js';
 import { viewport } from '../game/state.js';
 
 function startSpritePreview(id) {
-  for (const panel of ['title', 'place', 'help', 'edges']) $(panel).hidden = true;
+  $('title').hidden = true;
   const sprite = getSprite(id);
   const label = sprite ? id : 'Sprite not found: ' + id;
   canvas.setAttribute('aria-label', sprite ? 'Sprite preview: ' + id : label);

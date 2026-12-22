@@ -1,0 +1,110 @@
+#huntIntro {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 30;
+  font-size: min(0.0625vw, 0.11111vh);
+  display: grid;
+  place-items: center;
+}
+.hunt-shutter {
+  position: absolute;
+  width: 110%;
+  height: calc(50% + 6vw + 2px);
+  bottom: calc(50% - 1px);
+  transform: skewY(-4deg);
+  background:
+    repeating-linear-gradient(
+      126deg,
+      transparent 0 155em,
+      #91decc05 156em 162em,
+      transparent 163em 173em,
+      #91decc06 174em 212em
+    ),
+    radial-gradient(ellipse at 55% 100%, #17443d, #092325 45%, #030e16);
+  border-bottom: 4em solid #ffdc8a;
+  box-shadow:
+    0 0 18em #fc701b,
+    inset 0 -2em 0 #ae561c;
+}
+.hunt-shutter + .hunt-shutter {
+  top: calc(50% - 1px);
+  transform: skewY(-4deg) scaleY(-1);
+}
+#huntBanner {
+  position: relative;
+  width: 110%;
+  height: 340em;
+  overflow: hidden;
+  transform: skewY(-4deg);
+  background:
+    radial-gradient(ellipse 420em 320em at calc(50% + 345em) 70%, #ffb82e, #c7360a 39%, transparent 95%),
+    linear-gradient(100deg, #07141b 12%, #31181c 52%, #6a1812, #0d1421);
+  border-block: 4em solid #ffdf83;
+  box-shadow:
+    0 0 22em #ff7a18a8,
+    0 0 0 6em #7d3a13;
+}
+#huntPortrait {
+  position: absolute;
+  width: 740em;
+  left: calc(50% + 100em);
+  top: -196em;
+  transform: skewY(4deg);
+  mask-image: linear-gradient(90deg, transparent, black 8% 80%, transparent);
+}
+#huntPortrait canvas {
+  display: block;
+  width: 100%;
+}
+#huntBanner > canvas {
+  position: absolute;
+  left: 50%;
+  width: 1600em;
+  mask-image: linear-gradient(90deg, transparent, #0006 16% 38%, black 55% 95%, transparent);
+}
+#huntCaption {
+  position: absolute;
+  inset: 0 auto 0 calc(50% - 720em);
+  width: 840em;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--gold);
+  font-weight: 700;
+  z-index: 1;
+}
+#huntCaption .stars {
+  font-size: 40em;
+  gap: 0.16em;
+}
+#huntCaption strong {
+  font: 400 63em/1.18 var(--pop);
+  background: linear-gradient(#fffdeb 25%, #ffdf87 55%, #ff9532);
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.018em #fff1bb;
+  filter: drop-shadow(0 0.065em 0 #942800) drop-shadow(0 0.09em 0.05em #190909);
+  text-shadow: none;
+}
+#huntCaption > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  font-size: 26em;
+  letter-spacing: 0.17em;
+  text-shadow: 0 0.08em 0.12em #160804;
+}
+#huntCaption > span:last-child::before,
+#huntCaption > span:last-child::after {
+  content: '';
+  width: 5em;
+  height: 0.62em;
+  background: url(../assets/frames/divider.svg) right center/contain no-repeat;
+}
+#huntCaption > span:last-child::after {
+  transform: scaleX(-1);
+}

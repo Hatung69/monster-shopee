@@ -16,6 +16,7 @@ const visibleHunterFields = [
   'heavy',
   'inv',
   'level',
+  'pre',
   'ls',
   'moving',
   'rollF',
@@ -30,6 +31,8 @@ const visibleHunterFields = [
   'vy',
   'ward',
   'aimUp',
+  'aimAngle',
+  'struck',
   'aimDown',
 ];
 

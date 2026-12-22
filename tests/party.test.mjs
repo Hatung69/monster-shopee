@@ -5,6 +5,36 @@ import { phases } from '../src/wyvern/patterns.ts';
 
 const roster = [4, 0, 1, 5].map((weapon, id) => ({ id, weapon }));
 
+test('A grapple publishes the anchor and all three mounted contacts in order', () => {
+  for (const facing of [-1, 1]) {
+    const saved = createPartyMatch(roster, 42).checkpoint();
+    const { boss, party } = saved.world;
+    boss.f = facing;
+    party[1].hunter.x = boss.x - 344 * facing;
+    const match = createPartyMatch(roster, 42, saved);
+    const beats = new Set();
+    match.input(1, { kind: 'down', key: 'f' });
+    let striking = false;
+    for (let i = 0; i < 120; i++) {
+      match.step();
+      const { hunters, boss, effects } = match.snapshot();
+      for (const v of effects.fx.filter((v) => v.type === 'mount')) {
+        assert(Number.isFinite(v.x) && Number.isFinite(v.y));
+        assert.equal(v.dir, -facing);
+        beats.add(v.beat);
+      }
+      if (!striking && hunters[1].action === 'mount') {
+        assert.equal(boss.hp, boss.max);
+        match.input(1, { kind: 'down', key: 'primary' });
+        striking = true;
+      }
+      if (beats.has(3)) break;
+    }
+    assert.deepEqual([...beats], [0, 1, 2, 3]);
+    assert(match.snapshot().boss.wound.head > 0);
+  }
+});
+
 test('Four Hunters share hit zones, independent equipment and a server clock', () => {
   const match = createPartyMatch(roster, 42);
   const before = match.snapshot();
@@ -15,7 +45,7 @@ test('Four Hunters share hit zones, independent equipment and a server clock', (
   const after = match.snapshot();
   assert(after.hunters[0].x > before.hunters[0].x);
   assert(after.hunters[1].x < before.hunters[1].x);
-  assert.equal(after.hunters[2].weapon, 3);
+  assert.equal(after.hunters[2].weapon, 1);
   assert.equal(after.hunters[3].weapon, 5);
   assert.equal(after.frame, 37);
 

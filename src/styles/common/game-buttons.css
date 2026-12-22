@@ -1,0 +1,173 @@
+/* Stretch only the middle of each frame. The end caps scale with the font. */
+.game-button {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  filter: var(--button-shadow);
+}
+.game-button--primary {
+  text-shadow: none;
+  font: 400 1em/1 var(--pop);
+  letter-spacing: 0.012em;
+  height: 2.3em;
+  padding-inline: 2.25em;
+  border-image: url(../../assets/buttons/primary.svg) 0 160 fill / 0 2.3em stretch;
+  --button-shadow: drop-shadow(0 0.09em 0.025em #231307) drop-shadow(0 0.07em 0.29em #171308bb);
+}
+.game-button--primary > span {
+  transform: translateY(-0.025em);
+  color: transparent;
+  background: linear-gradient(#fffce2 18%, #fff4ad 49%, #ffcb60 76%, #fff1b7);
+  background-clip: text;
+  -webkit-text-stroke: 0.045em #572009;
+  filter: drop-shadow(0 0.045em 0 #601c06) drop-shadow(0 0.04em 0.05em #400e04);
+}
+.game-button--secondary {
+  font: 700 1em/1 var(--ui-font);
+  height: 2em;
+  padding-inline: 1.38em;
+  border-image: url(../../assets/buttons/secondary.svg) 0 34 fill / 0 1em stretch;
+  --button-shadow: drop-shadow(0 0.1em 0.04em #25150dae) drop-shadow(0 0.13em 0.17em #100c0b99);
+  color: #ffebbd;
+  text-shadow:
+    0 0.055em 0.04em #100d0b,
+    0 0 0.14em #171008;
+}
+.game-button--secondary > span {
+  /* Center the label on the leather face above the lower bevel. */
+  transform: translateY(-0.085em);
+}
+.game-button--tertiary {
+  --ink-shape: polygon(
+    6% 0,
+    94% 3%,
+    100% 20%,
+    98% 67%,
+    100% 82%,
+    93% 100%,
+    5% 97%,
+    0 83%,
+    3% 60%,
+    0 44%,
+    3% 25%,
+    1% 14%
+  );
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48em;
+  padding: 0.38em 1.05em;
+  --ink-opacity: 0.94;
+  letter-spacing: 0.015em;
+  color: #e6ead8;
+  text-shadow: 0 2px 2px #061510;
+  --button-shadow: drop-shadow(0 3px 5px #021a1a9c);
+  font: 600 1em/1.15 var(--ui-font);
+}
+.game-button--tertiary:has(> kbd:first-child) {
+  padding-inline: 0.72em 1.02em;
+}
+.game-button--tertiary kbd,
+.ink-panel--frame kbd {
+  min-width: 1.6em;
+  padding: 0.12em 0.36em;
+  font: 700 0.9em/1.1 var(--ui-font);
+  color: #fff5df;
+  border: 1px solid #cadcce59;
+  border-radius: 0.22em;
+  background: #142522;
+  box-shadow: inset 0 -1px #51605770;
+  text-shadow: none;
+}
+.game-button:enabled:hover {
+  filter: var(--button-shadow) brightness(1.25);
+  transform: translateY(-0.07em);
+}
+.game-button:focus-visible {
+  outline: none;
+  filter: var(--button-shadow) brightness(1.15) drop-shadow(0 0 0.045em white)
+    drop-shadow(0 0 0.17em #ffe790);
+}
+.game-button:enabled:active {
+  transform: translateY(0.025em) scale(0.975);
+  filter: var(--button-shadow) brightness(0.94);
+}
+.game-button:disabled {
+  cursor: default;
+  filter: var(--button-shadow) grayscale(0.8) brightness(0.72);
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-button {
+    transition: none;
+  }
+  .game-button:enabled:is(:hover, :active) {
+    transform: none;
+  }
+}
+
+/* A painted edge and a contrasting check keep selection visible without hover. */
+.game-button--quaternary {
+  --button-shadow: drop-shadow(0 0.14em 0.12em #0005);
+  --edge: #84988999;
+  --wash: linear-gradient(165deg, #33443cec, #1b2d28e6);
+  --cut: polygon(5% 0, 94% 1%, 100% 13%, 99% 64%, 100% 86%, 94% 100%, 6% 98%, 0 87%, 1% 32%, 0 14%);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.6em;
+  padding: 0.55em 1.35em;
+  gap: 0.5em;
+  color: #f8f1da;
+  font: 700 1em/1.1 var(--ui-font);
+}
+.game-button--quaternary::before,
+.game-button--quaternary::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: var(--cut);
+  background: var(--edge);
+}
+.game-button--quaternary::after {
+  inset: 1.5px;
+  background: var(--wash);
+}
+.game-button--quaternary[aria-current='true'],
+.game-button--quaternary[aria-pressed='true'] {
+  --edge: #ffe1a0;
+  --wash: linear-gradient(150deg, #634425, #332918);
+  color: #ffde8c;
+}
+.game-button--quaternary[aria-pressed='true']::after {
+  inset: 2px;
+  background:
+    linear-gradient(135deg, transparent 40%, #ffde8c 41% 59%, transparent 60%) right 0.6em top 0.6em /
+      0.65em 0.65em no-repeat,
+    linear-gradient(45deg, transparent 33%, #ffde8c 34% 60%, transparent 61%) right 1.12em top 0.89em /
+      0.35em 0.35em no-repeat,
+    var(--wash);
+}
+.game-button--quaternary.ink-confirm {
+  --edge: #ffe6aa;
+  --wash: linear-gradient(168deg, #ffe4a0, #edb45e 78%, #c58336);
+  color: #2b1a10;
+}
+
+.game-button--quaternary.ink-close {
+  --edge: #ffb494;
+  --wash: linear-gradient(160deg, #c24932, #78201c 80%);
+  position: absolute;
+  top: 50%;
+  right: 4.5%;
+  translate: 0 -50%;
+  width: 1.52em;
+  min-height: 1.52em;
+  padding: 0;
+  font: 700 1.55em/1 var(--ui-font);
+  color: #fff6df;
+  text-shadow: 0 1px 2px #531309;
+}

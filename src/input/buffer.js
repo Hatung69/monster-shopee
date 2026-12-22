@@ -1,4 +1,4 @@
-import { controls } from '../game/state.js';
+import { controls, session } from '../game/state.js';
 
 function closeWheel() {
   controls.wheelHeld = controls.wheelOpen = '';
@@ -6,6 +6,7 @@ function closeWheel() {
   controls.wheelIndex = -1;
 }
 function holdWheel(k) {
+  if (k === 'x' && !session.training) return;
   if (k === controls.wheelHeld) return;
   closeWheel();
   controls.wheelHeld = k;
@@ -18,12 +19,27 @@ function updateWheel(dt) {
 }
 function clearInput() {
   closeWheel();
+  controls.pointer = null;
   controls.keys = {};
   controls.pending = {};
 }
 
+function aimAt(x, y) {
+  if (!controls.wheelHeld && Number.isFinite(x) && Number.isFinite(y)) controls.keys.aimPoint = { x, y };
+}
+
 // A short tap during hitstop still steers this attack. The newest held direction wins.
-const primaryMoves = new Set(['charge', 'draw', 'slash', 'pound', 'cut', 'twin', 'plunge', 'loose']);
+const primaryMoves = new Set([
+  'charge',
+  'draw',
+  'slash',
+  'pound',
+  'golf',
+  'cbCombo',
+  'twin',
+  'plunge',
+  'loose',
+]);
 function moveDir() {
   return controls.keys.a && controls.keys.d
     ? controls.keys.lastDir
@@ -34,4 +50,4 @@ function moveDir() {
         : 0;
 }
 
-export { closeWheel, clearInput, holdWheel, updateWheel, moveDir, primaryMoves };
+export { aimAt, closeWheel, clearInput, holdWheel, updateWheel, moveDir, primaryMoves };

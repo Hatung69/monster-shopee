@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="76" viewBox="0 0 320 76" preserveAspectRatio="none">
+  <defs>
+    <!-- Folded stitched saddle-leather header flap for CATEGORIES -->
+    <linearGradient id="flapGrad" x2="0" y2="1">
+      <stop stop-color="#c9884e"/>
+      <stop offset=".16" stop-color="#a66433"/>
+      <stop offset=".68" stop-color="#7a431e"/>
+      <stop offset=".9" stop-color="#5c2f14"/>
+      <stop offset="1" stop-color="#44200c"/>
+    </linearGradient>
+    <linearGradient id="flapBack" x2="0" y2="1">
+      <stop stop-color="#69391a"/>
+      <stop offset="1" stop-color="#361909"/>
+    </linearGradient>
+  </defs>
+  <path d="M24 62H296Q304 62 304 68H16Q16 62 24 62Z" fill="#170802" opacity=".5"/>
+  <!-- Curled leather side rolls -->
+  <path d="M12 22Q2 22 2 35Q2 48 16 48H32V22Z" fill="url('#flapBack')" stroke="#220f06" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M308 22Q318 22 318 35Q318 48 304 48H288V22Z" fill="url('#flapBack')" stroke="#220f06" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Main folded saddle-leather flap -->
+  <path d="M24 8Q24 4 32 4H288Q296 4 296 8L304 48Q304 64 286 64H34Q16 64 16 48Z" fill="url('#flapGrad')" stroke="#220f06" stroke-width="4.2" stroke-linejoin="round"/>
+  <path d="M36 10H284" stroke="#f2c288" stroke-width="2.2" opacity=".6" stroke-linecap="round"/>
+  <!-- Clear dashed leather stitching along flap -->
+  <path d="M25 18L21 47Q21 57 35 57H285Q299 57 299 47L295 18" fill="none" stroke="#291206" stroke-width="2.4" stroke-dasharray="7 4.8" stroke-linecap="round" opacity=".84"/>
+  <path d="M25 19.2L21 48.2Q21 58.2 35 58.2H285Q299 58.2 299 48.2L295 19.2" fill="none" stroke="#f0bc7e" stroke-width="1.2" stroke-dasharray="7 4.8" stroke-linecap="round" opacity=".52"/>
+  <path d="M10 34Q22 28 32 35Q24 42 12 39" fill="none" stroke="#d99c5e" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M310 34Q298 28 288 35Q296 42 308 39" fill="none" stroke="#d99c5e" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

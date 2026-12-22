@@ -1,18 +1,18 @@
-import { GOLD, end, grad, icon, path, save } from '../core/canvas.js';
-import { ARMS } from '../content/weapons.ts';
-import { illustrate } from '../weapons/glow.js';
-
+import { end, grad, icon, path, save } from '../core/canvas.js';
 function crest() {
   save(50, 17);
   const gold = grad(0, -16, 0, 16, '#fffdd5', '#ffc333', '#ca6117', '#ffcc52');
   for (let side of [1, -1]) {
     save(0, 0, 0, side, 1);
-    path('M5 13Q22 -8 48 -6L33 1 43 2 29 8 34 9 16 15Z', '#2c8551', '#102d22', 1.35);
-    path('M7 14Q15 -2 45 -5Q17 2 7 14Z', '#bfe548');
-    path('M6 8L23 -11 29 -14 29 -6 12 12Z', '#8fb8ad', '#102c21', 1.7);
-    path('M9 9L26 -10 28 -13 27 -6 11 10Z', '#f8ffe6');
-    path('M4 3L12 -2 19 -14 19 -5 15 4 12 9Z', gold, '#291913', 1.5);
-    path('M6 0Q10 -8 9 -13Q17 -6 13 1Z', '#ff6b24', '#35201a', 1.5);
+    path('M3 15L21 6H33L38 9 44 9 48 14Z', gold, '#321810', 1.5);
+    path('M4 15L24 9H32L38 12 44 12 45 15Z', '#192631');
+    path('M14 12L33 -7 43 -10 39 0 19 15Z', '#6eb6c9', '#0e2430', 1.7);
+    path('M15 12L33 -7 43 -10 36 -3Z', '#e7ffff');
+    path('M20 12L36 -3 43 -10 39 0Z', '#276787');
+    path('M15 12L36 -3 33 -4Z', '#8cf6ff');
+    path('M20 1L27 7 30 14 24 11 19 6Z', gold, '#3c2010', 1);
+    path('M4 -5L11 -10 10 -16Q19 -10 16 0L19 -4Q21 4 11 10L7 14Z', gold, '#321911', 1.5);
+    path('M9 6L12 -3 12 -12Q18 -4 12 4L18 0Q15 6 10 8Z', '#c93b14');
     end();
   }
   path('M-16 -1L-8 -6 0 -13 7 -6 16 -1 12 9 6 14 0 11 -6 14 -13 9Z', '#ee5328', '#321b11', 1.4);
@@ -24,18 +24,6 @@ function crest() {
 }
 function icons() {
   icon('crest', crest);
-  ARMS.forEach((item, i) => icon(item.id, () => illustrate(i)));
-  icon('arch', () => {
-    path('M51 5L78 12 91 39 76 73 50 95 24 73 9 39 22 12Z', '#532d74', '#bd8bef', 3);
-    path('M64 11L32 53 51 53 37 86 75 38 56 38Z', '#eed3ff', '#af5dff', 3);
-  });
-  icon('place', () => {
-    path('M50 104Q13 70 13 45A37 37 0 1 1 87 45Q87 70 50 104Z', '#12392e', GOLD, 5);
-    path('M33 65Q14 29 73 19Q81 75 40 68L58 35Z', '#c2e56d');
-    path('M30 81L56 39 37 81Z', GOLD);
-  });
 }
-
-// A handful of large, seeded ink washes and cut-rock layers keep the scenery stable between frames.
 
 export { icons };

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="72" viewBox="0 0 320 72">
+  <defs>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#fff3be"/><stop offset=".16" stop-color="#c69866"/><stop offset=".5" stop-color="#9b6937"/>
+      <stop offset=".53" stop-color="#694122"/><stop offset=".92" stop-color="#ad7d46"/><stop offset="1" stop-color="#57402e"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#283741"/><stop offset=".46" stop-color="#162732"/>
+      <stop offset="1" stop-color="#0f1f29"/>
+    </linearGradient>
+    <g id="cap">
+      <path d="M2 36 28 2H49L44 9H31L10 36 31 63H44L49 70H28Z" fill="url('#metal')" stroke="#2a1b12" stroke-width="2.2"/>
+      <path d="M5 36 29 4H44L42 6H31L11 36Z" fill="#ffe7a9"/>
+      <path d="M11 36 32 10H37L18 36 37 61H31Z" fill="#27190f"/>
+      <path d="M15 36 34 14 22 36 34 58Z" fill="#ffdf94"/>
+      <path d="M27 36 32 30 37 36 32 42Z" fill="#fdde93"/>
+      <path d="M27 36H37L32 42Z" fill="#986435"/>
+    </g>
+  </defs>
+  <path d="M4 36 28 3H292L316 36 292 69H28Z" fill="url('#metal')" stroke="#24190e" stroke-width="3"/>
+  <path d="M12 36 31 8H289L308 36 289 64H31Z" fill="url('#steel')" stroke="#422b19" stroke-width="3"/>
+  <path d="M34 10H286M34 62H286" fill="none" stroke="#907954" stroke-width="1.4"/>
+  <use href="#cap"/><use href="#cap" transform="translate(320) scale(-1 1)"/>
+</svg>

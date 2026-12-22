@@ -1,13 +1,15 @@
+import { resetHunt } from '../src/game/hunt.js';
 import { prepareGame, listeners } from './support/setup.mjs';
 import test from 'node:test';
 import { resize } from '../src/core/viewport.js';
-import { makeWorld } from '../src/world/forest.js';
+import { makeWorld } from '../src/world/arenas/verdant/forest.js';
 import { tickBrowser as tick } from '../src/game/browser-step.js';
 import { controls, feedback, session } from '../src/game/state.js';
 import { setMove } from '../src/wyvern/brain.js';
 import { skeleton } from '../src/wyvern/skeleton.js';
 import { start } from '../src/game/encounter.js';
 import { ARMS } from '../src/content/weapons.ts';
+import { createArmory } from '../src/content/armory.ts';
 import { bowTarget } from '../src/combat/bow.js';
 import { TAU, cos, sin } from '../src/core/math.ts';
 import { edge } from '../src/combat/status.js';
@@ -27,6 +29,28 @@ import { MAX_HP } from '../src/content/balance.ts';
 import { bindOnline, onlineHunt } from '../src/online/client.js';
 import { createPartyMatch } from '../src/game/party-match.js';
 import assert from 'node:assert/strict';
+
+test('Armory groups variants by weapon type without changing combat slots', () => {
+  const variant = { type: 'hammer', id: 'quartz', name: 'Quartz Maul', color: '#ee8722' };
+  const { cards, categories } = createArmory([variant]);
+  assert.deepEqual(categories[0].cards, cards);
+  assert.equal(cards.length, ARMS.length + 1);
+  assert.deepEqual(
+    cards.slice(0, ARMS.length).map((card) => card.id),
+    ARMS.map((arm) => arm.id),
+  );
+  const hammers = categories.find((group) => group.type === 'hammer').cards;
+  assert.deepEqual(
+    hammers.map((card) => card.name),
+    ['Hammer', variant.name],
+  );
+  assert.notEqual(hammers[0].id, hammers[1].id);
+  assert.equal(hammers[1].slot, hammers[0].slot);
+  assert.equal(hammers[1].art, ARMS[hammers[0].slot].art);
+  assert.equal(hammers[1].color, variant.color);
+  assert.throws(() => createArmory([variant, variant]), /Duplicate variant/);
+  assert.throws(() => createArmory([{ ...variant, type: 'missing' }]), /Unknown weapon type/);
+});
 
 test('Input, steering, wheels, HUD, menus and results', () => {
   prepareGame();
@@ -96,12 +120,24 @@ test('Input, steering, wheels, HUD, menus and results', () => {
       let strikeSeen = false;
       for (let j = 0; j < 40; j++) {
         advance(1);
+        if (i === 0 && session.player.action === 'slash' && session.player.struck) {
+          assert.equal(session.player.f, -f);
+          strikeSeen = true;
+          break;
+        }
         if (i === 4 && session.bolts.length) {
           assert(Math.sign(cos(session.bolts[0].dir)) === -f);
           strikeSeen = true;
           break;
         }
-        let fxSlash = feedback.fx.find((v) => v.type === 'slash');
+        let fxSlash = feedback.fx.find((v) => {
+          if (i === 1) return v.type === 'longSword' && v.move === 'round';
+          if (i === 2) return v.type === 'dualBlades' && v.move === 'slash';
+          if (i === 3) return v.type === 'hammer' && v.move === 'slam';
+          if (i === 5)
+            return v.type === 'chargeBlade' && ['slash1', 'slash2', 'thrust'].includes(v.move);
+          return v.type === 'slash';
+        });
         if (fxSlash) {
           assert.equal(fxSlash.dir, -f);
           strikeSeen = true;
@@ -190,9 +226,13 @@ test('Input, steering, wheels, HUD, menus and results', () => {
   releaseBtn();
   advance(22);
   assert.equal(session.boss.hp, session.boss.max);
-  assert(feedback.fx.some((v) => v.type === 'slash' && v.dir === -1));
+  assert(
+    feedback.fx.some((v) => v.type === 'chargeImpact' && v.level === 3 && v.x < session.player.x - 180),
+  );
   reset(0, 1);
-  result();
+  hurt(9955, session.boss.x);
+  advance(170);
+  assert.equal(session.mode, 'result');
   down('r');
   assert.equal(session.mode, 'play');
   assert(!session.player.artCD);
@@ -273,6 +313,7 @@ test('Input, steering, wheels, HUD, menus and results', () => {
       assert(!controls.wheelOpen && !controls.wheelHeld);
       assert.equal(session.player.weapon, i);
       reset(i, 1);
+      if (key === 'X') resetHunt(null, session.encounterId, undefined, true);
       down(key);
       advance(10);
       assert.equal(controls.wheelOpen, key.toLowerCase());
@@ -285,6 +326,7 @@ test('Input, steering, wheels, HUD, menus and results', () => {
       assert.equal(session.player.weapon, i);
     }
     reset((i + 1) % 6, 1);
+    resetHunt(null, session.encounterId, undefined, true);
     down('x');
     advance(10);
     let angle = (i * TAU) / 6;
@@ -311,6 +353,7 @@ test('Input, steering, wheels, HUD, menus and results', () => {
     if (i === 3) assert.equal(session.player.action, 'hone');
   }
   reset(0, 1);
+  resetHunt(null, session.encounterId, undefined, true);
   down('x');
   advance(12);
   down('Escape');
@@ -353,11 +396,34 @@ test('Input, steering, wheels, HUD, menus and results', () => {
   advance(2);
   assert.equal(session.player.action, 'counter');
   menu();
-  let initial = session.weapon;
+  const click = (id) => $(id).handlers.click();
+  down('Enter');
+  assert.equal(session.mode, 'village');
+  assert(!$('village').hidden && $('home').hidden && $('lobby').hidden);
+  listeners.keydown({ key: 'Enter', repeat: true, preventDefault() {} });
+  assert.equal(session.mode, 'village');
+  down('f');
+  assert(!$('board').hidden && $('village').hidden);
+  click('coopTab');
+  down('Enter');
+  assert.equal(session.mode, 'village');
+  assert(!$('coop').hidden);
+  click('armoryTab');
+  const initial = session.weapon;
   down('d');
-  assert.equal(session.weapon, (initial + 1) % 6);
-  down('a');
+  assert.equal($('armName').textContent, ARMS[(initial + 1) % 6].name);
   assert.equal(session.weapon, initial);
+  down('Enter');
+  assert.equal(session.mode, 'village');
+  assert.equal(session.weapon, initial);
+  down('a');
+  assert.equal($('armName').textContent, ARMS[initial].name);
+  down('Escape');
+  assert(!$('village').hidden && $('lobby').hidden);
+  down('Escape');
+  assert($('vDialog').open);
+  click('vExit');
+  assert(!$('home').hidden && $('lobby').hidden);
   down('Escape');
   assert(session.paused);
   down('d');
@@ -365,30 +431,95 @@ test('Input, steering, wheels, HUD, menus and results', () => {
   down('Escape');
   assert(!session.paused);
   down('Enter');
+  down('f');
+  assert(!$('board').hidden);
+  down('Enter');
   assert.equal(session.mode, 'play');
   down('Escape');
   down('Backspace');
-  assert.equal(session.mode, 'title');
+  assert.equal(session.mode, 'village');
 
   menu();
-  const click = (id) => $(id).handlers.click();
-  for (let i = 0; i < 6; i++) {
-    click(ARMS[i].id);
-    assert.equal(session.weapon, i);
+  click('startGame');
+  click('vBoard');
+  click('change');
+  const types = ['great', 'long', 'dual', 'hammer', 'chargeBlade', 'bow'];
+  assert.deepEqual(
+    $('filters').children.map((el) => el.getAttribute('data-type')),
+    ['all', ...types],
+  );
+  for (const [i, type] of types.entries()) {
+    click('category' + (i + 1));
+    assert.deepEqual(
+      $('weapons')
+        .children.filter((el) => !el.hidden)
+        .map((el) => el.id),
+      [type],
+    );
+    assert.equal($('category' + (i + 1)).getAttribute('aria-pressed'), 'true');
+    down('d');
+    assert.equal($('armName').textContent, ARMS.find((arm) => arm.id === type).name);
+    assert.equal(session.weapon, initial);
   }
-  click('prev');
-  assert.equal(session.weapon, 4);
-  click('next');
+  click('category0');
+  assert.deepEqual(
+    $('weapons')
+      .children.filter((el) => !el.hidden)
+      .map((el) => el.id),
+    ARMS.map((arm) => arm.id),
+  );
+  assert($('variant-cinder').hidden);
+  for (let i = 0; i < 6; i++) {
+    const arm = ARMS[i];
+    click(arm.id);
+    assert.equal($(arm.id).getAttribute('aria-pressed'), 'true');
+    assert.equal($(arm.id).getAttribute('aria-current'), String(i === initial));
+    assert.equal($('primaryMove').textContent, arm.primary);
+    assert.equal($('secondaryMove').textContent, arm.secondary);
+    assert.equal($('artMove').textContent, arm.art);
+    assert.equal(session.weapon, initial);
+  }
+  down('a');
+  assert.equal($('armName').textContent, 'Bow');
+  down('d');
+  assert.equal($('armName').textContent, 'Charge Blade');
+  click('boardTab');
+  assert.equal($('weaponName').textContent, ARMS[initial].name);
+  click('change');
+  assert.equal($('armName').textContent, ARMS[initial].name);
+  click('chargeBlade');
+  click('equip');
+  assert.equal(session.mode, 'village');
+  assert(!$('armory').hidden);
+  assert.equal($('chargeBlade').getAttribute('aria-current'), 'true');
   assert.equal(session.weapon, 5);
-  assert(!$('arch').handlers.click);
-  click('controls');
+  click('long');
+  click('boardTab');
+  assert.equal($('weaponName').textContent, 'Charge Blade');
+  assert(!$('bossArt').handlers.click);
+  assert.equal($('targetName').textContent, 'Cindercrest Wyvern');
+  click('back');
+  click('vMenu');
+  assert.equal($('vHeading').textContent, 'Settings');
+  click('vSettings');
+  assert($('preferences').open && $('vDialog').open);
+  $('preferences').close();
+  click('vControls');
+  assert($('controlPanel').open && $('vDialog').open);
+  assert(!session.paused);
+  $('controlPanel').close();
+  click('vBook');
   assert(session.paused);
   click('nextPage');
   assert.equal(pageIndex, 1);
+  assert($('leave').hidden);
   click('prevPage');
   assert.equal(pageIndex, 0);
   click('closeGuide');
   assert(!session.paused);
+  click('vExit');
+  click('startGame');
+  click('vBoard');
   click('start');
   assert.equal(session.mode, 'play');
   assert.equal(session.player.weapon, 5);
@@ -398,7 +529,13 @@ test('Input, steering, wheels, HUD, menus and results', () => {
   down('Escape');
   assert(session.paused);
   assert($('hud').hidden);
+  assert($('vDialog').open && $('manual').hidden);
+  assert(!$('leave').hidden && $('vExit').hidden);
+  click('vBook');
+  assert(session.paused && !$('manual').hidden);
   click('resumeHunt');
+  assert(session.paused && $('vDialog').open);
+  click('vResume');
   assert(!session.paused);
   assert(!$('hud').hidden);
   for (let k of ['gear', 'sensor', 'trap', 'hook', 'wheel', 'actions', 'items', 'art', 'clock'])
@@ -411,25 +548,25 @@ test('Input, steering, wheels, HUD, menus and results', () => {
   }
   down('Escape');
   click('leave');
-  assert.equal(session.mode, 'title');
+  assert.equal(session.mode, 'village');
 
   for (let i = 0; i < 6; i++) {
     reset(i, 1);
     session.player.spirit = 2;
     press('r');
     drawHUD();
-    assert.equal(session.player.artCD, 8.5);
+    assert.equal(session.player.artCD, 5);
     assert.equal($('art').className, 'charging');
-    assert.equal($('artTime').textContent, '8.5s');
+    assert.equal($('artTime').textContent, '5.0s');
     advance(30);
     drawHUD();
     const prior = $('artTime').textContent;
-    assert.notEqual(prior, '8.5s');
+    assert.notEqual(prior, '5.0s');
     down('Escape');
     frames(90);
     drawHUD();
     assert.equal(prior, $('artTime').textContent);
-    click('resumeHunt');
+    click('vResume');
     equip(session.player, (i + 1) % 6);
     drawHUD();
     assert.equal(prior, $('artTime').textContent);
@@ -440,6 +577,19 @@ test('Input, steering, wheels, HUD, menus and results', () => {
       assert.equal($('artTime').textContent, cd ? (Math.ceil(cd * 10) / 10).toFixed(1) + 's' : '');
       assert.equal($('art').className, cd ? 'charging' : '');
     }
+    reset(i, 1, 690);
+    session.player.spirit = 2;
+    down('w');
+    advance(9);
+    up('w');
+    const jumpY = session.player.y;
+    assert(jumpY < -55);
+    press('r');
+    assert.equal(session.player.action, ARMS[i].activation);
+    assert.equal(session.player.artCD, 5);
+    assert.equal(session.player.y, jumpY);
+    advance(1);
+    assert(session.player.y < 0);
   }
   for (let won of [false, true])
     for (let pointer of [false, true]) {
@@ -455,7 +605,7 @@ test('Input, steering, wheels, HUD, menus and results', () => {
       assert.equal(session.mode, 'result');
       assert.equal($('verdict').textContent, won ? 'QUEST COMPLETE' : 'QUEST FAILED');
       assert.equal($('damageTotal').textContent, won ? '23,700' : '0');
-      assert.equal($('rank').textContent, 'Arch-Tempered');
+      assert.equal($('resultTarget').textContent, 'Cindercrest Wyvern');
       assert(!/NaN|Infinity/.test($('breakdown').innerHTML));
       assert.equal($('result').hidden, false);
       if (pointer) click('again');
@@ -479,7 +629,7 @@ test('Input, steering, wheels, HUD, menus and results', () => {
       advance(180);
       if (pointer) click('menu');
       else down('escape');
-      assert.equal(session.mode, 'title');
+      assert.equal(session.mode, 'village');
       assert.equal($('result').hidden, true);
     }
 
@@ -556,7 +706,7 @@ test('Co-op keeps playing on focus loss, reconnects a silent socket and allows l
   assert(!controls.wheelHeld);
   key('Escape');
   assert(!session.paused);
-  $('controls').handlers.click();
+  $('resumeHunt').handlers.click();
   assert(!session.paused);
   key('d');
   listeners.blur();

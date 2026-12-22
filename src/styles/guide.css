@@ -1,79 +1,71 @@
-/* Keyboard cues are part of the artwork, including at the title screen. */
-#title kbd {
-  font: bold 15em/1.15 var(--ui-font);
-  letter-spacing: 0.02em;
-  text-align: center;
-  padding: 0.19em 0.35em;
-  border-radius: 0.24em;
-  border: 1px solid #ffe9acaa;
-  min-width: 1.62em;
-  background: #071c17d9;
-  box-shadow: inset 0 -2px #655433;
-  color: #ffebb2;
+#controlPanel,
+#manual .ink-panel {
+  --frame-width: 61em;
 }
-#chosen {
-  position: relative;
+#manual {
+  pointer-events: auto;
+  background: #04100f75;
 }
-#chosen button {
-  position: absolute;
-  left: 12em;
-  padding: 5em;
+#basics {
+  margin-top: 1em;
 }
-#chosen button:last-child {
-  left: auto;
-  right: 12em;
+#huntPaused {
+  margin: 0.35em 0 0;
+  color: #d6dbc7;
 }
-.start {
+#huntPaused:not([hidden]) + #guideTabs {
+  margin-top: 0.7em;
+}
+#guideTabs,
+.manualFoot {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20em;
+  gap: 0.8em;
+  margin-top: 1.3em;
 }
-#title .start kbd {
-  font-size: 19em;
-  background: #ffe798;
-  color: #522609;
-  border: 2px solid #7c430d;
-  box-shadow: inset 0 -3px #d49747;
-  text-shadow: 0 1px #fff4a8;
-  padding: 0.2em 0.46em 0.28em;
-}
-#help kbd {
-  font-size: 13px;
-  margin-left: 2px;
-}
-#manual .panel {
-  width: min(834px, 93vw);
-  padding: clamp(18px, 3vh, 38px) 38px;
-  max-height: 94vh;
-  scrollbar-color: #c9a967 #102019;
-  border: 1px solid #d0ac62;
-  box-shadow:
-    0 18px 80px #0009,
-    inset 0 0 0 5px #09151c,
-    inset 0 0 0 6px #dfb87a43;
-}
-#manual kbd {
-  border-color: #f0d49a77;
-  box-shadow: 0 2px 1px #00110d;
-  background: #132d27;
-  color: #ffebbe;
-  text-align: center;
+#guideTabs .game-button {
+  width: 11em;
 }
 #guideTabs {
-  align-items: center;
-  padding: 3px 10px;
-  gap: 12px;
-  border-block: 1px solid #f3cf7840;
+  margin-bottom: 1.2em;
 }
-#guideTabs > button {
-  text-align: center;
+.manualFoot {
+  flex-wrap: wrap;
 }
-#guideTop {
-  font-size: 18px;
-  letter-spacing: 0.1em;
-  text-align: center;
-  margin: 0 0 15px;
+.manualFoot .ink-confirm {
+  margin: 0;
+}
+#leave {
+  --wash: linear-gradient(155deg, #542c23, #301b18);
+  --edge: #ad6853;
+  color: #ffceb0;
+}
+.page,
+.guide-content {
+  text-align: left;
+  color: #ecefe4;
+  line-height: 1.5;
+}
+#moves,
+.guideGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7em 1em;
+}
+.page p {
+  margin: 0;
+  padding: 0.7em 1em;
+}
+#tips p + p {
+  margin-top: 0.65em;
+}
+.page b,
+.combatRow b {
+  color: #ffdb8d;
+}
+#guideTabs button:hover kbd {
+  border-color: var(--gold);
 }
 .combatRow {
   display: grid;
@@ -84,66 +76,68 @@
 }
 .combatRow > div {
   display: grid;
-  grid-template-columns: 44px auto;
+  grid-template-columns: 2.7em auto;
   justify-content: center;
   align-items: center;
-  gap: 5px 12px;
-  background: linear-gradient(100deg, #09231f, #29504575);
+  gap: 0.3em 0.6em;
   padding: 10px 6px;
-  border-block: 1px solid #ddcd864a;
 }
 .combatRow kbd {
   justify-self: start;
 }
 .combatRow svg {
-  width: 44px;
-  height: 44px;
+  width: 2.7em;
+  height: 2.7em;
   grid-row: 1/3;
   filter: drop-shadow(0 2px 2px #0009);
 }
 .combatRow b {
   line-height: 1.2;
 }
-.guideGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-}
+
 .guide {
-  font-size: 15px;
-  gap: 10px 13px;
+  font-size: 1em;
+  gap: 0.65em 0.8em;
 }
 .guide + .guide {
   border-left: 1px solid #f9d48747;
+  padding-left: 1em;
 }
 .wheelHelp {
   color: #b7dac3;
   text-align: center;
-  font-size: 14px;
   border-top: 1px solid #f2d59650;
-  padding-top: 15px;
-  margin: 20px auto 0;
+  padding-top: 1em;
+  margin: 1.25em auto 0;
 }
-.manualFoot {
-  display: flex;
-  gap: 30px;
-  justify-content: center;
-  align-items: center;
-  color: #fff1bb;
-  font: bold 14px var(--ui-font);
-}
-.manualFoot kbd {
-  margin-right: 5px;
-}
-#moves {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px 22px;
-}
-#moves p {
-  margin: 0;
-}
-#manual .page,
-#manual .guide {
-  font-size: clamp(13px, 1.63vh, 16px);
+@media (max-width: 760px) {
+  #moves,
+  .guideGrid,
+  .combatRow {
+    grid-template-columns: 1fr;
+  }
+  .guide + .guide {
+    border: 0;
+    padding: 0;
+  }
+  .guide {
+    grid-template-columns: 5em 1fr;
+  }
+  .combatRow > div {
+    grid-template-columns: 2em 6em 1fr;
+    text-align: left;
+  }
+  .combatRow svg {
+    width: 2em;
+    height: 2em;
+    grid-row: auto;
+  }
+  #guideTabs,
+  .manualFoot {
+    gap: 0.45em;
+  }
+  #guideTabs .game-button,
+  .manualFoot .game-button {
+    padding-inline: 0.6em;
+  }
 }

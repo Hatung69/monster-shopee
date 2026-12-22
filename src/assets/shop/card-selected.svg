@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+  <defs>
+    <!-- Glowing emerald-green & antique-gold layered selected frame around torn parchment -->
+    <linearGradient id="emeraldRail" x2="0" y2="1">
+      <stop stop-color="#caff9e"/>
+      <stop offset=".26" stop-color="#60db69"/>
+      <stop offset=".7" stop-color="#299642"/>
+      <stop offset="1" stop-color="#185c29"/>
+    </linearGradient>
+    <linearGradient id="goldInner" x2="0" y2="1">
+      <stop stop-color="#fff4b8"/>
+      <stop offset=".45" stop-color="#e3ac42"/>
+      <stop offset="1" stop-color="#8c5416"/>
+    </linearGradient>
+    <radialGradient id="emRivet" cx=".3" cy=".28" r=".72">
+      <stop stop-color="#f2ffde"/>
+      <stop offset=".38" stop-color="#8cf07f"/>
+      <stop offset=".78" stop-color="#2ea346"/>
+      <stop offset="1" stop-color="#144a1f"/>
+    </radialGradient>
+    <g id="emCornerRivet">
+      <circle cx="1.2" cy="1.5" r="6.4" fill="#103316" opacity=".52"/>
+      <circle cx="0" cy="0" r="6.2" fill="url('#goldInner')" stroke="#16421d" stroke-width="2"/>
+      <circle cx="0" cy="0" r="4" fill="url('#emRivet')" stroke="#174a20" stroke-width="1.2"/>
+      <circle cx="-1.3" cy="-1.3" r="1.3" fill="#ffffff"/>
+    </g>
+  </defs>
+
+  <!-- Glowing emerald outer frame with matching TORN PARCHMENT edge cutouts -->
+  <path
+    d="M10 3H210Q217 3 217 10V210Q217 217 210 217H10Q3 217 3 210V10Q3 3 10 3Z
+       M15 15
+       L54 15 L60 22 L66 15 L112 15 L116 20 L121 16 L160 15 L167 23 L172 15 L205 15
+       L205 56 L198 62 L205 68 L205 148 L197 154 L205 161 L205 205
+       L168 205 L161 198 L155 205 L108 205 L103 199 L98 205 L56 205 L50 198 L45 205 L15 205
+       L15 164 L22 158 L15 151 L15 74 L21 68 L15 62 Z"
+    fill="url('#emeraldRail')"
+    fill-rule="evenodd"
+    stroke="#14401c"
+    stroke-width="3.6"
+    stroke-linejoin="round"
+  />
+  <!-- Bright mint top-left sheen -->
+  <path d="M12 7H208M7 12V208" stroke="#ecffd6" stroke-width="1.6" opacity=".76" stroke-linecap="round"/>
+
+  <!-- Warm antique-gold tear-edge outline -->
+  <path
+    d="M15 15 L54 15 L60 22 L66 15 L112 15 L116 20 L121 16 L160 15 L167 23 L172 15 L205 15
+       L205 56 L198 62 L205 68 L205 148 L197 154 L205 161 L205 205
+       L168 205 L161 198 L155 205 L108 205 L103 199 L98 205 L56 205 L50 198 L45 205 L15 205
+       L15 164 L22 158 L15 151 L15 74 L21 68 L15 62 Z"
+    fill="none"
+    stroke="url('#goldInner')"
+    stroke-width="2.6"
+    stroke-linejoin="round"
+  />
+
+  <!-- 4 Glowing Gold-and-Emerald Corner Rivets -->
+  <use href="#emCornerRivet" transform="translate(22 22)"/>
+  <use href="#emCornerRivet" transform="translate(198 22)"/>
+  <use href="#emCornerRivet" transform="translate(22 198)"/>
+  <use href="#emCornerRivet" transform="translate(198 198)"/>
+</svg>

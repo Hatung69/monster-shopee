@@ -2,10 +2,10 @@ import { getEncounter } from '../content/encounters.ts';
 import { clamp, mix, withRandom } from '../core/math.ts';
 import { MATCH_STEP } from '../game/match.js';
 import { createMatchState, withMatchState } from '../game/state.js';
-import { clearInput, moveDir } from '../input/buffer.js';
+import { aimAt, clearInput, moveDir } from '../input/buffer.js';
 import { press, release } from '../input/commands.js';
 import { hunterStep } from '../hunter/controller.js';
-import { skeleton } from '../wyvern/skeleton.js';
+import { bossModel } from '../bosses/registry.js';
 
 const stepMs = MATCH_STEP * 1000;
 const maxReplayMs = 22 * stepMs;
@@ -39,7 +39,7 @@ function createHunterPrediction() {
   let displayed;
 
   function enqueue(command, seq, at) {
-    if (command.kind !== 'clear' && !predictedKeys.has(command.key)) return;
+    if (command.kind !== 'clear' && command.kind !== 'aim' && !predictedKeys.has(command.key)) return;
     commands.push({ command, seq, at });
     if (commands.length > 128) {
       commands.shift();
@@ -58,7 +58,7 @@ function createHunterPrediction() {
       time: view.time,
       player,
       boss: structuredClone(view.boss),
-      rig: skeleton(view.boss, view.time, false, view.aimY),
+      rig: bossModel(getEncounter(view.encounterId)).skeleton(view.boss, view.time, false, view.aimY),
       stats: { ...view.stats },
       snare: view.snare,
     });
@@ -93,6 +93,7 @@ function createHunterPrediction() {
             while (sim.next < commands.length && commands[sim.next].at <= sim.at) {
               const { command } = commands[sim.next++];
               if (command.kind === 'clear') clearInput();
+              else if (command.kind === 'aim') aimAt(command.x, command.y);
               else if (command.kind === 'down') press(command.key);
               else if (command.kind === 'up') release(command.key);
             }
@@ -148,6 +149,8 @@ function createHunterPrediction() {
       vx,
       trace,
       inputDirection,
+      aimAngle: player.aimAngle,
+      struck: player.struck,
       aimUp: !!state.controls.keys.w,
       aimDown: !!state.controls.keys.s,
     };

@@ -1,0 +1,198 @@
+/* Common UI Foundation: Rarity, Item/Equipment Slots, Tooltips, Stat Comparison, Skill Badges, Progress Bars */
+
+:root {
+  --rarity-1: #d4ddd7;
+  --rarity-2: #8ef29e;
+  --rarity-3: #6ed8ff;
+  --rarity-4: #d496ff;
+  --rarity-5: #ffd45e;
+}
+
+.rarity-1 { --rarity-color: var(--rarity-1); }
+.rarity-2 { --rarity-color: var(--rarity-2); }
+.rarity-3 { --rarity-color: var(--rarity-3); }
+.rarity-4 { --rarity-color: var(--rarity-4); }
+.rarity-5 { --rarity-color: var(--rarity-5); }
+
+.ui-rarity-tag {
+  display: inline-block;
+  padding: 0.08em 0.42em;
+  border-radius: 0.3em;
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rarity-color, var(--rarity-1));
+  border: 1px solid color-mix(in srgb, var(--rarity-color, var(--rarity-1)) 55%, transparent);
+  background: #091716b8;
+}
+
+.ui-item-slot,
+.ui-equip-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.28em 0.52em;
+  border-radius: 0.45em;
+  border: 1px solid color-mix(in srgb, var(--rarity-color, #d4ddd7) 48%, #28423a);
+  background: linear-gradient(180deg, #122622d8, #091715e6);
+  position: relative;
+}
+
+.ui-item-slot__icon,
+.ui-equip-slot__badge {
+  display: inline-grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  border-radius: 0.35em;
+  border: 1px solid color-mix(in srgb, var(--rarity-color, #d4ddd7) 65%, transparent);
+  background: radial-gradient(circle at 35% 30%, #24433c, #0c1b19);
+  color: var(--rarity-color, #fff2cc);
+  font-size: 0.76em;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.ui-item-slot__count {
+  position: absolute;
+  left: 1.55em;
+  bottom: 0.14em;
+  padding: 0 0.28em;
+  border-radius: 0.25em;
+  background: #061311e8;
+  border: 1px solid #d7c48866;
+  color: #fff6d6;
+  font-size: 0.68em;
+  font-weight: 700;
+}
+
+.ui-item-slot__meta,
+.ui-equip-slot__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12em;
+  min-width: 0;
+}
+
+.ui-equip-slot[data-equipped='true'] {
+  border-color: #ffd86b;
+  box-shadow: 0 0 0 1px #ffd86b44 inset;
+}
+
+.ui-skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.34em;
+  margin-top: 0.25em;
+}
+
+.ui-skill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  padding: 0.16em 0.52em;
+  border-radius: 999px;
+  font-size: 0.76em;
+  font-weight: 600;
+  color: #c8dcd5;
+  background: #0d211ec4;
+  border: 1px solid #6b918755;
+}
+
+.ui-skill-badge--active {
+  color: #fff6c8;
+  background: linear-gradient(180deg, #354e29d8, #1a2e19e8);
+  border-color: #e6c66a99;
+}
+
+.ui-stat-compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+  margin-top: 0.22em;
+  font-size: 0.78em;
+}
+
+.ui-stat-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+  padding: 0.08em 0.36em;
+  border-radius: 0.28em;
+  background: #091716b5;
+}
+
+.ui-stat-delta.stat-up {
+  color: #88ffaa;
+}
+
+.ui-stat-delta.stat-down {
+  color: #ff8e7a;
+}
+
+.ui-stat-delta.stat-same {
+  color: #a9c4bd;
+}
+
+.ui-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18em;
+  margin: 0.25em 0;
+}
+
+.ui-progress__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78em;
+  color: #dff0e8;
+}
+
+.ui-progress__track {
+  height: 0.46em;
+  border-radius: 999px;
+  background: #081715;
+  border: 1px solid #c9b57855;
+  overflow: hidden;
+}
+
+.ui-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #52d98b, #f6da6c);
+  transition: width 0.2s ease;
+}
+
+.ui-has-tooltip {
+  position: relative;
+}
+
+.ui-tooltip {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  min-width: 12em;
+  max-width: 22em;
+  padding: 0.42em 0.62em;
+  border-radius: 0.4em;
+  background: #061414f2;
+  border: 1px solid #e4c87999;
+  color: #f6f2df;
+  font-size: 0.78em;
+  line-height: 1.35;
+  box-shadow: 0 6px 18px #000b;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.ui-has-tooltip:hover > .ui-tooltip,
+.ui-has-tooltip:focus-within > .ui-tooltip {
+  opacity: 1;
+  transform: translateY(0);
+}

@@ -45,8 +45,29 @@ function element(id) {
     handlers: {},
     style: { setProperty() {} },
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 450, height: 450 }),
-    setAttribute() {},
+    attributes: {},
+    getAttribute(key) {
+      return this.attributes[key] ?? null;
+    },
+    setAttribute(key, value) {
+      this.attributes[key] = value;
+    },
+    children: [],
+    append(...children) {
+      this.children.push(...children);
+      for (const child of children) if (child.id) elements.set(child.id, child);
+    },
+    replaceChildren(...children) {
+      this.children = [];
+      this.append(...children);
+    },
     blur() {},
+    showModal() {
+      this.open = true;
+    },
+    close() {
+      this.open = false;
+    },
     addEventListener(k, f) {
       this.handlers[k] = f;
       if (id === 'scene') listeners[k] = f;

@@ -1,13 +1,28 @@
+import { trainingArea } from '../content/training.ts';
 import { defaultEncounterId, getEncounter } from '../content/encounters.ts';
+import { createDiagnostics } from './diagnostics.ts';
 
 function createControls() {
-  return { keys: {}, pending: {}, wheelOpen: '', wheelHeld: '', wheelDelay: 0, wheelIndex: -1 };
+  return {
+    keys: {},
+    pending: {},
+    pointer: null,
+    wheelOpen: '',
+    wheelHeld: '',
+    wheelDelay: 0,
+    wheelIndex: -1,
+  };
 }
 
 function createMatchState() {
   return {
     session: {
       mode: 'title',
+      training: null,
+      soloRun: null,
+      faints: 0,
+      captured: false,
+      outcome: null,
       time: 0,
       elapsed: 0,
       ls: false,
@@ -16,11 +31,14 @@ function createMatchState() {
       boss: undefined,
       rig: undefined,
       stats: undefined,
+      diagnostics: createDiagnostics(),
       finishTime: undefined,
       weapon: 0,
       encounterId: defaultEncounterId,
       partDebris: [],
       bolts: [],
+      eruptions: [],
+      hazards: [],
       snare: null,
       party: null,
     },
@@ -29,10 +47,10 @@ function createMatchState() {
       hitstop: 0,
       flash: 0,
       flare: 0,
-      impact: undefined,
+      iaiCut: null,
+      impact: { x: 0, y: 0, power: 0, dir: 1 },
       wave: undefined,
       punch: 0,
-      lowFX: false,
       heat: 0,
       wind: 0,
       windX: 0,
@@ -70,10 +88,18 @@ function hunterMember(id = session.player.id) {
 }
 
 function activeEncounter() {
-  return getEncounter(session.encounterId);
+  return session.training ? trainingArea : getEncounter(session.encounterId);
 }
 
 let { session, feedback, controls } = createMatchState();
+
+// Reuse the live bindings. Only the animation clock and display quality span scenes.
+function resetMatchState(encounterId, weapon) {
+  const fresh = createMatchState();
+  Object.assign(session, fresh.session, { time: session.time, encounterId, weapon, ls: weapon === 1 });
+  Object.assign(feedback, fresh.feedback);
+  Object.assign(controls, fresh.controls);
+}
 
 // The existing systems use live bindings during each synchronous simulation call.
 function withMatchState(state, run) {
@@ -87,18 +113,35 @@ function withMatchState(state, run) {
 }
 
 const viewport = {
+  titlePage: 'home',
+  previewWeapon: 0,
+  previewWeaponIds: [],
+  titleSince: 0,
+  huntIntro: false,
+  villageTransition: false,
+  quality: 'auto',
   W: undefined,
   H: undefined,
   dpr: undefined,
   unit: undefined,
-  BG: undefined,
   arena: undefined,
   cam: undefined,
   dirty: true,
   lowFX: false,
   last: 0,
   lastHUD: 0,
+  debug: { hitboxes: false, ai: false },
 };
+
+export function preparing(page) {
+  return (
+    (session.mode === 'title' || session.mode === 'village') &&
+    viewport.titlePage === page &&
+    !session.paused &&
+    !viewport.huntIntro &&
+    !viewport.villageTransition
+  );
+}
 
 export {
   session,
@@ -107,6 +150,7 @@ export {
   feedback,
   createControls,
   createMatchState,
+  resetMatchState,
   withMatchState,
   withHunter,
   hunterMember,

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <defs>
+    <!-- Hand-carved walnut & oak timber frame with warm highlights and antique-bronze rail bands -->
+    <linearGradient id="beamH" x2="0" y2="1">
+      <stop stop-color="#d49557"/>
+      <stop offset=".22" stop-color="#a66432"/>
+      <stop offset=".68" stop-color="#6e3c1b"/>
+      <stop offset=".9" stop-color="#4a240e"/>
+      <stop offset="1" stop-color="#2c1306"/>
+    </linearGradient>
+    <linearGradient id="beamV" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#d49557"/>
+      <stop offset=".22" stop-color="#a66432"/>
+      <stop offset=".68" stop-color="#6e3c1b"/>
+      <stop offset=".9" stop-color="#4a240e"/>
+      <stop offset="1" stop-color="#2c1306"/>
+    </linearGradient>
+    <linearGradient id="bronzeStrap" x2="0" y2="1">
+      <stop stop-color="#fae09e"/>
+      <stop offset=".45" stop-color="#c98e40"/>
+      <stop offset="1" stop-color="#6e3f14"/>
+    </linearGradient>
+    <linearGradient id="ropePly" x2="0" y2="1">
+      <stop stop-color="#fce3a2"/>
+      <stop offset=".45" stop-color="#cb9046"/>
+      <stop offset=".85" stop-color="#875422"/>
+      <stop offset="1" stop-color="#573112"/>
+    </linearGradient>
+    <g id="cornerKnot">
+      <!-- Protruding weathered timber log stubs -->
+      <rect x="4" y="15" width="32" height="21" rx="5" fill="#7c4420" stroke="#210e05" stroke-width="3.4"/>
+      <rect x="15" y="4" width="21" height="32" rx="5" fill="#94552a" stroke="#210e05" stroke-width="3.4"/>
+      <path d="M9 20h18M20 9v18" stroke="#e0a564" stroke-width="1.5" opacity=".48" stroke-linecap="round"/>
+
+      <!-- Decorative antique-bronze corner brace peeking inside the timber joint -->
+      <path d="M36 60V39Q36 36 39 36H60L50 45H45V50Z" fill="url('#bronzeStrap')" stroke="#241006" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="43" cy="43" r="2.4" fill="#fff6cc" stroke="#361808" stroke-width="1"/>
+
+      <!-- Cast drop shadow of rope wraps directly on the wooden joint -->
+      <path d="M12 15L46 47M21 10L50 38M9 24L38 50M46 15L12 47M50 24L21 50M38 10L9 38" stroke="#160803" stroke-width="9.5" stroke-linecap="round" opacity=".52"/>
+      <g stroke-linecap="round">
+        <path d="M12 12C22 21 34 33 45 44" stroke="#241106" stroke-width="9.4"/>
+        <path d="M12 12C22 21 34 33 45 44" stroke="url('#ropePly')" stroke-width="6"/>
+        <path d="M21 8C30 16 40 26 49 36" stroke="#241106" stroke-width="8.8"/>
+        <path d="M21 8C30 16 40 26 49 36" stroke="url('#ropePly')" stroke-width="5.6"/>
+        <path d="M8 21C16 30 26 40 36 49" stroke="#241106" stroke-width="8.8"/>
+        <path d="M8 21C16 30 26 40 36 49" stroke="url('#ropePly')" stroke-width="5.6"/>
+        <path d="M17 17l4-4M25 25l4-4M33 33l4-4M40 40l4-4" stroke="#5b3212" stroke-width="1.8"/>
+      </g>
+      <path d="M44 13C34 23 22 35 12 45" stroke="#180903" stroke-width="12" stroke-linecap="round" opacity=".52"/>
+      <g stroke-linecap="round">
+        <path d="M45 12C35 21 23 33 12 44" stroke="#241106" stroke-width="9.6"/>
+        <path d="M45 12C35 21 23 33 12 44" stroke="url('#ropePly')" stroke-width="6.2"/>
+        <path d="M36 8C27 16 17 26 8 36" stroke="#241106" stroke-width="8.8"/>
+        <path d="M36 8C27 16 17 26 8 36" stroke="url('#ropePly')" stroke-width="5.6"/>
+        <path d="M49 21C40 30 30 40 21 49" stroke="#241106" stroke-width="8.8"/>
+        <path d="M49 21C40 30 30 40 21 49" stroke="url('#ropePly')" stroke-width="5.6"/>
+        <path d="M39 17l-4-4M31 25l-4-4M23 33l-4-4M16 40l-4-4" stroke="#573011" stroke-width="1.9"/>
+        <path d="M42 13l-3 2.5M34 21l-3 2.5M26 29l-3 2.5M18 37l-3 2.5" stroke="#fff2c2" stroke-width="1.4" opacity=".84"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- Heavy hand-hewn wooden perimeter logs -->
+  <rect x="24" y="15" width="192" height="23" fill="url('#beamH')" stroke="#210e05" stroke-width="4"/>
+  <rect x="24" y="202" width="192" height="23" fill="url('#beamH')" stroke="#210e05" stroke-width="4"/>
+  <rect x="15" y="24" width="23" height="192" fill="url('#beamV')" stroke="#210e05" stroke-width="4"/>
+  <rect x="202" y="24" width="23" height="192" fill="url('#beamV')" stroke="#210e05" stroke-width="4"/>
+
+  <!-- Warm bevel catchlights & carved wood grain grooves -->
+  <path d="M48 20h144M48 207h144" stroke="#f2be7a" stroke-width="2" opacity=".6" stroke-linecap="round"/>
+  <path d="M20 48v144M207 48v144" stroke="#f2be7a" stroke-width="2" opacity=".56" stroke-linecap="round"/>
+  <g stroke="#331507" stroke-width="1.6" opacity=".48" stroke-linecap="round">
+    <path d="M62 27h48M136 25h36M56 216h54M132 213h44"/>
+    <path d="M27 64v46M25 138v38M216 58v52M213 134v42"/>
+  </g>
+  <!-- Recessed dark wooden inner lip + subtle antique-bronze inner trim -->
+  <rect x="37.5" y="37.5" width="165" height="165" fill="none" stroke="#c98e40" stroke-width="2" opacity=".55"/>
+  <rect x="39" y="39" width="162" height="162" fill="none" stroke="#1a0a04" stroke-width="2.2" opacity=".78"/>
+
+  <!-- 4 Braided Rope + Bronze-Cornered Timber Joints -->
+  <use href="#cornerKnot"/>
+  <use href="#cornerKnot" transform="translate(240 0) scale(-1 1)"/>
+  <use href="#cornerKnot" transform="translate(0 240) scale(1 -1)"/>
+  <use href="#cornerKnot" transform="translate(240 240) scale(-1 -1)"/>
+</svg>

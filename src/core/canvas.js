@@ -5,7 +5,9 @@ const $ = (id) => document.getElementById(id),
   canvas = /** @type {HTMLCanvasElement} */ ($('scene')),
   main = canvas.getContext('2d', { alpha: false });
 let c = main;
-const UI_FONT = '"Google Sans",Helvetica,sans-serif';
+const UI_FONT = '"Google Sans",sans-serif';
+export const DISPLAY_FONT = '"ADLaM Display",' + UI_FONT;
+
 function grad(x, y, u, v, ...stops) {
   let g = c.createLinearGradient(x, y, u, v);
   stops.forEach((h, i) => g.addColorStop(i / (stops.length - 1), h));
@@ -80,18 +82,46 @@ function oval(x, y, w, h, col, stroke, sw = 1, r = 0) {
   }
 }
 
+const halos = new Map();
+function haloSprite(color) {
+  let sprite = halos.get(color);
+  if (sprite) return sprite;
+  if (halos.size >= 64) halos.clear();
+  sprite = layer(
+    128,
+    128,
+    () => {
+      const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, color);
+      g.addColorStop(1, color.slice(0, 7) + '00');
+      rect(0, 0, 128, 128, g);
+    },
+    1,
+  );
+  halos.set(color, sprite);
+  return sprite;
+}
+
 function halo(x, y, r, color, strength = 1) {
-  let g = c.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, color);
-  g.addColorStop(1, color.slice(0, 7) + '00');
+  if (r <= 0 || strength <= 0) return;
   c.save();
   c.globalCompositeOperation = 'lighter';
   c.globalAlpha *= strength;
-  rect(x - r, y - r, r * 2, r * 2, g);
+  if (typeof color === 'string' && color.startsWith('#') && color.length >= 7) {
+    c.drawImage(haloSprite(color), x - r, y - r, r * 2, r * 2);
+  } else {
+    let g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, color.slice(0, 7) + '00');
+    rect(x - r, y - r, r * 2, r * 2, g);
+  }
   end();
 }
 
-/** @param {CanvasTextAlign} [align] */
+/**
+ * @param {string | CanvasGradient} [color]
+ * @param {CanvasTextAlign} [align]
+ */
 function label(
   t,
   x,
@@ -168,3 +198,11 @@ export {
   main,
   setTarget,
 };
+
+export function along(a, b, fn) {
+  let dx = b.x - a.x,
+    dy = b.y - a.y;
+  save(a.x, a.y, Math.atan2(dy, dx));
+  fn(Math.hypot(dx, dy));
+  end();
+}

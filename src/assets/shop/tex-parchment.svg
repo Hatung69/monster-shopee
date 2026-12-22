@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <!-- Aged warm handmade vellum mottling + fine fibrous grain -->
+    <filter id="parchmentMottle" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="4" seed="9"/>
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 0.60
+        0 0 0 0 0.38
+        0 0 0 0 0.14
+        0 0 0 0.22 0"/>
+    </filter>
+    <filter id="parchmentFine" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" seed="21"/>
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 0.44
+        0 0 0 0 0.27
+        0 0 0 0 0.10
+        0 0 0 0.17 0"/>
+    </filter>
+  </defs>
+  <rect width="256" height="256" filter="url('#parchmentMottle')"/>
+  <rect width="256" height="256" filter="url('#parchmentFine')"/>
+  <!-- Soft tea-stained antique parchment blotches -->
+  <g fill="#9e6a32" opacity=".065">
+    <ellipse cx="48" cy="64" rx="34" ry="22" transform="rotate(-14 48 64)"/>
+    <ellipse cx="196" cy="184" rx="40" ry="26" transform="rotate(18 196 184)"/>
+    <ellipse cx="174" cy="52" rx="28" ry="18" transform="rotate(10 174 52)"/>
+    <ellipse cx="74" cy="210" rx="32" ry="19" transform="rotate(-8 74 210)"/>
+  </g>
+  <!-- Delicate aged vellum speckles & organic fibers -->
+  <g fill="#73451c" opacity=".15">
+    <circle cx="22" cy="34" r="1.4"/><circle cx="76" cy="19" r="1.1"/><circle cx="144" cy="48" r="1.6"/>
+    <circle cx="216" cy="28" r="1.2"/><circle cx="42" cy="112" r="1.5"/><circle cx="118" cy="94" r="1"/>
+    <circle cx="188" cy="126" r="1.4"/><circle cx="238" cy="108" r="1.2"/><circle cx="66" cy="184" r="1.3"/>
+    <circle cx="152" cy="176" r="1.5"/><circle cx="212" cy="214" r="1.4"/><circle cx="34" cy="232" r="1.1"/>
+    <circle cx="114" cy="238" r="1.3"/><circle cx="176" cy="242" r="1"/><circle cx="92" cy="148" r="1.2"/>
+    <circle cx="226" cy="72" r="1.1"/><circle cx="14" cy="164" r="1.3"/>
+  </g>
+  <g fill="none" stroke="#855326" stroke-linecap="round" opacity=".12">
+    <path d="M18 74q16-3 32 1M138 62q18 3 34-2M78 148q20-2 38 2M186 168q16 2 30-2M44 212q18-2 34 1M148 118q16-2 28 2" stroke-width="1"/>
+  </g>
+</svg>

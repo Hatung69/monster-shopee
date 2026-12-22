@@ -1,7 +1,9 @@
 import { seeded, withRandom } from '../core/math.ts';
-import { clearInput } from '../input/buffer.js';
+import { aimAt, clearInput } from '../input/buffer.js';
 import { press, release, syncSteering, chooseWheelSlot } from '../input/commands.js';
-import { headTransform } from '../wyvern/skeleton.js';
+import { bossModel } from '../bosses/registry.js';
+import { checkZones, zones } from '../combat/zones.js';
+import { activeEncounter } from './state.js';
 import { resetHunt } from './hunt.js';
 import { MATCH_STEP } from './match.js';
 import { tick } from './simulation.js';
@@ -26,10 +28,18 @@ function createPartyMatch(roster, seed, saved = null, encounterId) {
     if (saved.version !== CHECKPOINT_VERSION) throw new Error('Unsupported match checkpoint');
     const { world, effects } = structuredClone(saved);
     Object.assign(session, world);
+    // Version 1 saves used to store arena hazards on the monster.
+    session.hazards = world.hazards ?? world.boss.hazards ?? [];
+    delete session.boss.hazards;
+    session.boss.stagger ??= 0;
+    session.boss.staggerCooldown ??= 0;
     Object.assign(feedback, effects);
     session.player = session.party[0].hunter;
     const rig = session.rig;
-    rig.headPoint = headTransform(rig.hx, rig.hy, rig.ang);
+    run(() => {
+      bossModel().restore(rig);
+      checkZones(activeEncounter().profile, zones(), session.boss.broken);
+    });
     for (const bolt of session.bolts) bolt.hits = new Set(bolt.hits);
     frame = saved.frame;
   } else run(() => resetHunt(roster, encounterId));
@@ -40,6 +50,7 @@ function createPartyMatch(roster, seed, saved = null, encounterId) {
     run(() =>
       withHunter(member, () => {
         if (event.kind === 'clear') clearInput();
+        else if (event.kind === 'aim') aimAt(event.x, event.y);
         else if (event.kind === 'steering') syncSteering(event.state);
         else if (event.kind === 'wheel') chooseWheelSlot(event.key, event.slot);
         else if (event.kind === 'up') release(event.key);
@@ -57,6 +68,7 @@ function createPartyMatch(roster, seed, saved = null, encounterId) {
       hitCut,
       flash,
       flare,
+      iaiCut,
       heat,
       wind,
       storm,
@@ -71,6 +83,7 @@ function createPartyMatch(roster, seed, saved = null, encounterId) {
     return {
       frame,
       encounterId: session.encounterId,
+      hazards: session.hazards,
       mode,
       time,
       elapsed,
@@ -80,7 +93,7 @@ function createPartyMatch(roster, seed, saved = null, encounterId) {
       partDebris,
       finishTime,
       aimY: session.rig.aimY,
-      bolts: bolts.map(({ x, y, dir, kind, lv }) => ({ x, y, dir, kind, lv })),
+      bolts: bolts.map(({ x, y, dir, kind, lv, life }) => ({ x, y, dir, kind, lv, life })),
       hunters: session.party.map(({ hunter, controls: input }) => {
         const { motion, trace, ...pose } = hunter;
         return {
@@ -97,6 +110,7 @@ function createPartyMatch(roster, seed, saved = null, encounterId) {
         hitCut,
         flash,
         flare,
+        iaiCut: iaiCut && { ...iaiCut },
         heat,
         wind,
         storm,
@@ -109,7 +123,24 @@ function createPartyMatch(roster, seed, saved = null, encounterId) {
         hintTime,
         scars: feedback.scars.slice(-16),
         fx: feedback.fx
-          .filter(({ type }) => ['slash', 'contact', 'ring', 'cross', 'star'].includes(type))
+          .filter(({ type }) =>
+            [
+              'slash',
+              'contact',
+              'ring',
+              'cross',
+              'star',
+              'greatImpact',
+              'terrainImpact',
+              'hammer',
+              'bow',
+              'mount',
+              'chargeImpact',
+              'longSword',
+              'dualBlades',
+              'chargeBlade',
+            ].includes(type),
+          )
           .slice(-18),
       },
     };
@@ -117,7 +148,7 @@ function createPartyMatch(roster, seed, saved = null, encounterId) {
 
   function checkpoint() {
     const { player, rig, bolts, ...world } = session;
-    const { headPoint, ...rigData } = rig;
+    const rigData = run(() => bossModel().serialize(rig));
     return structuredClone({
       version: CHECKPOINT_VERSION,
       frame,

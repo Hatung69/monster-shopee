@@ -1,11 +1,13 @@
-import { INK, WHITE, c, end, grad, halo, line, oval, paint, path, poly, save } from '../core/canvas.js';
-import { PI, TAU, angleMix, clamp, floor, max, min, mix, seeded, sin, smooth } from '../core/math.ts';
+import { along, INK, WHITE, c, end, halo, line, oval, path, poly, save } from '../core/canvas.js';
+import { PI, TAU, angleMix, clamp, cos, min, mix, sin, smooth, windowEase } from '../core/math.ts';
 import { session, viewport } from '../game/state.js';
-import { headScaleMounts, hornMounts, lostHeadScale } from './skeleton.js';
-
-const VIOLET = '#bd75ff';
-const LILAC = '#e8c9ff';
-const ARC = '#60efff';
+import { lostHeadScale } from './skeleton.js';
+import { phases } from './patterns.ts';
+import { arcChain, sparks } from '../effects/conditions.js';
+import { blaze } from './flames.js';
+import { wing } from './wing.js';
+import { frontFace, noseHorn, horn, cheekScale, face } from './head.js';
+import { scute, torso, neck, tailLinks, leg } from './carapace.js';
 
 function woundArt(g, b) {
   let anchors = {
@@ -15,443 +17,49 @@ function woundArt(g, b) {
     tail: [g.tail[2].x, g.tail[2].y],
   };
   for (let k in anchors) {
-    if (b.stain[k] < 282) continue;
+    if (b.stain[k] < 282 && !(b.wound[k] > 0)) continue;
     let active = b.wound[k] > 0;
     save(...anchors[k], 0.24 * sin(g.cx * 0.02), k === 'head' ? 0.71 : 1);
-    if (active) halo(0, 0, 55, '#ff3b12', 0.57 + 0.22 * sin(session.time * 9));
-    for (let i = -1; i < 2; i++) {
-      save(i * 10, i * 4);
-      path('M-12 26L-7 5 -6 8 7 -16 13 -20 4 0 3 -4Z', '#421a25', '#471626', 2.1);
-      line([-10, 17, 1, -3, 9, -15], active ? '#ffcf71' : '#d35239', 2.2);
-      end();
-    }
-    end();
-  }
-  if (b.para > 0)
-    for (let j = 0; j < 6; j++) {
-      let u = session.time * 18 + (j * TAU) / 6;
-      save(g.cx, g.cy, u);
-      line([0, 61, 27, 102, 19, 113, 56, 149, 33, 145, 61, 177], '#8bfaff', 3);
-      end();
-    }
-}
-function flareMane(g, b) {
-  let n = g.neck;
-  for (let i = 0; i < 5; i++) {
-    let z = n[i],
-      r = ((i === 4 ? 0.76 : 1) * z.w) / 59;
-    save(z.x + 2, z.y - z.w * 0.62, 0.32 + 0.035 * i, r);
-    const l = sin(session.time * 3 + i) * 3;
-    for (let j = 0; j < 2; j++) {
-      save(4 + j * 10, -7 - j * 13, 0.32 * j + 0.07 * sin(session.time * 3.3 - i), 0.89 - 0.24 * j);
+    const t = session.time;
+    if (active) halo(0, 0, 52, '#ff2715', 0.34 + 0.11 * sin(t * 8));
+    for (let i = -1; i <= 1; i++) {
+      save(i * 14, i * 4, i * 0.13, i ? 0.79 : 1);
       path(
-        'M-11 -4Q-11 -26 10 -34L28 -54Q29 -38 19 -31L37 -39Q34 -13 15 -7L11 4Z',
-        b.rage ? '#aa4fff' : '#542977',
-        INK,
+        'M-14 29L-10 7 -14 9 -4 -7 -5 -16 1 -13 16 -32 11 -12 16 -15 5 1 7 9 0 7Z',
+        active ? '#bd282d' : '#522334',
+        '#2a101c',
         2.2,
       );
-      path('M-9 -6Q-3 -29 11 -33L28 -53 14 -21 4 -18 3 -11Z', b.rage ? LILAC : VIOLET);
-      line([-8, -10, 0, -24, 11, -32, 26, -49], LILAC, 1.45);
-      path('M6 -2L35 -36 27 -19 15 -10Z', '#36162b');
+      path('M-13 26L-6 1 -9 3 3 -11 14 -28 5 -4 9 -6 -2 9Z', active ? '#3a0616' : '#331324');
+      if (active) {
+        line([-12, 22, -8, 5, -11, 7, -2, -7, -4, -14, 1, -11, 13, -27], '#ff9578', 2);
+        line([-6, 13, 2, 3, 4, 6, 3, -1, 11, -14], '#ea4650', 2.5);
+        path('M-10 15Q-8 24 -12 34Q-15 38 -15 29L-13 20Z M1 -1L3 -7 1 4 -2 6Z', '#87031f');
+        const u = (t * 0.83 + i * 0.38 + 1) % 1;
+        oval(-13, 26 + u * u * 28, 2.8 * (1 - u * 0.7), 4, '#a40627', '#4c0b19', 1);
+        oval(-13.7, 25 + u * u * 28, 0.8, 1.4, '#ff7561');
+      }
       end();
     }
-    if (b.rage) {
-      halo(4, -21, 72, '#a84aff', 0.63);
-    }
     end();
   }
 }
-
-// Hand-drawn heraldry and weapon icons.
-function along(a, b, fn) {
-  let dx = b.x - a.x,
-    dy = b.y - a.y;
-  save(a.x, a.y, Math.atan2(dy, dx));
-  fn(Math.hypot(dx, dy));
-  end();
-}
-
-function rim() {
-  return VIOLET;
-}
-
-function plating() {
-  return '#8a76a8';
-}
-
-function bone(a, b, w, n, far = false) {
-  along(a, b, (l) => {
-    poly(
-      [-w * 0.4, 0, 0, -w, l, -n, l + n * 0.45, 0, l, n, 0, w],
-      far ? '#202433' : '#29303e',
-      INK,
-      3.2,
-    );
-    poly([0, w, l, n, l, -n * 0.24, l * 0.51, n * 0.22, 0, 0], far ? '#151924' : '#131c29');
-    poly([-2, -w, l + 3, -n, l * 0.42, -n * 0.46, l * 0.16, -w * 0.27], far ? '#544448' : plating());
-    line([0, -w, l * 0.66, -mix(w, n, 0.66), l, -n], far ? '#9360bb' : rim(), 1.8);
-  });
-}
-
-function wing(z, broken, hit) {
-  let { base: a, elbow: e, wrist: w, tips: T, far } = z;
-  let g = c.createLinearGradient(w.x, w.y, w.x + (far ? -105 : 145), a.y);
-  [
-    far ? '#841831' : '#75172a',
-    far ? '#ae2a30' : '#e92f1b',
-    far ? '#ff7636' : '#aa5bd3',
-    far ? '#ac2d31' : '#c32426',
-    '#38182a',
-  ].forEach((h, i) => g.addColorStop(i / 4, h));
-  for (let i = 0; i < T.length; i++) {
-    let p = T[i],
-      q = T[i + 1] || { x: a.x + 61, y: a.y + 45 },
-      v = new Path2D();
-    v.moveTo(w.x, w.y);
-    v.lineTo(mix(w.x, p.x, 0.56), mix(w.y, p.y, 0.56) - (i === 0 ? 27 : 19));
-    v.lineTo(p.x, p.y);
-    let mx = (p.x + q.x) / 2 + (far ? 23 : -31),
-      my = (p.y + q.y) / 2 - 49;
-    if (i === 4) {
-      mx = (p.x + q.x) * 0.5;
-      my = p.y - 56;
-    }
-    if (broken) {
-      v.lineTo(mix(p.x, w.x, 0.28), mix(p.y, w.y, 0.28));
-      v.lineTo(mix(mx, w.x, 0.7), mix(my, w.y, 0.7));
-      v.lineTo(mix(mx, q.x, 0.59), mix(my, q.y, 0.59));
-      v.lineTo(mix(q.x, w.x, 0.49), mix(q.y, w.y, 0.49));
-      v.lineTo(q.x, q.y);
-    } else v.quadraticCurveTo(mx, my, q.x, q.y);
-    if (i !== 4) v.lineTo(mix(w.x, q.x, 0.56), mix(w.y, q.y, 0.56) - 19);
-    v.lineTo(w.x, w.y);
-    v.closePath();
-    paint(v, hit ? '#ffefc3' : g, INK, 3);
-    save();
-    c.clip(v);
-    // Backlit translucent sail with forked veins and a soft moving sun patch.
-    let vein = mix(0.42, 0.67, 0.5 + 0.5 * sin(session.time * 0.88 + i));
-    if (!far && !viewport.lowFX) halo(mix(p.x, w.x, vein), mix(p.y, w.y, vein), 134, '#ad4dff', 0.24);
-    for (let j = 0; j < (viewport.lowFX ? 2 : 6); j++) {
-      let u = (j + 0.7) / 7,
-        s = 0.64 + 0.17 * sin(j * 81 + i),
-        x = mix(w.x, mix(p.x, q.x, u), s),
-        y = mix(w.y, mix(p.y, q.y, u), s);
-      let ex = mix(p.x, q.x, u + 0.06),
-        ey = mix(p.y, q.y, u + 0.06);
-      line([x, y, mix(x, ex, 0.54), mix(y, ey, 0.54) - 5, ex, ey], '#4c16395f', 1.17);
-      line([mix(x, ex, 0.54), mix(y, ey, 0.54) - 5, ex + 11, ey - 8], '#ffb32c58', 0.9);
-    }
-    for (let j = 1; j < (viewport.lowFX ? 4 : 9); j++) {
-      let f = j / 9,
-        x = mix(p.x, q.x, f),
-        y = mix(p.y, q.y, f);
-      poly([w.x, w.y, x, y, mix(x, q.x, 0.12), mix(y, q.y, 0.12)], j % 2 ? '#41142237' : '#ffbd501f');
-      if (j % 3 === 0)
-        line(
-          [x, y, mix(x, w.x, 0.27) - 7, mix(y, w.y, 0.27), mix(x, w.x, 0.59), mix(y, w.y, 0.59)],
-          '#41192370',
-          1.5,
-        );
-    }
-    // Ocelli in the membranes stretch with their two supporting wing fingers.
-    if (!broken) {
-      let ex = mix(w.x, (p.x + q.x) * 0.5, 0.65),
-        ey = mix(w.y, (p.y + q.y) * 0.5, 0.65) - 8;
-      let theta = Math.atan2(ey - w.y, ex - w.x);
-      let len = Math.hypot(ex - w.x, ey - w.y),
-        sw = far ? 0.72 : 1;
-      save(ex, ey, theta, sw, sw);
-      let k = clamp(len / (far ? 126 : 155), 0.4, 1.33);
-      c.scale(k, 1);
-      path('M-78 0Q-16 -10 17 -32L4 -19 55 -13 34 -4 67 5 7 11 21 25Q-19 8 -78 0Z', '#63172dbd');
-      path('M-48 0Q-12 -8 13 -17L32 -4 20 0 36 6 1 14Z', LILAC);
-      path('M-30 0Q-6 -7 6 -10L20 -2 10 9Z', '#301e34');
-      path('M-12 0L6 -5 12 -1 2 4Z', VIOLET);
-      for (let j = 0; j < 4; j++) oval(-41 - j * 9, -7 + j * 0.75, 2.7, 1.5, VIOLET);
-      end();
-    }
-    if (broken || i === 2) {
-      for (let j = 1; j < 4; j++) {
-        let x = mix(mx, w.x, j * 0.081),
-          y = mix(my, w.y, j * 0.081);
-        poly([x - 6, y - 9, x + 9, y - 1, x + 7, y + 10, x - 2, y], broken ? '#271824' : '#69222a99');
-      }
-    }
-    end();
-  }
-  for (let i = 4; i >= 0; i--) {
-    let p = T[i],
-      f = far ? -1 : 1;
-    let mid = { x: mix(w.x, p.x, 0.56), y: mix(w.y, p.y, 0.56) - (i === 0 ? 27 : 19) };
-    bone(w, mid, i === 0 ? 17 : 8, i === 0 ? 12 : 4, far);
-    bone(mid, p, i === 0 ? 12 : 5, 1, far);
-    if (i === 0) {
-      along(w, mid, (l) => {
-        poly([0, -11, l, -8, l, 4, 13, 3], far ? '#882231' : '#bd241e');
-        line([0, -10, l, -9], rim(), 2.3);
-      });
-    }
-    if (!i) poly([mid.x - 5, mid.y - 7, mid.x + 19 * f, mid.y - 24, mid.x + 10 * f, mid.y - 4], INK);
-    if (i === 0)
-      for (let j = 0; j < 5; j++) {
-        let x = mix(w.x, mid.x, 0.14 + j * 0.16),
-          y = mix(w.y, mid.y, 0.14 + j * 0.16);
-        poly([x - 9 * f, y - 7, x + 11 * f, y - 24 + j * 2, x + 12 * f, y - 8], '#ab1f27', INK, 2);
-      }
-  }
-  let m = { x: a.x + 65, y: a.y + 48 };
-  poly([a.x, a.y, e.x, e.y, w.x, w.y, m.x, m.y], g, INK, 3);
-  bone(a, e, 31, 24, far);
-  bone(e, w, 24, 16, far);
-  along(e, w, (l) => {
-    poly([-6, -13, l, -11, l, 3, l * 0.72, 9, l * 0.4, 5, 0, 17], far ? '#84232e' : '#c72b28', INK, 2);
-    poly([-4, -11, l, -9, l * 0.67, -6, l * 0.28, 2], VIOLET);
-  });
-  along(e, w, (l) => {
-    for (let j = 0; j < 5; j++) {
-      let x = l * (0.09 + j * 0.18),
-        v = 21 - j * 1.5;
-      poly(
-        [x - 9, -v, x + 7, -v - 4, x + 24, -v + 1, x + 8, -v * 0.46, x - 9, -v * 0.1],
-        far ? '#692032' : '#ca342a',
-        INK,
-        1.4,
-      );
-      line([x - 7, -v, x + 6, -v - 4, x + 21, -v + 1], rim(), 1.25);
-      line([x - 1, 3, x + 18, -6, x + 11, 2], far ? '#212535' : '#202437', 1.38);
-    }
-  });
-  save(w.x, w.y, 0, far ? -1 : 1, 1);
-  path('M-16 18L-21 -1 -12 -29 13 -50 6 -28 8 -11 35 -29 27 -8 12 8 8 22Z', '#731b27', INK, 3);
-  path('M-19 0L-12 -29 13 -50 -5 -22 -5 -5 7 -13 1 1Z', VIOLET);
-  path('M-13 -28L13 -50 -1 -34Z M17 -16L35 -29 29 -19Z', LILAC);
-  end();
-}
-
-// The Cindercrest's folded armor overlaps like pine scales. The bright seam lights up in rage.
-function scute(x, y, angle, s, hit, shade = false) {
-  save(x, y, angle, s);
-  path(
-    'M-23 -8L-6 -23Q4 -17 17 -18L39 -29Q34 -7 22 -1L28 6 9 6 4 16 -15 10Z',
-    hit ? WHITE : shade ? '#691b2b' : VIOLET,
-    '#30141e',
-    2,
-  );
-  path('M-21 -8L-6 -23 13 -18 38 -28 23 -12 3 -10 -7 -14Z', hit ? WHITE : shade ? '#83325e' : '#a55192');
-  path('M-15 4L0 -5 20 -9 36 -24 24 -2 15 2 5 2 2 13Z', hit ? '#f0eece' : shade ? '#341828' : '#851627');
-  path('M-18 -10L-6 -23 13 -18 3 -18 -7 -19Z M19 -19L38 -28 30 -21Z', LILAC);
-  path('M-6 -8L3 -12 10 -8 -1 -6Z', shade ? '#bb4c36' : '#ff8749');
-  end();
-}
-function spike(x, y, s, angle, far = false) {
-  save(x, y, angle, s);
-  path('M-18 6Q-14 -15 1 -22Q19 -33 20 -63Q35 -35 19 -8L10 7Z', far ? '#3a1c2c' : VIOLET, INK, 2.6);
-  path('M-16 4Q-14 -15 1 -22Q19 -33 20 -63Q24 -31 11 -17L5 -9Z', VIOLET);
-  path('M-12 -5Q-6 -19 4 -26L15 -43 9 -27 -2 -18Z', rim());
-  path('M13 -37L20 -63 25 -45 21 -28 19 -39Z', VIOLET);
-  line([14, -36, 20, -59, 21, -42], '#ffe08b', 1.5);
-  end();
-}
-function tailLinks(points, scar, hit) {
-  for (let i = points.length - 1; i >= 1; i--) {
-    let a = points[i - 1],
-      b = points[i],
-      w = a.w,
-      n = b.w;
-    along(a, b, (l) => {
-      poly(
-        [-6, -w * 0.83, l + 7, -n, l + 10, n * 0.73, l * 0.45, w * 0.75, -9, w],
-        hit ? WHITE : '#5b2732',
-        INK,
-        3,
-      );
-      poly(
-        [-8, w * 0.4, l + 7, n * 0.09, l + 9, n * 0.83, l * 0.3, w * 0.88, -5, w],
-        hit ? WHITE : '#301f2e',
-      );
-      poly(
-        [-6, w * 0.52, l * 0.38, w * 0.49, l * 0.63, w * 0.41, l * 0.48, w * 0.79, 0, w * 0.94],
-        hit ? WHITE : '#a66445',
-        INK,
-        1.4,
-      );
-      spike(l * 0.44, -w * 0.62, 0.34 + w * 0.011, 0.33);
-      for (let j = 1; j >= 0; j--) {
-        let k = 1 - j * 0.22;
-        save(j * l * 0.48, -w * 0.08, 0, l / 80, ((w + n) * k) / 83);
-        path(
-          'M-13 -25L-4 -46 28 -40 53 -49 39 -25 54 -23 20 1 7 15 -6 6Z',
-          hit ? WHITE : '#bf2927',
-          '#291522',
-          2.2,
-        );
-        path('M-6 -32L-2 -45 28 -39 52 -47 34 -32 9 -34Z', VIOLET);
-        path('M-7 -12L12 -27 27 -20 39 -20 16 2 7 12Z', hit ? WHITE : '#861624');
-        line([-2, -45, 27, -40, 50, -47], rim(), 1.7);
-        end();
-      }
-      if (scar)
-        line(
-          [l * 0.14, -w * 0.51, l * 0.39, -w * 0.02, l * 0.32, w * 0.36, l * 0.62, w * 0.62],
-          '#ffbc4f',
-          3,
-        );
-      if (n < 10) {
-        save(l - 5, 0);
-        path(
-          'M-31 1L-19 -23 11 -42 10 -26 34 -29 25 -15 75 -4 32 12 39 21 8 16 -10 30 -10 15Z',
-          '#752338',
-          INK,
-          3,
-        );
-        path('M-18 -13L9 -39 7 -20 32 -28 18 -8 71 -4 23 3 -9 25 -5 8Z', VIOLET);
-        path('M6 -35L-2 -8 17 -13 67 -5 16 -4 -7 17 -2 0 -12 -11Z', rim());
-        end();
-      }
-    });
-  }
-}
-function leg({ shoulder: a, knee: k, ankle: h, foot, far, front }, air, hit) {
-  function muscle(a, b, w, n) {
-    along(a, b, (l) => {
-      let p = new Path2D();
-      p.moveTo(-w * 0.54, 0);
-      p.bezierCurveTo(-w * 0.32, -w * 1.47, l * 0.75, -w * 0.97, l + n * 0.68, -n * 0.45);
-      p.lineTo(l + n * 0.74, n * 0.66);
-      p.quadraticCurveTo(l * 0.22, w * 1.33, -w * 0.54, w * 0.52);
-      p.closePath();
-      paint(
-        p,
-        hit ? WHITE : far ? '#42212c' : grad(0, -w, 0, w, '#ce3322', '#87313b', '#411e2d', '#201b2b'),
-        INK,
-        3.5,
-      );
-      for (let i = 0; i < 3; i++) {
-        let f = i / 3;
-        poly(
-          [l * f, -w * 0.9, l * f + l * 0.39, -w * 0.5, l * f + 4, -w * 0.18],
-          far ? '#784037' : '#b8362e',
-        );
-      }
-      if (front && !far && !hit) {
-        poly(
-          [l * 0.07, -w * 0.35, l * 0.53, -w * 0.7, l * 0.94, -n * 0.42, l * 0.55, -w * 0.29],
-          '#e86f594f',
-        );
-        line([l * 0.14, w * 0.53, l * 0.54, w * 0.27, l * 0.81, n * 0.43], '#43182b', 3.5);
-      }
-    });
-  }
-  muscle(a, k, front ? (far ? 49 : 59) : 56, front ? 35 : 36);
-  muscle(k, h, front ? (far ? 36 : 44) : 37, front ? 25 : 18);
-  muscle(h, foot, front ? 28 : 23, front ? 21 : 18);
-  if (!far)
-    for (let j = 1; j <= 3; j++) {
-      let v = j * 0.226;
-      scute(
-        mix(k.x, h.x, v),
-        mix(k.y, h.y, v) - 4,
-        -0.16,
-        (front ? 0.91 : 0.78) - j * 0.043,
-        hit,
-        j === 1,
-      );
-    }
-  if (!far)
-    for (let j = 0; j < 3; j++)
-      scute(
-        mix(a.x, k.x, 0.18 + j * 0.3),
-        mix(a.y, k.y, 0.21 + j * 0.32),
-        -0.55,
-        front ? 1.01 : 0.88,
-        hit,
-        j === 1,
-      );
-  save(k.x, k.y, -0.24, front && !far ? 1.19 : 1);
-  path(
-    'M-34 11L-30 -20 -9 -40 25 -48 18 -28 38 -32 24 -1 14 18 -9 24Z',
-    far ? '#421e2a' : hit ? WHITE : '#651c2c',
-    INK,
-    3,
-  );
-  path('M-32 3L-30 -18 -10 -38 25 -47 -5 -19 -10 0Z', far ? '#8b4436' : VIOLET);
-  path('M-22 -9L-7 -31 13 -38 -3 -25Z', LILAC);
-  path('M-29 9L-12 11 11 0 30 -22 14 12 -10 24Z', '#301b2a');
-  end();
-  save(
-    foot.x,
-    foot.y,
-    -0.48 * air + 0.07 * sin(session.time * 5) * clamp(-foot.y / 45),
-    front ? 1.15 : 1,
-    1,
-  );
-  for (let j = 0; j < 3; j++) {
-    save(2 + j * 2, -13 - j * 10, -0.15, 1 - j * 0.1);
-    path('M-22 0L-20 -13 10 -16 23 -7 17 4 -14 9Z', hit ? WHITE : far ? '#32202c' : '#733136', INK, 2);
-    path('M-20 -9L-17 -15 9 -17 22 -7 9 -12Z', far ? '#733234' : '#d65d38');
-    end();
-  }
-  path('M-40 0L-31 -17 -16 -22 10 -24 29 -8 25 4Z', hit ? WHITE : far ? '#241925' : '#552934', INK, 3);
-  for (let i = 0; i < 3; i++) {
-    save(-27 + i * 17, -9 + i * 1.6, 0.12 - i * 0.14, 1.14 - i * 0.07);
-    path(
-      'M7 -9Q-18 -12 -25 14Q-9 8 2 7L13 1Z',
-      far ? '#855446' : grad(-4, -9, 0, 12, '#714b47', '#d3a969', '#fff4bd'),
-      INK,
-      2.25,
-    );
-    path('M-22 11Q-18 -6 3 -9L-9 -2Z', far ? '#b59569' : '#fff3ca');
-    end();
-  }
-  end();
-}
-function horn() {
-  path('M-29 -4Q-3 -28 18 -27Q63 -35 68 -92Q88 -59 65 -26L52 -4 22 13Z', '#361a2b', INK, 3.3);
-  path('M-25 -4Q-9 -24 18 -27Q63 -35 68 -92Q77 -39 35 -15L13 -4Z', VIOLET);
-  path('M18 -27Q65 -38 68 -92Q70 -51 49 -32L33 -24Z', VIOLET);
-  path('M56 -41Q73 -68 68 -92Q79 -66 68 -42L64 -53Z', LILAC);
-  path('M4 -23L13 -13 5 0M28 -27L37 -17 29 -5M42 -34L51 -25 45 -12', null, '#4d1621', 2.1);
-}
-
-function cheekScale(index, hit, broken) {
-  if (broken) {
-    const tip = 30 + (index % 2) * 12;
-    poly(
-      [-17, -1, 5, -21, 21, -13, tip, -20, tip - 5, -9, tip + 3, -5, 21, 1, 9, 8, -4, 18],
-      '#682435',
-      INK,
-      2.5,
-    );
-    path('M-12 -1L4 -18 12 -10 20 -12 18 -4 6 0 -1 11Z', '#aa527e');
-    line([5, -21, 12, -10, 8, -5, 19, 0, 14, 6], '#291225', 2.8);
-    line([19, -13, 28, -16, 25, -9], '#df8eab', 2.2);
-    return;
-  }
-  path(
-    'M-17 -1L5 -21 33 -18 73 -32 48 -9 26 1 9 8 -4 18Z',
-    hit ? WHITE : index % 2 ? '#a71f23' : '#e53620',
-    INK,
-    2.2,
-  );
-  path('M-15 -1L4 -20 32 -18 73 -32 31 -11 8 -12Z', VIOLET);
-  path('M-8 3L23 -6 69 -29 42 -7 14 4 4 15Z', hit ? WHITE : '#791829');
-  path('M7 -16L24 -15 7 -12 2 -5Z M36 -16L71 -30 46 -16Z', LILAC);
-}
-
 function drawPartDebris(parts) {
   for (const q of parts) {
     const wingPart = q.kind === 'wing';
     const tailPart = q.kind === 'tail';
     const headScale = q.kind === 'headScale';
     const settle = q.landed ? 1 : q.vy > 0 ? smooth((q.y + 161) / 116) : 0;
-    const angle = tailPart ? q.r : angleMix(q.r, wingPart ? 0 : headScale ? 0.15 : 0.95, settle);
+    const angle = tailPart
+      ? q.r
+      : angleMix(q.r, wingPart ? 0 : headScale ? 0.15 : q.kind === 'noseHorn' ? 1.8 : 0.95, settle);
     const scale = tailPart ? 1 : wingPart ? mix(1, 0.82, settle) : q.scale;
     const depth = wingPart ? mix(1, 0.24, settle) : scale;
     oval(q.x + (tailPart ? 82 * q.f : 0), 5, wingPart ? 188 : tailPart ? 105 : 30, 8, '#11101d77');
     save(q.x, q.y, angle * q.f, q.f * scale, depth);
     if (tailPart) tailLinks(q.points, true, false);
     else if (wingPart) wing(q.model, false, false);
+    else if (q.kind === 'noseHorn') noseHorn();
     else if (headScale) {
       cheekScale(lostHeadScale, false, false);
       path('M-15 1L-4 -13 1 -4 12 -2 7 7 -4 16Z', '#a43e55', INK, 1.8);
@@ -463,119 +71,141 @@ function drawPartDebris(parts) {
   }
 }
 
-function skull(p, b, hit) {
-  let recoil = b.part === 'head' ? clamp(b.blink / 0.118) : 0;
-  save(p.hx + 9 * recoil, p.hy - 8 * recoil, p.ang + recoil * 0.08, 1.12);
-  let broken = b.broken.head;
-  // The mouth opens about a rear hinge. Tongue and fire sit behind both rows of teeth.
-  if (p.jaw > 0.12) poly([-92, 1, -17, 0, 13, 8, -22, 22, -68, 8 + 53 * sin(p.jaw)], '#57111d', INK, 2);
-  save(-10, 9, -p.jaw);
+function poisonMouth(p, b, headAngle) {
+  const fade = clamp(b.poison / 0.8);
+  if (fade <= 0.01) return;
+  const low = viewport.lowFX;
+  const t = session.time;
+  const gx = sin(headAngle);
+  const gy = cos(headAngle);
+  const cosJ = cos(-p.jaw);
+  const sinJ = sin(-p.jaw);
+  save();
+  c.lineCap = c.lineJoin = 'round';
+  c.globalAlpha *= fade;
+  halo(-76, 15, 38, '#a435ff', 0.42 * (0.85 + 0.15 * sin(t * 7)));
+
+  // Viscous purple slime strands stretching between the upper fangs and lower jaw.
+  const strands = low ? 2 : 4;
+  for (let i = 0; i < strands; i++) {
+    const ux = -95 + i * (low ? 26 : 15);
+    const uy = 6 + (i % 2) * 2.5;
+    const dx = ux + 10;
+    const dy = -1;
+    const lx = -10 + dx * cosJ - dy * sinJ;
+    const ly = 9 + dx * sinJ + dy * cosJ;
+    const mx = mix(ux, lx, 0.5) + sin(t * 5.2 + i * 1.9) * 2.2;
+    const my = mix(uy, ly, 0.5) + 2.5;
+    const w = (2.4 - 0.35 * sin(p.jaw)) * (i % 2 ? 0.85 : 1.1);
+    line([ux, uy, mx, my, lx, ly], '#2b0a40', w + 1.8);
+    line([ux, uy, mx, my, lx, ly], '#a436ff', w);
+    line([ux, uy, mx, my, lx, ly], '#e3b5ff', w * 0.38);
+  }
+
+  // Thick bubbling venom ooze clinging to the snout and upper lip.
   path(
-    'M6 -9Q-24 -1 -72 -1L-104 -10 -91 9 -67 21 -48 21 -37 32 -19 26 4 34 24 10Z',
-    hit ? WHITE : '#782134',
-    INK,
-    3,
+    'M-103 4Q-88 9 -75 5Q-60 9 -44 6Q-52 15 -63 12Q-75 21 -86 13Q-96 19 -104 10Z',
+    '#9a2ef5',
+    '#2a0b3e',
+    1.8,
   );
-  path('M-99 -6L-69 5 -24 10 -4 -4 -21 21 -51 15 -74 14Z', '#d7955c');
-  path('M-92 -3L-58 2 -19 4 -37 9 -65 5Z', '#fff5b9');
-  for (let j = 0; j < 7; j++) {
-    let x = -93 + j * 10;
-    poly([x, 1, x + 1, -(j % 3 ? 8 : 15), x + 8, 2], '#fff2c2', '#391726', 1.1);
+  path('M-99 6Q-85 10 -73 7Q-62 11 -49 8Q-62 13 -74 11Q-87 14 -99 9Z', '#d896ff');
+  const bubbles = low ? 3 : 5;
+  for (let i = 0; i < bubbles; i++) {
+    const bx = -99 + i * (low ? 20 : 12);
+    const by = 8 + (i % 2) * 4 + sin(t * 4.5 + i * 2.1) * 1.4;
+    const br = (2.3 + (i % 3) * 0.9) * (0.72 + 0.28 * sin(t * 6.4 + i * 1.7));
+    oval(bx, by, br * 1.1, br, i % 2 ? '#b248ff' : '#9428eb', '#2a0a3f', 1.2);
+    oval(bx - br * 0.3, by - br * 0.25, br * 0.36, br * 0.32, i % 3 === 0 ? '#dcff74' : '#f4d6ff');
   }
-  if (broken) {
-    path('M-94 1L-79 4 -71 1 -54 5 -43 0 -28 4 -18 1 -30 11 -55 13 -70 9 -90 10Z', '#8a1631');
-    line([-87, 4, -71, 6, -62, 10, -47, 5, -37, 8, -24, 4], '#e6526c', 2.6);
+
+  // Heavy hanging slime strings and gravity-true falling venom globs straight down from the jaws.
+  const drips = low ? 3 : 6;
+  for (let i = 0; i < drips; i++) {
+    const anchorX = -100 + i * (low ? 22 : 11);
+    const onLower = i % 2 === 1;
+    let sx = anchorX;
+    let sy = 11 + (i % 3) * 2;
+    if (onLower) {
+      const dx = anchorX + 12;
+      const dy = 5;
+      sx = -10 + dx * cosJ - dy * sinJ;
+      sy = 9 + dx * sinJ + dy * cosJ;
+    }
+    const cycle = (t * (0.92 + 0.17 * i) + i * 0.317) % 1;
+    const wobble = sin(t * 6 + i * 2.4) * 1.6;
+    if (cycle < 0.44) {
+      const s = smooth(cycle / 0.44);
+      const len = 8 + 22 * s;
+      const ex = sx + gx * len + gy * wobble * 0.4;
+      const ey = sy + gy * len - gx * wobble * 0.4;
+      const r = 2.1 + 2.7 * s;
+      line([sx, sy, ex, ey], '#2a0a3f', 4.2 - 1.4 * s);
+      line([sx, sy, ex, ey], '#a638ff', 2.5 - 0.8 * s);
+      oval(ex, ey, r * 0.92, r * 1.24, '#b54dff', '#2a0a3f', 1.3);
+      oval(ex - r * 0.28, ey - r * 0.3, r * 0.35, r * 0.38, i % 2 ? '#dcff74' : '#f5d8ff');
+    } else {
+      const fall = (cycle - 0.44) / 0.56;
+      const dist = 30 + fall * fall * 94;
+      const dx = sx + gx * dist + gy * wobble * 0.3;
+      const dy = sy + gy * dist - gx * wobble * 0.3;
+      const dropFade = 1 - smooth((fall - 0.65) / 0.35);
+      if (fall < 0.25) {
+        const stub = (1 - fall / 0.25) * 11;
+        line([sx, sy, sx + gx * stub, sy + gy * stub], '#a638ff', 2);
+      }
+      save(dx, dy, -headAngle);
+      c.globalAlpha *= dropFade;
+      const rx = 3.1 - 0.8 * fall;
+      const ry = 4.4 + 2.6 * fall;
+      poly([0, -ry * 1.45, rx, 0, 0, ry * 0.95, -rx, 0], '#b044ff', '#2a0a3f', 1.35);
+      oval(-rx * 0.28, -ry * 0.1, rx * 0.36, ry * 0.34, i % 2 ? '#dcff74' : '#f5d8ff');
+      end();
+    }
   }
-  path('M-84 10L-66 17 -38 17 -16 25 -34 27 -30 38 -50 21 -55 29 -69 19Z', '#2c1b28');
+
+  // Rising toxic fumes drifting gently off the poisoned snout.
+  if (!low) {
+    for (let i = 0; i < 4; i++) {
+      const u = (t * 0.72 + i * 0.27) % 1;
+      const fx = -96 + i * 16 - gx * (10 + u * 34) + sin(t * 4 + i * 3) * 5;
+      const fy = 4 - gy * (10 + u * 34);
+      const r = (3.4 + 3.2 * u) * sin(u * PI);
+      if (r > 0.4) {
+        save();
+        c.globalAlpha *= (1 - u) * 0.52;
+        oval(fx, fy, r * 1.15, r, i % 2 ? '#c46bff' : '#9c36eb');
+        end();
+      }
+    }
+  }
   end();
-  if (p.jaw > 0.23) {
-    save(-18, 8, -p.jaw * 0.72);
-    path('M4 0Q-13 -13 -36 -6Q-55 -2 -70 -10Q-60 6 -29 9L-5 7Z', '#c73749', '#511723', 1.5);
-    line([-56, -3, -34, -5, -9, 1], '#fe916b', 1.4);
-    end();
-    if (!broken && (b.move === 'pant' || p.jaw > 0.43)) {
-      let i = (session.time * 1.1) % 1;
-      let dy = 40 + sin(p.jaw) * 45;
-      line([-72, 4, -70, 8 + dy * 0.54, -66, dy - 9], '#fffdd18a', 1.3);
-      oval(-64, dy + i * i * 33, 1.8, 3.7, '#ffefc5ad');
+}
+
+function skull(p, b, hit, heat) {
+  const fury = b.rage && heat > 0;
+  const overdrive = !!b.finalRush && heat > 0;
+  if (!b.broken.head) {
+    const crown = p.headPoint(27, -49);
+    blaze(crown.x, crown.y, 1.05, 1.1, heat, 0.48, fury, overdrive);
+    const brow = p.headPoint(-22, -47);
+    blaze(brow.x, brow.y, 0.54, 3.6, heat, 0.31, fury, overdrive);
+  }
+  const headAngle = p.ang;
+  save(p.hx, p.hy, headAngle, 1.12);
+  const broken = b.broken.head;
+  if (p.front > 0.51) {
+    frontFace(p, b, hit, heat);
+    if (b.poison > 0 && b.hp > 0) {
+      save(76, 12);
+      poisonMouth(p, b, headAngle);
+      end();
     }
-  }
-  if (p.jaw > 0.23) halo(-38, 17, 44, '#ff4710', 0.71);
-  for (const mount of hornMounts) {
-    save(mount.x, mount.y, mount.angle, mount.scale);
-    if (!broken) horn();
-    else {
-      path('M-22 3L-8 -17 22 -28 15 -13 29 -16 21 3 10 17Z', '#682434', INK, 4);
-      path('M-11 -15L22 -28 15 -13 28 -16 12 -3 3 -13Z', VIOLET);
-    }
     end();
+    return;
   }
-  path(
-    'M-114 -11Q-98 -24 -79 -22L-67 -39 -52 -42 -46 -51 -14 -54 10 -39 43 -21 51 -5 27 19 16 33 -11 20 -33 8 -60 4 -92 6 -105 14Z',
-    hit ? WHITE : grad(0, -51, 0, 18, '#ff5c38', '#ca231e', '#8d1824', '#431c2f'),
-    INK,
-    3.6,
-  );
-  for (let j = 0; j < 7; j++) {
-    let x = -98 + j * 10;
-    poly([x, 3, x + 4, j === 1 || j === 5 ? 23 : 13, x + 10, 3], '#ffecbf', '#321324', 1.1);
-  }
-  path(
-    'M-111 -11L-104 -32 -97 -23 -80 -29 -79 -39 -63 -34 -51 -46 -26 -43 -54 -30 -80 -18 -93 -15 -107 6Z',
-    hit ? WHITE : '#fc5c2c',
-    '#521321',
-    1.5,
-  );
-  path('M-112 -8L-105 -32 -96 -23 -80 -29 -79 -39 -61 -36 -70 -31 -92 -20 -103 -20Z', VIOLET);
-  path('M-113 -9L-105 -4 -91 -7 -79 1 -103 4 -107 16 -114 9Z', '#542533', INK, 1.6);
-  path('M-104 -12L-90 -16 -98 -8Z M-66 -22L-26 -35 -8 -26 -28 -11 -48 -11Z', INK);
-  path('M-56 -21Q-39 -18 -19 -29L-31 -15 -42 -13Z', '#ff900f');
-  path('M-54 -20L-27 -24 -39 -15Z', '#fffb9b');
-  let focusX = p.title ? -3 : clamp(((session.player.x - b.x) * b.f - p.hx) * 0.023, -6, 7);
-  oval(-37 + focusX, -20, 2.45, 5.2, '#391a16');
-  oval(-38 + focusX, -21.5, 1.2, 1.5, WHITE);
-  if ((!b.rage && sin(session.time * 1.34) > 0.993) || (b.move === 'dead' && p.fall > 0.66))
-    path('M-59 -24L-15 -29 -33 -9 -55 -14Z', '#74172c', INK, 2);
-  path(
-    'M-70 -25L-50 -46 -35 -53 -15 -50 15 -63 -1 -39 -21 -29 -49 -24 -38 -30Z',
-    hit ? WHITE : '#b82120',
-    INK,
-    2.3,
-  );
-  path('M-67 -28L-50 -45 -35 -53 -15 -50 14 -62 -12 -41 -33 -44Z', VIOLET);
-  path('M-55 -41L-36 -53 -14 -51 12 -60 -13 -47 -35 -49Z', LILAC);
-  for (const [j, mount] of headScaleMounts.entries()) {
-    save(mount.x, mount.y, mount.angle, mount.scale);
-    if (broken && j === lostHeadScale)
-      path('M-15 1L4 -18 11 -8 20 -12 17 -1 8 5 -3 12Z', '#5d1e39', INK, 2.8);
-    else cheekScale(j, hit, broken);
-    end();
-  }
-  path(
-    'M-94 -3L-80 -11 -69 -13 -71 -7 -80 -4Z M-66 -16L-53 -11 -58 -7 -71 -10Z M-49 -8L-24 -11 -28 -4Z',
-    '#ec7441',
-  );
-  if (broken) path('M-5 -39L-14 -30 -5 -25 -11 -14 3 -9', null, LILAC, 2);
-  for (let j = 0; j < 4; j++) {
-    save(-81 + j * 9, -16 - j * 2, 0.14, 0.58);
-    path('M-7 -3L1 -10 9 -9 11 -6 0 0Z', '#fc6037', '#601926', 1);
-    line([-6, -4, 1, -9, 7, -9], LILAC, 1.4);
-    end();
-  }
-  path('M-110 -8Q-104 -21 -84 -19L-98 -16 -94 -10 -104 -10Z', VIOLET);
-  path('M-105 -8L-99 -12 -94 -11 -101 -6Z', '#291225');
-  halo(-36, -21, 19, '#ff540a', 0.57);
-  if (b.rage && b.hp > 0 && !broken) {
-    halo(-37, -20, 54, '#a34aff', 0.7 + 0.17 * p.roar);
-    path('M-60 -20Q-37 -23 -8 -33L-25 -16 -39 -12 -49 -15Z', VIOLET);
-    path('M-55 -20L-23 -28 -38 -16 -46 -16Z', LILAC);
-    oval(-36 + focusX * 0.4, -20, 1.5, 4.2, '#38131a', null, 1, 0.3);
-    line([-52, -15, -43, -6, -54, -3, -65, -8], VIOLET, 2);
-    if (!viewport.lowFX) {
-      const drift = sin(session.time * 6.3) * 8;
-      poly([-32, -19, 19, -38 + drift, 57, -39 + drift, 14, -29, -29, -16], '#b66cff80');
-    }
-  }
+  if (p.front) c.scale(1 - p.front, 1);
+  face(p, b, hit, heat);
   if (broken) {
     path('M-56 -20L-43 -26 -31 -22 -19 -26 -28 -14 -43 -11 -51 -14Z', '#4f142c', INK, 2);
     line([-49, -24, -40, -16, -44, -8, -41, 3, -48, 20], '#850c31', 8);
@@ -589,145 +219,224 @@ function skull(p, b, hit) {
       oval(x - t * 4, y, 2.2 - t, 3 + t * 3, i % 2 ? '#b12043' : '#eb4c67');
     }
   }
+  if (b.poison > 0 && b.hp > 0 && !p.title) poisonMouth(p, b, headAngle);
   end();
 }
 
-function lightning(p, rage, front) {
-  const wing = p.wings.at(-1);
-  const tail = p.tail.at(-1);
-  const anchors = front
-    ? [
-        [p.neck[3], wing.elbow],
-        [wing.wrist, wing.tips[2]],
-        [p.tail[1], tail],
-      ]
-    : [
-        [p.wings[0].tips[0], p.wings[0].elbow],
-        [wing.wrist, wing.tips[0]],
-        [wing.base, tail],
-      ];
-  save();
-  if (!front && (rage || !viewport.lowFX))
-    halo(p.cx, p.cy - 16, rage ? 286 : 218, ARC, rage ? 0.35 : 0.19);
+function paralysis(p, remaining) {
   const time = session.time;
-  for (const [i, [a, b]] of anchors.entries()) {
-    const phase = time * (rage ? 3.6 : 2.65) + i * 0.39 + (front ? 0.31 : 0);
-    const cycle = phase - floor(phase);
-    if (cycle >= 0.69 || (viewport.lowFX && i === 2)) continue;
-    const noise = seeded(floor(phase) * 93 + i * 181 + (front ? 251 : 0));
-    const alpha = sin((cycle / 0.69) * PI) * (rage ? 1 : 0.79);
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const span = max(1, Math.hypot(dx, dy));
-    const pts = [a.x, a.y];
-    const deflection = min(59, span * 0.29);
-    for (let j = 1; j < 7; j++) {
-      const u = (j + noise(-0.35, 0.35)) / 7;
-      const jag = noise(-deflection, deflection) * sin(u * PI);
-      pts.push(mix(a.x, b.x, u) + (dy / span) * jag, min(-8, mix(a.y, b.y, u) - (dx / span) * jag));
-    }
-    pts.push(b.x, b.y);
-    c.globalAlpha = alpha;
-    line(pts, '#16475d', 12);
-    line(pts, ARC, rage ? 8 : 6);
-    line(pts, '#e2fdff', rage ? 3.4 : 2.4);
-    if (!viewport.lowFX) {
-      const fork = [
-        pts[6],
-        pts[7],
-        pts[8] - dy * 0.21,
-        min(-8, pts[9] + dx * 0.13),
-        pts[10] - dy * 0.4,
-        min(-8, pts[11] + dx * 0.27),
-      ];
-      line(fork, ARC, 4);
-      line(fork, '#e2fdff', 1.45);
+  const pulse = 0.5 + 0.5 * sin(time * 11);
+  const wing = p.wings.at(-1);
+  const torsoPt = { x: p.cx, y: p.cy - 10 };
+  const tailMid = p.tail[min(2, p.tail.length - 1)];
+  const tailTip = p.tail.at(-1);
+  save();
+  c.globalAlpha *= clamp(remaining * 5);
+  // Subtle golden static glow anchored at torso and head so the Wyvern silhouette stays clean.
+  halo(torsoPt.x, torsoPt.y, 175, '#ffd036', 0.16 + 0.08 * pulse);
+  halo(p.hx, p.hy, 86, '#ffe052', 0.18 + 0.07 * pulse);
+
+  // Clean anatomical lightning arcs tracing along neck, wings, limbs, and tail.
+  arcChain(
+    [
+      [p.eye, p.neck[2]],
+      [p.neck[2], torsoPt],
+      [torsoPt, wing.elbow],
+      [wing.elbow, wing.wrist],
+      [wing.wrist, wing.tips[1]],
+      [torsoPt, p.legs.nearFore.knee],
+      [torsoPt, p.legs.nearHind.knee],
+      [torsoPt, tailMid],
+      [tailMid, tailTip],
+    ],
+    remaining,
+    1.15,
+  );
+
+  // A few delicate localized sparks on key joints.
+  sparks([p.eye, wing.wrist, p.legs.nearFore.knee, tailMid], 34, remaining);
+
+  // Clean, compact golden lightning emblem over the head (distinct from stun stars, not bulky).
+  save(p.hx, min(p.hy - 92, p.cy - 148) + 4 * sin(time * 5), 0.08 * sin(time * 9));
+  halo(0, 0, 44, '#ffca2e', 0.42 + pulse * 0.18);
+  path('M-2 -24 L13 -24 1 -5 13 -7 -10 23 -4 4 -15 6Z', '#ffd636', '#4a2434', 2.6);
+  path('M0 -21 L8 -21 -4 -1 6 -3 -6 12 -1 1 -10 3Z', WHITE);
+  end();
+  end();
+}
+
+function brokenNearWing(x, y, heat, fury) {
+  const t = session.time;
+  const sway = sin(t * 4.6) * 0.08;
+  save(x + 21, y - 42, -0.26 + sway);
+  // Torn hanging wing membrane tatters fluttering below the fractured humerus.
+  const flutter = sin(t * 7.8) * 6;
+  path(
+    `M-12 6 L18 14 L52 ${38 + flutter * 0.4} L36 ${62 + flutter} L19 41 L8 ${74 - flutter * 0.6} L-6 44 L-22 ${58 + flutter * 0.5} L-24 22Z`,
+    '#4c1324',
+    INK,
+    2.4,
+  );
+  path(
+    `M-6 12 L14 18 L41 ${40 + flutter * 0.3} L26 48 L12 31 L4 ${58 - flutter * 0.4} L-10 34Z`,
+    '#8b1d32',
+  );
+  // Scorched ember fringes along the torn edge.
+  if (heat > 0.1) {
+    save();
+    c.globalAlpha *= clamp(heat * 0.9);
+    line([48, 37 + flutter * 0.4, 36, 60 + flutter, 20, 41, 8, 72 - flutter * 0.6], '#ff7b28', 2.2);
+    end();
+  }
+  // Fractured upper wing-arm bone and jagged splintered tip.
+  path(
+    'M-26 15 L-35 -5 -19 -31 -6 -21 12 -39 24 -27 64 -49 51 -24 68 -19 42 -6 29 13 10 18Z',
+    '#2a1624',
+    INK,
+    3,
+  );
+  path('M-20 -24 L-7 -16 11 -32 22 -22 57 -43 44 -23 26 -14 8 -14 -8 -4Z', '#722336');
+  // Exposed bone splinters & glowing magma marrow inside the break.
+  path('M42 -26 L62 -46 49 -23 64 -19 41 -11 46 -19Z', '#e7c9a1', INK, 1.8);
+  path('M-17 -19 L-6 -12 8 -24 19 -14 34 -18 22 -4 6 -6 -5 5 -15 -2Z', '#ff8248');
+  if (heat > 0.15) halo(34, -22, fury ? 56 : 38, '#ff5318', 0.34 * heat);
+  // Rising thin smoke & ember wisps from the severed wing joint.
+  const wisps = viewport.lowFX ? 2 : 4;
+  for (let i = 0; i < wisps; i++) {
+    const u = (t * 0.85 + i * 0.27) % 1;
+    const wx = 18 + i * 10 + sin(t * 4 + i * 2.1) * 8;
+    const wy = -24 - u * 54;
+    const r = (4 + 8 * u) * sin(PI * u);
+    if (r > 0.4) {
+      save();
+      c.globalAlpha *= (1 - u) * 0.46;
+      oval(wx, wy, r * 1.15, r * 0.9, i % 2 ? '#3d2833' : '#6b474f');
+      end();
     }
   }
   end();
 }
 
 function monster(p, b) {
-  let { cx: x, cy: y, walk, fall, air } = p,
-    hit = (key) => b.blink > 0 && b.part === key;
-  if (b.move !== 'dead') lightning(p, b.rage, false);
-  wing(p.wings[0], b.broken.wings, hit('wings'));
-  leg(p.legs.farHind, air, hit('body'));
-  leg(p.legs.farFore, air, hit('body'));
-  tailLinks(p.tail, b.partHP.tail < 0.55, hit('tail'));
+  const { cx: x, cy: y, air } = p;
+  const hit = (key) => b.blink > 0 && b.part === key;
+  const shocked = !p.title && b.para > 0 && b.move !== 'dead';
+  const exhausted = !p.title && (b.move === 'pant' || b.move === 'down');
+  const nova =
+    !p.title && b.move === 'cinderNova'
+      ? windowEase(
+          clamp(b.t / b.d),
+          phases.cinderNova.chargeStart,
+          phases.cinderNova.detonate - 0.04,
+          phases.cinderNova.detonate + 0.06,
+          0.96,
+        )
+      : 0;
+  // Breath, anger, agitation, exhaustion, Last Stand and Cinder Nova drive one cohesive heat level.
+  const flare = b.move === 'fireRain' ? p.jaw : p.fire;
+  const baseHeat = exhausted
+    ? b.rage
+      ? 0.26
+      : 0.14
+    : nova > 0 || b.finalRush
+      ? 1
+      : b.rage
+        ? 0.88
+        : b.aggressive
+          ? 0.62
+          : 0.42;
+  const heat =
+    b.move === 'dead'
+      ? 0
+      : clamp(baseHeat + 0.09 * sin(session.time * 2.4) + 0.56 * flare + 0.38 * p.roar);
+  const fury = (b.rage || nova > 0) && !exhausted && heat > 0;
+  const overdrive = (!!b.finalRush || nova > 0.25) && !exhausted && heat > 0;
+  if (fury) {
+    const pulse = sin(session.time * (overdrive ? 13 : 9));
+    halo(x, y - 64, overdrive ? 355 : 305, overdrive ? '#ff590c' : '#ff2805', (overdrive ? 0.38 : 0.29) + 0.07 * pulse);
+    if (overdrive) {
+      halo(x, y - 82, 230, '#ffcf38', 0.22 + 0.06 * pulse);
+      const embers = viewport.lowFX ? 4 : 9;
+      for (let i = 0; i < embers; i++) {
+        const u = (session.time * (1.2 + (i % 3) * 0.25) + i * 0.173) % 1;
+        const ex = x + ((i * 89) % 340) - 170 + sin(session.time * 5 + i * 2) * 18;
+        const ey = y + 36 - u * 260;
+        const r = (2.8 + (i % 3) * 1.1) * sin(PI * u);
+        if (r > 0.3) oval(ex, ey, r, r * 1.9, i % 2 ? '#fff4a8' : '#ff7b24');
+      }
+    }
+    for (let i = 1; i < p.tail.length - 1; i += 2) {
+      const knot = p.tail[i];
+      blaze(knot.x, knot.y - knot.w * 0.7, 0.57, i * 2.4, heat, 0.54, true, overdrive);
+    }
+  }
+  wing(p.wings[0], b.broken.wings, hit('wings'), heat, fury, nova);
+  leg(p.legs.farHind, air, hit('body'), heat, fury);
+  leg(p.legs.farFore, air, hit('body'), heat, fury);
+  if (!b.broken.tail) {
+    const tip = p.tail.at(-1);
+    blaze(tip.x, tip.y - 6, 1.11, 8.7, heat, 0.23, fury, overdrive);
+    const spur = p.tail[4];
+    blaze(spur.x, spur.y - spur.w, 0.49, 3.2, heat, 0.31, fury, overdrive);
+  }
+  tailLinks(p.tail, b.partHP.tail < 0.55, hit('tail'), heat, nova);
   if (b.broken.tail) {
     let tip = p.tail[3];
     oval(tip.x, tip.y, 11, 23, '#98281c', INK, 2);
-    oval(tip.x, tip.y, 5, 14, LILAC);
+    oval(tip.x, tip.y, 5, 14, '#ffb866');
   }
-  save(x, y, 0.06 * walk, 1, 1 + 0.051 * sin(session.time * 2.4));
-  path(
-    'M-116 -8Q-82 -97 24 -75L95 -43 123 22 68 49Q-42 99 -103 38Z',
-    hit('body') ? WHITE : grad(0, -70, 0, 69, '#c7281e', '#7b202b', '#1e2030'),
-    INK,
-    4,
-  );
-  for (let i = 0; i < 8; i++)
-    spike(-86 + i * 26, -42 - 22 * sin(i * 0.5), 1.38 - i * 0.086, 0.29 + i * 0.07);
-  for (let j = 2; j >= 0; j--)
-    for (let i = 5; i >= 0; i--)
-      scute(-91 + i * 29, -27 + sin(i * 0.63) * -12 + j * 28 + 0.7 * i, 0.2, 0.99, hit('body'), j === 2);
-  end();
-  leg(p.legs.nearHind, air, hit('body'));
-  let N = p.neck;
-  for (let i = 0; i < 6; i++) {
-    let a = N[i],
-      q = N[i + 1],
-      w = a.w;
-    along(a, q, (l) => {
-      poly([0, -w * 0.9, l, -q.w, l, q.w, 0, w], hit('body') ? WHITE : '#671d2d', INK, 2);
-      poly([-1, -w, l + 5, -q.w, l + 6, -q.w * 0.41, -1, -w * 0.32], hit('body') ? WHITE : '#ba7bc6');
-    });
-    spike(a.x - 12, a.y - w * 0.72, 1.23 - i * 0.079, 0.43 + 0.035 * i);
-    let k = w / 59;
-    save(a.x, a.y, 0.15 * sin(i * 0.78 + session.time * 1.9), k);
-    path('M-28 14L16 16 25 27 17 49 23 61 -6 55 -26 38Z', hit('body') ? WHITE : '#c47a49', INK, 1.9);
-    path('M-24 32L10 32 18 46 6 43 -9 45Z', '#c899ee');
-    path('M-30 -43L0 -54 33 -35 32 19 -1 33 -33 25Z', hit('body') ? WHITE : '#9c2028');
-    scute(-11, 12, 0.28, 1.07, hit('body'), true);
-    scute(-5, -7, 0.11, 1.11, hit('body'));
-    scute(-12, -36, 0.08, 1.19, hit('body'));
-    path('M-19 -9L-8 -4 14 -8 -1 0Z', b.rage ? LILAC : VIOLET);
+  for (let i = 0; i < 3; i++) {
+    const joint = p.neck[i + 1];
+    blaze(joint.x + 18, joint.y - joint.w * 0.8, 1.21 - i * 0.13, 4.7 + i * 1.9, heat, 0.51, fury, overdrive);
+  }
+  blaze(x + 98, y - 43, 1.03, 9.2, heat, 0.31, fury, overdrive);
+  torso(p, hit('body'), heat, nova);
+  leg(p.legs.nearHind, air, hit('body'), heat, fury);
+  neck(p, hit('body'), heat, nova);
+  leg(p.legs.nearFore, air, hit('body'), heat, fury);
+  if (p.wings[1]) {
+    wing(p.wings[1], false, hit('wings'), heat, fury, nova);
+    for (let j = 0; j < 3; j++)
+      scute(x + 27 - j * 21, y - 57 + j * 24, -0.42, 1.23 - j * 0.08, hit('wings'), j === 2, heat, nova);
+  } else {
+    brokenNearWing(x, y, heat, fury);
+  }
+  if (heat > 0 || nova > 0) {
+    save(x - 21, y + 5, -0.2);
+    halo(0, 0, nova > 0 ? 115 * (0.65 + 0.55 * nova) : 68, nova > 0.3 ? '#fff6c4' : '#ff3909', (nova > 0 ? 0.85 : 0.44) * clamp(heat + nova));
+    c.globalAlpha *= clamp(heat + nova);
+    for (let i = 0; i < 3; i++) {
+      save(-4 + i * 15, 7 - i * 7, 0.16, 1 - i * 0.08);
+      path('M-12 -14Q3 -9 1 5L-4 21 7 9Q11 -13 -12 -14Z', '#381223', INK, 1.5);
+      path('M-5 -10Q7 0 -1 16L5 8Q10 -7 -5 -10Z', nova > 0.35 ? '#fff8cc' : '#ff4a0c');
+      path('M1 -5Q6 0 2 10L5 6 5 0Z', nova > 0.2 ? '#ffffff' : '#ffe162');
+      end();
+    }
+    if (nova > 0.05) {
+      // Exposed superheated chest core during Cinder Nova — cracks brighten as the Hunter deals damage.
+      const damageRatio = clamp((b.novaDamage ?? 0) / Math.max(1, b.novaThreshold ?? 950));
+      const pulse = 1 + 0.12 * sin(session.time * 22);
+      const r = (22 + 26 * nova) * pulse;
+      halo(4, 0, r * 2.8, '#ff7b1c', 0.65 * nova);
+      halo(4, 0, r * 1.9, '#ffffff', 0.72 * nova);
+      oval(4, 0, r, r * 0.86, '#fff8d4', '#ff9d2e', 3);
+      oval(4, 0, r * 0.58, r * 0.5, '#ffffff');
+      if (damageRatio > 0.08) {
+        const cracks = Math.min(6, Math.ceil(damageRatio * 6));
+        for (let k = 0; k < cracks; k++) {
+          const a = (TAU * k) / 6 + 0.35;
+          const cr = r * (0.45 + 0.55 * damageRatio);
+          line([4, 0, 4 + cos(a) * cr * 0.55, sin(a) * cr * 0.45, 4 + cos(a + 0.18) * cr, sin(a + 0.18) * cr * 0.85], '#6cf3ff', 2.4);
+          line([4, 0, 4 + cos(a) * cr * 0.55, sin(a) * cr * 0.45, 4 + cos(a + 0.18) * cr, sin(a + 0.18) * cr * 0.85], '#ffffff', 1.1);
+        }
+      }
+    }
     end();
   }
-  flareMane(p, b);
-  leg(p.legs.nearFore, air, hit('body'));
-  if (p.wings[1]) wing(p.wings[1], false, hit('wings'));
-  else {
-    save(x + 21, y - 42, -0.32);
-    path('M-25 14L-34 -4 -19 -30 -9 -20 5 -35 10 -22 31 -26 24 -3 13 15Z', '#571d2c', INK, 3);
-    path('M-20 -24L-9 -16 4 -28 12 -16 26 -20 19 -7 7 -10 -2 2 -12 -4Z', '#ff8651');
-    end();
-  }
-  for (let j = 0; j < 3; j++) scute(x + 27 - j * 21, y - 57 + j * 24, -0.42, 1.1, hit('wings'), j === 2);
-  if (!p.title && b.hp > 0) {
-    save(x - 28, y + 10);
-    const pulse = (b.rage ? 0.82 : 0.51) + 0.11 * sin(session.time * 5) + 0.07 * p.roar;
-    c.globalAlpha = pulse;
-    halo(0, 0, 126, '#963cff', b.rage ? 0.7 : 0.37);
-    path(
-      'M-80 -29L-55 -14 -37 -18 -17 6 -1 -2 18 18 45 7 73 20 M-17 6L-27 25 -12 45 M18 18L19 36 9 53',
-      null,
-      '#43154e',
-      11,
-    );
-    path(
-      'M-80 -29L-55 -14 -37 -18 -17 6 -1 -2 18 18 45 7 73 20 M-17 6L-27 25 -12 45 M18 18L19 36 9 53',
-      null,
-      VIOLET,
-      4,
-    );
-    path('M-55 -14L-37 -18 -17 6 -1 -2 18 18 45 7 M-17 6L-27 25', null, LILAC, 1.5);
-    end();
-  }
-  skull(p, b, hit('head'));
+  skull(p, b, hit('head'), heat);
   if (!p.title) woundArt(p, b);
-  if (b.move !== 'dead') lightning(p, b.rage, true);
+  // Electrical arcs belong to the paralysis overlay.
+  if (shocked) paralysis(p, b.para);
 }
 
 export { along, drawPartDebris, monster };

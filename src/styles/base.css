@@ -1,9 +1,9 @@
 @font-face {
-  font-family: 'Cherry Bomb One';
+  font-family: 'ADLaM Display';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(../assets/fonts/cherry-bomb-one.woff) format('woff');
+  src: url(../assets/fonts/adlam-display.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Google Sans';
@@ -25,7 +25,8 @@
   -webkit-user-select: none;
 }
 :root {
-  --ui-font: 'Google Sans', Helvetica, sans-serif;
+  --ui-font: 'Google Sans', sans-serif;
+  --pop: 'ADLaM Display', var(--ui-font);
   --gold: #f6ce84;
   --ivory: #fff4d9;
   --u: 1px;
@@ -57,7 +58,6 @@ body {
 }
 /* Combat readouts pass through mouse presses. Buttons opt in individually. */
 #title,
-#edges,
 .hud,
 .overlay,
 .hud * {
@@ -81,11 +81,4 @@ button {
 button:focus-visible {
   outline: 2px solid #ffe598;
   outline-offset: 2px;
-}
-.serif,
-h1,
-h2,
-.start,
-.pick {
-  font-family: 'Times New Roman', Times, serif;
 }

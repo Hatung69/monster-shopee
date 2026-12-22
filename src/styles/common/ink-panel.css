@@ -1,0 +1,258 @@
+/* Only the painted layer is clipped. Keep focus rings and hit areas intact. */
+:is(.ink-panel, .game-button--tertiary) {
+  position: relative;
+  isolation: isolate;
+  --ink-fill: linear-gradient(110deg, #06171147, #081d1ce0 14%, #061711e8 84%, #061711b3);
+  --ink-shape: polygon(
+    4% 0,
+    97% 0,
+    100% 5%,
+    100% 95%,
+    97% 100%,
+    4% 100%,
+    0 94%,
+    3% 66%,
+    0 48%,
+    3% 30%,
+    1% 12%
+  );
+  --ink-opacity: 1;
+}
+:is(.ink-panel, .game-button--tertiary)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--ink-fill);
+  clip-path: var(--ink-shape);
+  opacity: var(--ink-opacity);
+}
+.ink-panel--strip,
+.ink-panel--speech {
+  --ink-shape: polygon(
+    2.5% 0,
+    97.5% 0,
+    100% 16%,
+    100% 84%,
+    97.5% 100%,
+    2.5% 100%,
+    0 86%,
+    1.6% 62%,
+    0 46%,
+    1.6% 28%,
+    0.6% 14%
+  );
+  color: #fff9e8;
+  text-shadow: 0 2px 2px #061510;
+  padding: 0.44em 1.25em;
+}
+.ink-panel--strip,
+.ink-panel--speech,
+.ink-panel--controls {
+  filter: drop-shadow(0 3px 5px #021a1a9c);
+}
+
+.ink-panel--speech {
+  width: max-content;
+  max-width: min(94vw, 26em);
+  text-align: center;
+  font: 600 clamp(12px, 1.86vh, 24px) / 1.25 var(--ui-font);
+}
+.ink-panel--speech::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: var(--ink-tail, 50%);
+  translate: -50%;
+  border: 0.48em solid transparent;
+  border-top-color: #061711e8;
+}
+
+/* Match the transparent 460 x 162 and 572 x 176 HUD canvases. */
+.ink-panel--hunter {
+  --ink-fill: linear-gradient(90deg, #081d1ceb 8%, #061711bb 53%, #061c1400 98%);
+  --ink-shape: polygon(
+    3.91% 14.81%,
+    21.74% 0.62%,
+    61.96% 4.94%,
+    96.96% 19.75%,
+    90.22% 27.78%,
+    98.04% 32.1%,
+    65.43% 45.06%,
+    87.39% 56.17%,
+    70% 69.75%,
+    8.04% 66.67%
+  );
+}
+.ink-panel--boss {
+  --ink-fill: linear-gradient(107deg, #081d1ceb 17%, #061711db 57%, #080e16bf 97%);
+  --ink-shape: polygon(
+    14.16% 17.61%,
+    29.2% 7.39%,
+    93.36% 7.95%,
+    98.43% 17.61%,
+    97.2% 69.89%,
+    94.23% 89.2%,
+    74.83% 89.2%,
+    43.88% 92.61%,
+    18.71% 86.36%,
+    14.86% 73.86%
+  );
+}
+
+/* Keep the ink fixed while the inner content scrolls on short screens. */
+.ink-panel--frame {
+  --ink-fill: linear-gradient(115deg, #0a1615dc, #08110ff2 38%, #0b1918ed 75%, #070f10da);
+  --ink-shape: polygon(
+    3% 1%,
+    26% 1.4%,
+    31% 0,
+    57% 1%,
+    95% 0.5%,
+    99% 5%,
+    98.5% 16%,
+    100% 22%,
+    99% 56%,
+    99.7% 85%,
+    98% 96%,
+    94% 99%,
+    71% 98.5%,
+    68% 100%,
+    29% 99%,
+    5% 99.5%,
+    1% 95%,
+    1.6% 84%,
+    0 79%,
+    1% 48%,
+    0.3% 27%,
+    1.3% 20%,
+    0.5% 7%
+  );
+  width: min(var(--frame-width, 32em), 94vw);
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff4da;
+  font: 500 clamp(14px, 1.95vh, 20px) / 1.3 var(--ui-font);
+  filter: drop-shadow(0 0.75em 1.1em #08121bcc);
+  overflow: visible;
+}
+dialog.ink-panel--frame {
+  position: fixed;
+  margin: auto;
+}
+dialog.ink-panel--frame::backdrop {
+  background: #04100f75;
+  backdrop-filter: blur(4px);
+}
+.ink-frame-header {
+  position: relative;
+  padding-inline: 14%;
+  display: grid;
+  align-items: center;
+  height: 2.6em;
+}
+.ink-panel--frame:has(> .ink-frame-header) {
+  --frame-top: clamp(1.2em, 3vh, 2em);
+  padding-block: var(--frame-top);
+}
+.ink-frame-header + .ink-frame-body {
+  max-height: calc(92dvh - 2 * var(--frame-top) - 2.6em);
+  padding-block: 0;
+}
+.ink-frame-header .ink-frame-title {
+  font-size: min(2.1em, 7vw);
+}
+.ink-frame-body {
+  max-height: 92dvh;
+  overflow: auto;
+  padding: clamp(1.3em, 4vh, 2.2em) 7%;
+  text-align: center;
+  scrollbar-color: #bd9657 transparent;
+}
+.ink-frame-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  font: 400 2.1em/1.2 var(--pop);
+  color: #ffe7ae;
+  margin: 0;
+  text-shadow: 0 0.06em 0.12em #000;
+}
+.ink-frame-title::before,
+.ink-frame-title::after {
+  content: '';
+  flex: 1;
+  height: 0.32em;
+  background: linear-gradient(90deg, transparent, #efbd67);
+  clip-path: polygon(0 45%, 91% 45%, 95% 0, 100% 50%, 95% 100%, 91% 55%, 0 55%);
+}
+.ink-frame-title::after {
+  transform: scaleX(-1);
+}
+.ink-frame-label {
+  margin: 1.4em 0 0.7em;
+  font: 600 1em/1.3 var(--ui-font);
+  color: #e4e6d5;
+}
+.ink-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(6.9em, 30%), 1fr));
+  font-size: min(1em, 4.2vw);
+  gap: 0.5em;
+}
+.ink-options .game-button--quaternary {
+  flex-direction: column;
+  gap: 0.35em;
+  padding: 0.9em 0.2em;
+}
+.ink-options svg {
+  width: 1.5em;
+  height: 1.5em;
+}
+.ink-frame-status {
+  margin: 0.75em 0 0;
+  font: 500 0.88em/1.3 var(--ui-font);
+  color: #cfc6a6;
+}
+.ink-frame-body .ink-confirm {
+  min-width: 9em;
+  margin-top: 1.65em;
+}
+
+/* Keep the notches the same size on short action cards and tall book entries. */
+.ink-card {
+  position: relative;
+  isolation: isolate;
+  --card-cut: polygon(
+    0.7em 0,
+    62% 0.12em,
+    calc(100% - 0.55em) 0,
+    100% 0.68em,
+    calc(100% - 0.1em) 62%,
+    100% calc(100% - 0.5em),
+    calc(100% - 0.8em) 100%,
+    35% calc(100% - 0.1em),
+    0.5em 100%,
+    0 calc(100% - 0.65em),
+    0.12em 35%,
+    0 0.55em
+  );
+}
+.ink-card::before,
+.ink-card::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: var(--card-cut);
+  background: linear-gradient(125deg, #fff, #c7ddd5 48%, #fff);
+}
+.ink-card::after {
+  inset: 1.4px;
+  background: linear-gradient(115deg, #213934, #102322 78%, #1c322e);
+}

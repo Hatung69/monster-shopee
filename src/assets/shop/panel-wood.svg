@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="woodFrameV" x2="0" y2="1">
+      <stop stop-color="#c48248"/>
+      <stop offset=".22" stop-color="#9e5f2e"/>
+      <stop offset=".68" stop-color="#76411d"/>
+      <stop offset="1" stop-color="#48240e"/>
+    </linearGradient>
+    <linearGradient id="innerBevel" x2="0" y2="1">
+      <stop stop-color="#4a240e"/>
+      <stop offset=".5" stop-color="#875026"/>
+      <stop offset="1" stop-color="#d49c5d"/>
+    </linearGradient>
+    <!-- Small compact brass rivet with top-left specular gleam & bottom-right shadow -->
+    <radialGradient id="brassRivet" cx=".3" cy=".28" r=".72">
+      <stop stop-color="#fff5c8"/>
+      <stop offset=".35" stop-color="#e3ad59"/>
+      <stop offset=".75" stop-color="#9c6226"/>
+      <stop offset="1" stop-color="#45210c"/>
+    </radialGradient>
+    <g id="cornerRivet">
+      <!-- Bottom-right cast shadow -->
+      <circle cx="19.5" cy="19.8" r="5" fill="#1b0a04" opacity=".58"/>
+      <!-- Bronze stud -->
+      <circle cx="18" cy="18" r="4.8" fill="url('#brassRivet')" stroke="#271106" stroke-width="1.8"/>
+      <!-- Crisp top-left specular dot -->
+      <circle cx="16.4" cy="16.3" r="1.4" fill="#fffbe2" opacity=".92"/>
+    </g>
+  </defs>
+  <!-- Carved wooden outer frame with subtle hand-hewn bevels & notches -->
+  <path d="M16 5H224Q235 5 235 16V224Q235 235 224 235H16Q5 235 5 224V16Q5 5 16 5ZM28 28V212H212V28Z" fill="url('#woodFrameV')" fill-rule="evenodd" stroke="#220f06" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Outer top-left bevel highlight & bottom-right edge darkening -->
+  <path d="M16 10H224M10 16V224" stroke="#ecc082" stroke-width="1.6" opacity=".48" stroke-linecap="round"/>
+  <path d="M16 230H224M230 16V224" stroke="#271107" stroke-width="2" opacity=".55" stroke-linecap="round"/>
+  <!-- Wood grain ticks along the frame rails -->
+  <g stroke="#3b1b0a" stroke-width="1.5" opacity=".4" stroke-linecap="round">
+    <path d="M52 14h42M138 16h38M58 225h46M142 223h36"/>
+    <path d="M14 54v44M16 138v40M225 58v46M223 142v38"/>
+  </g>
+  <!-- Recessed inner bronze/tan lip -->
+  <rect x="27" y="27" width="186" height="186" rx="4" fill="none" stroke="url('#innerBevel')" stroke-width="3"/>
+  <rect x="29" y="29" width="182" height="182" rx="3" fill="none" stroke="#251006" stroke-width="1.6" opacity=".72"/>
+  <!-- 4 Compact Gleaming Brass Corner Rivets (upright light direction on all 4 corners!) -->
+  <use href="#cornerRivet"/>
+  <use href="#cornerRivet" transform="translate(204 0)"/>
+  <use href="#cornerRivet" transform="translate(0 204)"/>
+  <use href="#cornerRivet" transform="translate(204 204)"/>
+</svg>

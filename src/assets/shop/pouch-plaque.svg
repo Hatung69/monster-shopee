@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="72" viewBox="0 0 280 72" preserveAspectRatio="none">
+  <defs>
+    <!-- Notched dark wooden plaque for POUCH footer (matching close-up reference!) -->
+    <linearGradient id="pouchRim" x2="0" y2="1">
+      <stop stop-color="#c99052"/>
+      <stop offset=".45" stop-color="#8c5528"/>
+      <stop offset="1" stop-color="#4f2a12"/>
+    </linearGradient>
+    <linearGradient id="pouchWood" x2="0" y2="1">
+      <stop stop-color="#6b3c1d"/>
+      <stop offset=".35" stop-color="#542c14"/>
+      <stop offset=".85" stop-color="#3f1f0d"/>
+      <stop offset="1" stop-color="#2e1508"/>
+    </linearGradient>
+  </defs>
+  <!-- Notched ornamental outer wood rim -->
+  <path d="M18 6H262Q265 18 274 20V52Q265 54 262 66H18Q15 54 6 52V20Q15 18 18 6Z" fill="url('#pouchRim')" stroke="#220f06" stroke-width="3.8" stroke-linejoin="round"/>
+  <!-- Inner recessed dark wood face -->
+  <path d="M23 11H257Q260 21 268 23V49Q260 51 257 61H23Q20 51 12 49V23Q20 21 23 11Z" fill="url('#pouchWood')" stroke="#2c1408" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Subtle horizontal wood grain scratches -->
+  <path d="M36 22h74M168 24h68M44 50h88M174 48h58" stroke="#240f05" stroke-width="1.5" opacity=".46" stroke-linecap="round"/>
+  <path d="M32 15H248" stroke="#d49c60" stroke-width="1.2" opacity=".32" stroke-linecap="round"/>
+  <!-- Small embossed corner dots -->
+  <circle cx="24" cy="36" r="2.2" fill="#b87c42" opacity=".65"/>
+  <circle cx="256" cy="36" r="2.2" fill="#b87c42" opacity=".65"/>
+</svg>

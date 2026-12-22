@@ -1,4 +1,9 @@
+import { canLeaveTraining } from '../game/training.js';
+import { trainingDps } from '../game/diagnostics.ts';
+import { battleTransform } from '../core/viewport.js';
+import { returnGate } from '../content/training.ts';
 import { charge } from '../content/balance.ts';
+import { weaponCard } from '../content/armory.ts';
 import {
   $,
   INK,
@@ -20,10 +25,11 @@ import {
 import { PI, TAU, abs, clamp, floor, seconds } from '../core/math.ts';
 import { wear } from '../hunter/armor.js';
 import { gem, hudText, panelCanvas } from './primitives.js';
-import { ARMS, ART_RECOVERY, artSeconds } from '../content/weapons.ts';
+import { ARMS, ART_RECOVERY, artSeconds, greatSword, hammer } from '../content/weapons.ts';
 import { MAX_HP } from '../content/balance.ts';
+import { drawStates, hunterStates, bossStates, statusPulse } from './conditions.js';
 import { edge, tiers } from '../combat/status.js';
-import { activeEncounter, controls, feedback, session } from '../game/state.js';
+import { activeEncounter, controls, feedback, session, viewport } from '../game/state.js';
 import { moveDir } from '../input/buffer.js';
 import { sensorHud } from './radar.js';
 import { supplies } from './supplies.js';
@@ -45,6 +51,7 @@ function ribbons(x, y, w, h, v, trail, fill) {
   c.clip(p);
   rect(0, 0, trail * w, h, '#df4727');
   rect(0, 0, w * v, h, fill);
+  if (h === 18) statusPulse(session.player, w * v);
   rect(0, 2, w * v, h * 0.26, '#fff5d947');
   rect(0, h - 5, w * v, 4, '#09201447');
   rect(w * v - 3, 0, 3, h, '#fbfff1');
@@ -73,16 +80,19 @@ function portrait(x, y) {
 }
 function hunterHud(p) {
   panelCanvas('gear', 460, 162);
-  let tint =
-    p.weapon >= 2
-      ? ARMS[p.weapon].color
+  const weapon = weaponCard(p);
+  const golf = p.weapon === 3 && (p.action === 'charge' || p.action === 'golf');
+  let tint = golf
+    ? hammer.colors[p.level]
+    : p.weapon >= 2
+      ? weapon.color
       : p.ls
         ? ['#a0bcbb', '#f6ffff', '#ffe049', '#ff4828'][p.spirit]
         : p.charge > charge.warning
           ? '#ff491b'
-          : ['#719196', '#ffb34a', '#ff4826', '#ffffc9'][p.level];
-  let a = grad(37, 0, 450, 0, '#081d1ceb', '#061711bb', '#061c1400');
-  poly([18, 24, 100, 1, 285, 8, 446, 32, 415, 45, 451, 52, 301, 73, 402, 91, 322, 113, 37, 108], a);
+          : p.level
+            ? greatSword.chargeColors[p.level]
+            : '#719196';
   hudText('Hunter', 94, 25, 21, WHITE);
   label(
     p.hp + ' / ' + MAX_HP,
@@ -110,19 +120,23 @@ function hunterHud(p) {
     [49, 85, 217, 75, 340, 83, 319, 109, 143, 116, 72, 111],
     grad(52, 0, 359, 0, '#101e19', '#12281fc9', '#0c211d00'),
   );
-  c.drawImage(/** @type {HTMLCanvasElement} */ ($(ARMS[p.weapon].id).firstElementChild), 74, 77, 42, 42);
-  hudText(ARMS[p.weapon].name, 119, 104, p.weapon === 5 ? 15 : 18.5);
-  let bar = p.ls
-    ? p.spirit === 3
-      ? 1
-      : p.spiritHits / 3
-    : p.weapon >= 2
-      ? 1 - p.artCD / ART_RECOVERY
-      : p.action === 'charge'
-        ? clamp(p.charge / charge.full)
-        : 0;
+  c.drawImage(/** @type {HTMLCanvasElement} */ ($(weapon.id).firstElementChild), 74, 77, 42, 42);
+  hudText(weapon.name, 119, 104, p.weapon === 5 ? 15 : 18.5);
+  let bar = golf
+    ? clamp(p.charge / hammer.golf.full)
+    : p.ls
+      ? p.spirit === 3
+        ? 1
+        : p.spiritHits / 3
+      : p.weapon >= 2
+        ? 1 - p.artCD / ART_RECOVERY
+        : p.action === 'charge'
+          ? clamp(p.charge / charge.full)
+          : 0;
   for (let j = 0; j < 3; j++) {
-    let on = (p.ls ? p.spirit : p.weapon >= 2 && p.weapon !== 4 ? floor(bar * 3) : p.level) > j;
+    let on =
+      (p.ls ? p.spirit : golf ? p.level : p.weapon >= 2 && p.weapon !== 4 ? floor(bar * 3) : p.level) >
+      j;
     save();
     if (on) {
       c.shadowColor = tint;
@@ -140,8 +154,10 @@ function hunterHud(p) {
   path('M0 1Q42 2 90 -4L82 2Q52 6 0 5Z', tint);
   end();
   end();
-  rect(333, 85, 43, 21, '#061916bc');
-  label('X', 354, 101, 15, '#f8da9e', 'center', 'bold ', UI_FONT, 2);
+  if (session.training) {
+    rect(333, 85, 43, 21, '#061916bc');
+    label('X', 354, 101, 15, '#f8da9e', 'center', 'bold ', UI_FONT, 2);
+  }
   let col = ['#ef6239', '#ffd55e', '#91f54a', '#62ecff'][tiers(p)];
   path('M80 127L85 120 330 120 345 124 308 137 89 137Z', '#041716', '#d4bc87', 1);
   save();
@@ -155,31 +171,74 @@ function hunterHud(p) {
   end();
   c.drawImage(/** @type {HTMLCanvasElement} */ ($('stoneGlyph')), 341, 110, 34, 34);
   label(p.weapon === 4 ? 'T  Coat' : 'T  Sharpen', 376, 133, 16, col, 'left', 'bold ', UI_FONT, 3);
-  let status = [
-    p.poison ? 'Poison' : '',
-    p.burn ? 'Burning' : '',
-    p.ward ? 'Attack up' : '',
-    p.demon ? 'Demon Mode' : '',
-    p.static ? 'Paralyzed' : '',
-    p.sprinting ? 'Sprint' : p.sheathed ? 'Sheathed' : '',
-  ].filter(Boolean);
-  if (status.length)
-    label(
-      status.join('   ·   '),
-      89,
-      157,
-      16,
-      p.burn || p.poison ? '#ff9774' : '#99ffe3',
-      'left',
-      'bold ',
-      UI_FONT,
-      3,
-    );
   portrait(47, 50);
 }
-function drawHUD() {
+// Keep the expensive panels throttled, except on status changes or refreshes.
+let previousHunter = [],
+  previousBoss = [];
+function changed(states, previous) {
+  return (
+    states.length !== previous.length ||
+    states.some(
+      (state, i) =>
+        state.name !== previous[i].name ||
+        state.time > previous[i].time ||
+        state.duration !== previous[i].duration,
+    )
+  );
+}
+
+function drawHUD(throttle = false) {
+  const leave = $('trainingLeave');
+  leave.hidden = !canLeaveTraining();
+  if (!leave.hidden) {
+    const { sx, sy, z } = battleTransform();
+    leave.style.left = ((sx + returnGate.x * z) / viewport.W) * 100 + '%';
+    leave.style.top = ((sy + returnGate.promptY * z) / viewport.H) * 100 + '%';
+  }
+  if (session.training) {
+    const damageNode = $('practiceDamage');
+    const text = session.training.damageTotal.toLocaleString('en-US');
+    if (damageNode.textContent !== text) damageNode.textContent = text;
+    const dpsNode = $('practiceDps');
+    if (dpsNode) {
+      const dpsText = trainingDps(session.diagnostics).toLocaleString('en-US');
+      if (dpsNode.textContent !== dpsText) dpsNode.textContent = dpsText;
+    }
+    const hitsNode = $('practiceHits');
+    if (hitsNode) {
+      const hitsText = String(session.diagnostics?.windowHits ?? 0);
+      if (hitsNode.textContent !== hitsText) hitsNode.textContent = hitsText;
+    }
+    const lastNode = $('practiceLast');
+    if (lastNode) {
+      const lastText = (session.diagnostics?.lastHit ?? 0).toLocaleString('en-US');
+      if (lastNode.textContent !== lastText) lastNode.textContent = lastText;
+    }
+    $('practiceStats').setAttribute('data-blink', String(session.training.damageFlash > 0));
+  }
   let p = session.player,
     b = session.boss;
+  const hunter = hunterStates(p);
+  const boss = bossStates(b);
+  const elapsed = session.time - viewport.lastHUD;
+  if (
+    throttle &&
+    viewport.lastHUD &&
+    elapsed >= 0 &&
+    elapsed <= (viewport.lowFX ? 0.077 : 0.041) &&
+    !changed(hunter, previousHunter) &&
+    !changed(boss, previousBoss)
+  ) {
+    if (p.hp > 0 && (p.ward > 0 || p.recovery > 0)) {
+      drawStates('hunterStates', hunter);
+      setTarget(main);
+    }
+    return;
+  }
+  previousHunter = hunter;
+  previousBoss = boss;
+  viewport.lastHUD = session.time;
   function write(node, v) {
     if (node.textContent !== v) node.textContent = v;
   }
@@ -192,7 +251,7 @@ function drawHUD() {
   let tip = feedback.hintTime > 0 ? feedback.hint : '',
     mounted = p.action === 'mount';
   const normal = ARMS[p.weapon].primary;
-  const special = p.weapon === 2 && p.demon ? 'End Demon Mode' : ARMS[p.weapon].secondary;
+  const special = ARMS[p.weapon].secondary;
   const air = p.y < 0 && p.weapon !== 4 && !mounted && p.action === 'rest';
   slot(
     'mainHit',
@@ -218,18 +277,40 @@ function drawHUD() {
     tip = 'A / D  Steer    ·    Space  Drop';
   }
   if (p.action === 'hone') tip = p.weapon === 4 ? 'Coating arrows…' : 'Sharpening…';
-  if (p.action === 'stunned') tip = 'Stunned';
-  if (p.action === 'draw') tip = 'W  Wings    ·    S  Tail    ·    Release to fire';
-  if (p.action === 'charge' && p.level === 3)
+  if (p.action === 'stunned') tip = p.static > 0 ? 'Paralyzed' : 'Stunned';
+  if (p.action === 'draw')
+    tip =
+      'Aim with mouse    ·    ' +
+      (p.level === 3 ? 'MAX' : 'Lv. ' + p.level) +
+      '    ·    Release to fire';
+  if (p.action === 'charge' && p.weapon === 3)
+    tip =
+      'Golf Swing  ·  Lv. ' +
+      p.level +
+      (p.level === 3 ? ' MAX' : '') +
+      '  ·  Swing into an attack to counter';
+  else if (p.action === 'charge' && p.level === 3)
     tip = p.charge > charge.over ? 'Overcharged' : 'Release now!';
-  write($('tip'), tip);
+  const hint = $('tip');
+  hint.hidden = !tip;
+  write(hint, tip);
+  drawStates('hunterStates', hunter);
+  drawStates('bossStates', boss, true);
 
   hunterHud(session.player);
-  sensorHud(session.boss, session.player);
+  if (!session.training) sensorHud(session.boss, session.player);
   supplies(session.player);
   setTarget(main);
   let clock = $('clock').lastElementChild,
-    value = seconds(session.elapsed);
+    limit = session.soloRun?.quest?.timeLimit,
+    value = limit
+      ? seconds(Math.ceil(Math.max(0, limit - session.elapsed))) + ' left'
+      : seconds(session.elapsed);
+  const objective = session.soloRun?.quest?.objective;
+  if (objective?.type === 'break')
+    value += ' · ' + objective.part + (session.boss.broken[objective.part] ? ' ✓' : ' pending');
+  if (session.soloRun?.quest?.faintLimit > 1)
+    value += ' · ' + session.faints + '/' + session.soloRun.quest.faintLimit + ' faints';
   if (clock.textContent !== value) clock.textContent = value;
 }
 

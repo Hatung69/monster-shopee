@@ -149,10 +149,6 @@
   font-size: 0.91em;
   letter-spacing: 0.035em;
 }
-.targetLine b {
-  color: var(--flare);
-}
-.targetLine i,
 .technique i {
   width: 0.41em;
   height: 0.41em;
@@ -235,10 +231,8 @@
 #stats #tailBadge.severed {
   color: #a1efaf;
 }
-#tailBadge.severed:before {
-  content: '◆';
-  font-size: 0.68em;
-  padding-right: 0.35em;
+#tailBadge.severed::before {
+  font-size: 0.8em;
 }
 .damageTitle {
   display: flex;

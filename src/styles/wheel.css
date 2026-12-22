@@ -159,3 +159,79 @@
   color: #a8e8ce;
   font-size: 0.83em;
 }
+#itemSlots[data-density='compact'] .slot {
+  width: 24%;
+  height: 22%;
+  font-size: 0.86em;
+}
+#itemSlots[data-density='compact'] .slot svg,
+#itemSlots[data-density='compact'] .slot canvas {
+  width: 3.4em;
+  height: 3.4em;
+}
+#itemSlots[data-density='dense'] .slot {
+  width: 19%;
+  height: 17.5%;
+  font-size: 0.72em;
+  gap: 0.06em;
+}
+#itemSlots[data-density='dense'] .slot svg,
+#itemSlots[data-density='dense'] .slot canvas {
+  width: 2.75em;
+  height: 2.75em;
+}
+#wheel .field-slot .field-icon {
+  display: grid;
+  place-items: center;
+  width: 3.2em;
+  height: 3.2em;
+  padding: 0.2em;
+  border-radius: 50%;
+  border: 2px solid #f2d98d;
+  box-shadow:
+    0 2px 6px #000a,
+    inset 0 0 8px #ffffff33;
+  background: radial-gradient(circle at 35% 30%, #2a463b, #0d1f1b);
+  transition: transform 0.14s;
+}
+#wheel .field-slot .field-icon svg {
+  width: 100%;
+  height: 100%;
+}
+#itemSlots[data-density='dense'] .field-slot .field-icon {
+  width: 2.55em;
+  height: 2.55em;
+}
+#wheel .field-slot.active .field-icon {
+  transform: scale(1.12);
+}
+#wheel .field-slot .field-icon.maxPotion {
+  border-color: #ff8a6b;
+}
+#wheel .field-slot .field-icon.shockTrap {
+  border-color: #ffe866;
+}
+#wheel .field-slot .field-icon.seed {
+  border-color: #ff9c5a;
+}
+#wheel .field-slot .field-icon.guard {
+  border-color: #7eeeff;
+}
+#wheel .field-slot .field-icon.demondrug {
+  border-color: #ff5b5b;
+}
+#wheel .field-slot .field-icon.dashJuice {
+  border-color: #ffca47;
+}
+#wheel .field-slot .field-icon.antidote {
+  border-color: #7effca;
+}
+#wheel .field-slot .field-icon.bomb {
+  border-color: #ffb657;
+}
+#wheel .field-slot .field-icon.tranq {
+  border-color: #f5a6eb;
+}
+#wheel .field-slot .field-icon.debuff {
+  border-color: #d68aff;
+}
